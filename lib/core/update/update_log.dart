@@ -34,6 +34,11 @@ class UpdateLog {
     required String assetName,
   }) => info('Nouvelle version disponible : $version ($assetName).');
 
+  static void skippedInLiveMode(String version) => info(
+    'Version $version disponible mais Mode Spectacle actif — mise à jour '
+    'non proposée.',
+  );
+
   static void checkFailed(Object error) =>
       warn('Vérification de mise à jour échouée — $error');
 

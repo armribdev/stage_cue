@@ -21,7 +21,7 @@ Le téléchargement et l'installation d'une mise à jour passaient par un dialog
 
 ## Conséquences
 
-- **L'app reste utilisable pendant le téléchargement**, y compris en Mode Spectacle : l'installation se lance puis l'app se ferme 2 s plus tard sans nouvelle confirmation (celle du début reste la seule). Si ce n'est pas acceptable en scène, il faudra une seconde action explicite « Installer et redémarrer » une fois le fichier téléchargé.
+- **L'app reste utilisable pendant le téléchargement**, y compris en Mode Spectacle : l'installation se lance puis l'app se ferme 2 s plus tard sans nouvelle confirmation (celle du début reste la seule). Si ce n'est pas acceptable en scène, il faudra une seconde action explicite « Installer et redémarrer » une fois le fichier téléchargé. *(Traité par [0053](0053-pas-de-mise-a-jour-en-mode-spectacle.md) : la mise à jour n'est plus proposée en Mode Spectacle.)*
 - `runUpdateFlow` ignore un second appel tant qu'une mise à jour est en cours (le dialogue modal l'empêchait avant).
 - `bottomInset` n'est pas lié à la route : tant que l'écran du plateau est monté, les notifications restent relevées, même au-dessus d'une page poussée (Réglages, bibliothèque).
 - Le contrôleur est global : un test qui pose une notification permanente ou un `bottomInset` les remet à `null` / `0` en fin de test.

@@ -127,6 +127,11 @@ class _SoundboardAppState extends State<SoundboardApp>
     }
   }
 
+  /// Vrai pendant le Mode Spectacle (même signal que la veille Drive : voir
+  /// `SyncController.isAutoSyncPaused`). Une mise à jour ferme l'app : elle ne
+  /// se propose jamais en pleine représentation (ADR 0053).
+  bool get _isLiveMode => widget.services.syncController.isAutoSyncPaused;
+
   /// Vérifie la dernière release à chaque lancement (un seul appel GitHub). Ne
   /// fait jamais qu'informer — jamais de téléchargement ni d'installation sans
   /// clic explicite sur l'action du toast (voir [runUpdateFlow]).
@@ -153,6 +158,10 @@ class _SoundboardAppState extends State<SoundboardApp>
       return;
     }
     final info = update;
+    if (_isLiveMode) {
+      UpdateLog.skippedInLiveMode(info.version);
+      return;
+    }
     UpdateLog.info('Notification de la version ${info.version} affichée.');
     AppSnackBar.show(
       context,
@@ -160,6 +169,19 @@ class _SoundboardAppState extends State<SoundboardApp>
       action: AppToastAction(
         label: 'Mettre à jour',
         onPressed: () {
+          // Le Mode Spectacle a pu démarrer pendant les 10 s du toast : le
+          // clic ne doit pas fermer l'app en pleine représentation.
+          if (_isLiveMode) {
+            UpdateLog.skippedInLiveMode(info.version);
+            if (mounted) {
+              AppSnackBar.show(
+                context,
+                'Mode Spectacle actif — mise à jour à faire après la '
+                'représentation.',
+              );
+            }
+            return;
+          }
           final navigatorContext = _navigatorKey.currentContext;
           if (navigatorContext == null) {
             UpdateLog.warn(
