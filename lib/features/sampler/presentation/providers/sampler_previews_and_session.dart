@@ -271,6 +271,18 @@ extension SamplerPreviewsAndSession on SamplerNotifier {
       stopLibraryPreview(notify: false);
       _refusePreview(e);
       return false;
+    } on UnsupportedAudioFormatException catch (e) {
+      // Le fichier est bien là : sans motif précis, l'écran retombe sur « vérifiez
+      // la connexion », qui envoie l'opérateur sur une fausse piste.
+      AudioLoadLog.warn(
+        'Aperçu bibliothèque échoué pour « ${sound.title} » : $e',
+      );
+      stopLibraryPreview(notify: false);
+      _lastPreviewError =
+          'Format audio non supporté (${e.extension}). '
+          'Convertissez le fichier en MP3 ou WAV.';
+      _notify();
+      return false;
     } catch (e) {
       AudioLoadLog.warn(
         'Aperçu bibliothèque échoué pour « ${sound.title} » : $e',

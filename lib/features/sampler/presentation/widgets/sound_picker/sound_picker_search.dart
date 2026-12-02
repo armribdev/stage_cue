@@ -111,7 +111,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
     final tokens = _normalizedTokens;
     final scored = <(Sound, int)>[];
     for (final sound in _all) {
-      if (!_matchesBoardScope(sound)) {
+      if (!_matchesBoardScope(sound) || !_matchesPlayableFormat(sound)) {
         continue;
       }
       if (_effectiveTypeFilter != null &&
@@ -206,6 +206,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
       if (isBrowse && saved.lastPlayedAt == null) continue;
       if (typeFilter != null && !saved.hasOnlyType(typeFilter)) continue;
       if (!saved.sounds.every(_matchesBoardScope)) continue;
+      if (!saved.sounds.every(_matchesPlayableFormat)) continue;
       if (_effectiveLocalOnly && !saved.sounds.every(_isLocal)) continue;
 
       final name = normalizeForSearch(saved.name);

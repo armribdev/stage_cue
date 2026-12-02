@@ -543,6 +543,25 @@ extension _SoundPickerResults on _SoundPickerOverlayState {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (hasUnsupportedAudioExtension(
+          sound.relativePath ?? sound.filePath,
+        )) ...[
+          Tooltip(
+            message:
+                'Format audio non supporté — convertissez le fichier en MP3 '
+                'ou WAV',
+            child: SizedBox(
+              width: _actionButtonSize,
+              height: _actionButtonSize,
+              child: StrokeIcon(
+                AppIcons.blocked,
+                size: AppIconSize.sm,
+                color: scheme.error,
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+        ],
         if (playedMark != null) ...[playedMark, const SizedBox(width: 4)],
         if (hasPreview) ...[
           _buildPreviewButton(

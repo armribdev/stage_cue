@@ -81,4 +81,22 @@ void main() {
       }
     });
   });
+
+  group('hasUnsupportedAudioExtension', () {
+    test('signale les formats que le moteur ne décode pas', () {
+      expect(hasUnsupportedAudioExtension('Musiques/Cha cha.m4a'), isTrue);
+      expect(hasUnsupportedAudioExtension('a.AAC'), isTrue);
+      expect(hasUnsupportedAudioExtension('a.wma'), isTrue);
+    });
+
+    test(
+      'laisse passer les formats lisibles et les chemins sans extension',
+      () {
+        expect(hasUnsupportedAudioExtension('a.mp3'), isFalse);
+        expect(hasUnsupportedAudioExtension('a.FLAC'), isFalse);
+        expect(hasUnsupportedAudioExtension('sans_extension'), isFalse);
+        expect(hasUnsupportedAudioExtension(''), isFalse);
+      },
+    );
+  });
 }

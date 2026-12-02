@@ -52,6 +52,14 @@ const Set<String> supportedAudioExtensions = {
   '.flac',
 };
 
+/// Vrai si [path] porte une extension que le moteur ne sait pas décoder
+/// (`.m4a`, `.aac`, `.wma`…). Un chemin sans extension n'est pas jugé : on ne
+/// sait rien de lui, mieux vaut ne pas l'accuser à tort.
+bool hasUnsupportedAudioExtension(String path) {
+  final ext = p.extension(path).toLowerCase();
+  return ext.isNotEmpty && !supportedAudioExtensions.contains(ext);
+}
+
 /// Charge un fichier audio dans SoLoud via [loadMem].
 ///
 /// Lit les octets côté Dart pour contourner les échecs d'ouverture C++ sur

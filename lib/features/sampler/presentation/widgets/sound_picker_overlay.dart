@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/audio/soloud_file_loader.dart';
 import '../../../../core/theme/app_dialog.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/stroke_icon.dart';
@@ -363,6 +364,16 @@ class _SoundPickerOverlayState extends State<SoundPickerOverlay> {
     final scope = _scopeIds;
     if (scope != null) return scope.contains(sound.id);
     return sound.libraryId == libraryId;
+  }
+
+  /// Un son dont le format n'est pas décodable (`.m4a`…) ne se déclenche jamais :
+  /// il n'a rien à faire dans les recherches qui servent à jouer ou à poser un
+  /// son. La bibliothèque (parcours et gestion) le garde, marqué, pour qu'on le
+  /// voie et le convertisse ; la variante d'un multipad liste les sons déjà
+  /// posés, qu'on ne retire pas de la vue.
+  bool _matchesPlayableFormat(Sound sound) {
+    if (_isLibrary || _isManage || _isPadVariant) return true;
+    return !hasUnsupportedAudioExtension(sound.relativePath ?? sound.filePath);
   }
 
   PadPickerMode? get _padMode =>
