@@ -24,6 +24,8 @@ import 'package:stage_cue/core/theme/app_theme.dart';
 import 'package:stage_cue/features/sampler/domain/entities/board_view.dart';
 import 'package:stage_cue/features/sampler/domain/entities/pad.dart'
     show Pad, PadPlayMode;
+import 'package:stage_cue/features/sampler/presentation/widgets/free_pads_view.dart'
+    show FreePadsView;
 import 'package:stage_cue/features/sampler/presentation/widgets/keyboard_pads_view.dart'
     show KeyboardPadsView;
 import 'package:stage_cue/features/sampler/presentation/screens/sampler_screen.dart';
@@ -652,6 +654,69 @@ void main() {
         await pumpSampler(tester);
         final pads = await services.soundRepository.getBoardPads(boardId);
         expect(pads.single.hotkey, LogicalKeyboardKey.keyA.keyId);
+      },
+    );
+
+    testDesktopWidgets(
+      'créer une scène en choisissant « Libre » ne lui donne que cette vue '
+      "(décision 0055)",
+      (tester) async {
+        await pumpSampler(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BoardSceneSelector),
+            matching: findStrokeIcon(AppIcons.chevronDown),
+          ),
+        );
+        await flushIo(tester);
+        await tester.tap(find.text('Nouvelle scène').last);
+        await flushIo(tester);
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Libre'));
+        await tester.pump();
+        await tester.tap(find.text('Créer'));
+        await flushIo(tester);
+
+        final boards = await database.select(database.soundBoards).get()
+          ..sort((a, b) => a.id.compareTo(b.id));
+        expect(boards.map((b) => b.layouts), ['grid', 'free']);
+        expect((boards.last.freeCols, boards.last.freeRows), (6, 4));
+        expect(find.byType(FreePadsView), findsOneWidget);
+      },
+    );
+
+    testDesktopWidgets(
+      "poser un pad de la réserve sur une cellule vide l'écrit en base, et la "
+      "cellule survit à un remontage de l'écran",
+      (tester) async {
+        final boardId = await services.soundRepository.createSoundBoard(
+          'Libre seule',
+          views: [BoardView.free],
+        );
+        await addPad(boardId, name: 'Porte', soundTitle: 'porte');
+
+        await pumpSampler(tester);
+        expect(find.byType(FreePadsView), findsOneWidget);
+        final padBefore = await database.select(database.pads).getSingle();
+        expect((padBefore.freeCol, padBefore.freeRow), (null, null));
+
+        // Première cellule vide, rangée par rangée : (0, 0).
+        await tester.tap(find.byTooltip('Poser un pad ici').first);
+        await flushIo(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(PopupMenuItem<int>),
+            matching: find.text('Porte'),
+          ),
+        );
+        await flushIo(tester);
+
+        final pad = await database.select(database.pads).getSingle();
+        expect((pad.freeCol, pad.freeRow), (0, 0));
+
+        await pumpSampler(tester);
+        final pads = await services.soundRepository.getBoardPads(boardId);
+        expect(pads.single.freeCell, (col: 0, row: 0));
       },
     );
   });
