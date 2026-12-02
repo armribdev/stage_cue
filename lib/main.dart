@@ -55,6 +55,7 @@ void main() {
 
       final services = AppServices.create();
       await services.appPreferences.load();
+      await services.importLegacyPadHotkeys();
       // Applique le device cue persisté (aucun effet si non configuré).
       CueAudioService.instance.init(
         selectedDeviceId: services.appPreferences.cueOutputDeviceId,

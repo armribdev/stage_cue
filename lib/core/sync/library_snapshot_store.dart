@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../../features/sampler/domain/entities/board_view.dart';
 import '../database/database.dart' as db;
 import '../database/sounds.dart' show PadPlayMode, SoundType;
 import 'library_sound_paths.dart';
@@ -135,6 +136,9 @@ class LibrarySnapshotStore {
 
     final hasKey = await _snapColumnExists('sound_boards', 'board_key');
     final hasUpdatedAt = await _snapColumnExists('sound_boards', 'updated_at');
+    // Un snapshot d'avant la v55 n'a pas de vues : toute scène offrait alors la
+    // grille et le clavier (décision 0054), c'est ce qu'on lui rend.
+    final hasLayouts = await _snapColumnExists('sound_boards', 'layouts');
 
     final boardRows = await _database
         .customSelect('SELECT * FROM snap.sound_boards ORDER BY id')
@@ -147,6 +151,11 @@ class LibrarySnapshotStore {
           ? (row.read<DateTime?>('updated_at') ?? createdAt)
           : createdAt;
       final effectiveKey = snapKey ?? const Uuid().v4();
+      final snapLayouts = hasLayouts
+          ? BoardView.encodeSet(
+              BoardView.decodeSet(row.read<String?>('layouts')),
+            )
+          : BoardView.encodeSet(BoardView.values);
 
       // Recherche GLOBALE, comme l'index d'unicité `board_key` : le scoper à la
       // bibliothèque tirée laissait passer un board de même clé possédé
@@ -199,6 +208,7 @@ class LibrarySnapshotStore {
                 createdAt: Value(createdAt),
                 boardKey: Value(effectiveKey),
                 updatedAt: Value(snapUpdatedAt),
+                layouts: Value(snapLayouts),
               ),
             );
         _boardIdMap[snapBoardId] = newBoardId;
@@ -212,6 +222,7 @@ class LibrarySnapshotStore {
             color: Value(row.read<int?>('color')),
             icon: Value(row.read<int?>('icon')),
             updatedAt: Value(snapUpdatedAt),
+            layouts: Value(snapLayouts),
           ),
         );
         // Ses pads seront réimportés : on efface les anciens (leurs pad_sounds suivent, cf.
@@ -233,6 +244,8 @@ class LibrarySnapshotStore {
   Future<void> _importBoardPads(int libraryId) async {
     if (!await _snapHasTable('pads')) return;
 
+    // Pas de colonne `hotkey` avant la v55 : aucune touche.
+    final hasHotkey = await _snapColumnExists('pads', 'hotkey');
     final padRows = await _database
         .customSelect('SELECT * FROM snap.pads ORDER BY id')
         .get();
@@ -250,6 +263,7 @@ class LibrarySnapshotStore {
               rowIndex: Value(row.read<int>('row_index')),
               playMode: Value(PadPlayMode.values[row.read<int>('play_mode')]),
               createdAt: Value(row.read<DateTime>('created_at')),
+              hotkey: Value(hasHotkey ? row.read<int?>('hotkey') : null),
             ),
           );
       _padIdMap[row.read<int>('id')] = newPadId;

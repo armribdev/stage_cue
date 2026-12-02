@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/settings/app_preferences.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/stroke_icon.dart';
@@ -15,13 +14,11 @@ import 'dashed_slot_frame.dart';
 /// prochaine touche, signale en continu une collision avec un autre pad du
 /// même board et permet de retirer le raccourci.
 class PadHotkeyField extends StatefulWidget {
-  final AppPreferences appPreferences;
   final SamplerNotifier notifier;
   final int padId;
 
   const PadHotkeyField({
     super.key,
-    required this.appPreferences,
     required this.notifier,
     required this.padId,
   });
@@ -71,7 +68,7 @@ class _PadHotkeyFieldState extends State<PadHotkeyField> {
   }
 
   Future<void> _clearHotkey() async {
-    await widget.appPreferences.setPadHotkey(widget.padId, null);
+    await widget.notifier.setPadHotkeys({widget.padId: null});
     if (!mounted) return;
     setState(() {});
   }
@@ -82,7 +79,7 @@ class _PadHotkeyFieldState extends State<PadHotkeyField> {
   PadItem? _padHoldingHotkey(int keyId) {
     for (final item in widget.notifier.state.pads) {
       if (item.pad.id == widget.padId) continue;
-      if (widget.appPreferences.hotkeyForPad(item.pad.id) == keyId) {
+      if (item.pad.hotkey == keyId) {
         return item;
       }
     }
@@ -104,7 +101,7 @@ class _PadHotkeyFieldState extends State<PadHotkeyField> {
     // est signalée en permanence dans `build` (touche en rouge
     // + « déjà utilisée par… ») plutôt que par une notification ponctuelle.
     final keyId = event.logicalKey.keyId;
-    unawaited(widget.appPreferences.setPadHotkey(widget.padId, keyId));
+    unawaited(widget.notifier.setPadHotkeys({widget.padId: keyId}));
     setState(() => _isCapturingHotkey = false);
     return KeyEventResult.handled;
   }
@@ -221,7 +218,7 @@ class _PadHotkeyFieldState extends State<PadHotkeyField> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final keyId = widget.appPreferences.hotkeyForPad(widget.padId);
+    final keyId = widget.notifier.hotkeyForPad(widget.padId);
     final label = keyId != null ? hotkeyKeycapLabel(keyId) : null;
     final showClearBadge = label != null && !_isCapturingHotkey;
     // Une collision reste permise à l'assignation (voir

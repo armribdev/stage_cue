@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../features/sampler/domain/entities/board_view.dart';
+
 /// Stratégie réseau de l'application (réglage global dans Paramètres).
 ///
 /// Ne dit rien de l'affichage : masquer les pads injouables relève du Mode
@@ -46,20 +48,6 @@ extension ConnectivityModeUi on ConnectivityMode {
   };
 }
 
-/// Façon d'afficher les pads d'un board. Un board reste le même quelle que soit
-/// la vue : elle ne change que la présentation, jamais les données.
-enum BoardView {
-  /// Grille de pads en rangées (la vue d'origine, éditable par glisser-déposer).
-  grid,
-
-  /// Pads posés sur le clavier, chacun sur la touche qui le déclenche.
-  keyboard;
-
-  /// `null` ou valeur inconnue : la grille.
-  static BoardView fromStorageKey(String? raw) =>
-      BoardView.values.asNameMap()[raw] ?? BoardView.grid;
-}
-
 /// Préférences applicatives persistées hors Drift (réglages sampler, etc.).
 class AppPreferences extends ChangeNotifier {
   static const _subdir = '.stagecue';
@@ -78,15 +66,11 @@ class AppPreferences extends ChangeNotifier {
   ConnectivityMode _connectivityMode = ConnectivityMode.offline;
   String? _cueOutputDeviceId;
   bool _isWindowsFullScreen = false;
-  // padId (local, cet appareil) → LogicalKeyboardKey.keyId. Volontairement
-  // local-only (jamais dans le snapshot Drive, cf. décision projet) : un id
-  // de pad n'est stable que tant qu'aucune synchro ne réimporte son board
-  // (LWW distant plus récent) ou qu'un Annuler ne le recrée — l'entrée
-  // devient alors orpheline silencieusement (jamais retrouvée, jamais
-  // fautive), à réassigner. Pas de nettoyage automatique en v1.
-  Map<int, int> _padHotkeys = {};
-  // Vue choisie, commune à tous les boards de cet appareil (local-only comme
-  // les raccourcis : un goût d'affichage n'a rien à faire dans le snapshot Drive).
+  // padId → keyId d'avant la v55 : les touches vivent désormais sur le pad, en
+  // base (décision 0054). Lu une dernière fois pour être recopié, puis effacé.
+  Map<int, int> _legacyPadHotkeys = {};
+  // Dernière vue choisie, commune à tous les boards de cet appareil (un goût
+  // d'affichage, local-only). Une scène qui n'a pas cette vue affiche la sienne.
   BoardView _boardView = BoardView.grid;
   bool _loaded = false;
 
@@ -109,14 +93,12 @@ class AppPreferences extends ChangeNotifier {
   /// le rétablit à la réouverture de l'app.
   bool get isWindowsFullScreen => _isWindowsFullScreen;
 
-  /// Touches clavier assignées, par id de pad LOCAL (cet appareil), jamais
-  /// synchronisé — voir le commentaire sur [_padHotkeys].
-  Map<int, int> get padHotkeys => Map.unmodifiable(_padHotkeys);
+  /// Touches que ce fichier gardait avant la v55, par id de pad : à recopier en
+  /// base (`SoundRepository.importLegacyPadHotkeys`) puis à effacer par
+  /// [clearLegacyPadHotkeys]. Vide une fois la reprise faite.
+  Map<int, int> get legacyPadHotkeys => Map.unmodifiable(_legacyPadHotkeys);
 
-  /// `LogicalKeyboardKey.keyId` assigné à [padId], ou `null` si aucune touche.
-  int? hotkeyForPad(int padId) => _padHotkeys[padId];
-
-  /// Vue choisie pour afficher un board.
+  /// Dernière vue choisie pour afficher un board.
   BoardView get boardView => _boardView;
 
   /// Synchro Drive automatique (push débouncé, pull au lancement).
@@ -147,7 +129,7 @@ class AppPreferences extends ChangeNotifier {
         _boardView = BoardView.fromStorageKey(data[_keyBoardView] as String?);
         final hotkeysRaw = data[_keyPadHotkeys] as Map<String, dynamic>?;
         if (hotkeysRaw != null) {
-          _padHotkeys = {
+          _legacyPadHotkeys = {
             for (final entry in hotkeysRaw.entries)
               if (int.tryParse(entry.key) case final padId?)
                 if (entry.value is int) padId: entry.value as int,
@@ -205,26 +187,10 @@ class AppPreferences extends ChangeNotifier {
     await _save();
   }
 
-  /// Assigne (ou efface si [keyId] est `null`) la touche déclenchant [padId].
-  Future<void> setPadHotkey(int padId, int? keyId) =>
-      setPadHotkeys({padId: keyId});
-
-  /// Applique plusieurs assignations d'un coup (échange de touches entre deux
-  /// pads) : une seule notification et une seule écriture, jamais un état
-  /// intermédiaire où deux pads auraient la même touche. `null` retire la touche.
-  Future<void> setPadHotkeys(Map<int, int?> changes) async {
-    final next = {..._padHotkeys};
-    for (final entry in changes.entries) {
-      final keyId = entry.value;
-      if (keyId == null) {
-        next.remove(entry.key);
-      } else {
-        next[entry.key] = keyId;
-      }
-    }
-    if (mapEquals(next, _padHotkeys)) return;
-    _padHotkeys = next;
-    notifyListeners();
+  /// Efface les touches d'avant la v55, une fois recopiées en base.
+  Future<void> clearLegacyPadHotkeys() async {
+    if (_legacyPadHotkeys.isEmpty) return;
+    _legacyPadHotkeys = {};
     await _save();
   }
 
@@ -233,17 +199,6 @@ class AppPreferences extends ChangeNotifier {
   void debugSetConnectivityMode(ConnectivityMode value) {
     if (_connectivityMode == value) return;
     _connectivityMode = value;
-    notifyListeners();
-  }
-
-  /// Assigne une touche sans persistance (tests unitaires).
-  @visibleForTesting
-  void debugSetPadHotkey(int padId, int? keyId) {
-    if (keyId == null) {
-      _padHotkeys.remove(padId);
-    } else {
-      _padHotkeys = {..._padHotkeys, padId: keyId};
-    }
     notifyListeners();
   }
 
@@ -266,10 +221,13 @@ class AppPreferences extends ChangeNotifier {
         _keyCueOutputDeviceId: _cueOutputDeviceId,
         _keyWindowsFullScreen: _isWindowsFullScreen,
         _keyBoardView: _boardView.name,
-        _keyPadHotkeys: {
-          for (final entry in _padHotkeys.entries)
-            entry.key.toString(): entry.value,
-        },
+        // Gardé tant que la reprise en base n'est pas faite : l'effacer ici
+        // perdrait les touches si l'app se fermait entre-temps.
+        if (_legacyPadHotkeys.isNotEmpty)
+          _keyPadHotkeys: {
+            for (final entry in _legacyPadHotkeys.entries)
+              entry.key.toString(): entry.value,
+          },
       }),
     );
   }

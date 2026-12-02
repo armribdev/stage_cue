@@ -21,8 +21,11 @@ import 'package:stage_cue/core/settings/app_preferences.dart'
     show ConnectivityMode;
 import 'package:stage_cue/core/theme/app_icons.dart';
 import 'package:stage_cue/core/theme/app_theme.dart';
+import 'package:stage_cue/features/sampler/domain/entities/board_view.dart';
 import 'package:stage_cue/features/sampler/domain/entities/pad.dart'
     show Pad, PadPlayMode;
+import 'package:stage_cue/features/sampler/presentation/widgets/keyboard_pads_view.dart'
+    show KeyboardPadsView;
 import 'package:stage_cue/features/sampler/presentation/screens/sampler_screen.dart';
 import '../support/find_stroke_icon.dart';
 import 'package:stage_cue/features/sampler/presentation/widgets/pad_item.dart'
@@ -500,6 +503,140 @@ void main() {
       expect(padNamed('Pad de B'), findsOneWidget);
       expect(padNamed('Pad de A'), findsNothing);
     });
+  });
+
+  group("Vues d'une scène (décision 0054)", () {
+    const addViewTooltip = 'Ajouter une vue à cette scène';
+
+    setUp(() {
+      // Choisir une vue écrit une préférence, donc passe par `path_provider`,
+      // absent de la VM de test : on lui donne un dossier.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (call) async => fixturesDir.path,
+          );
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
+    });
+
+    testDesktopWidgets(
+      "une scène à vue unique n'a pas de sélecteur : le « + » lui ajoute le "
+      "clavier, qui s'affiche",
+      (tester) async {
+        await pumpSampler(tester);
+        expect(find.byType(SegmentedButton<BoardView>), findsNothing);
+        expect(find.byType(KeyboardPadsView), findsNothing);
+
+        await tester.tap(find.byTooltip(addViewTooltip));
+        await flushIo(tester);
+        await tester.tap(find.text('Clavier'));
+        await flushIo(tester);
+
+        final board =
+            (await database.select(database.soundBoards).get()).single;
+        expect(board.layouts, 'grid,keyboard');
+        expect(find.byType(SegmentedButton<BoardView>), findsOneWidget);
+        expect(find.byType(KeyboardPadsView), findsOneWidget);
+        // Plus rien à ajouter : le bouton disparaît.
+        expect(find.byTooltip(addViewTooltip), findsNothing);
+      },
+    );
+
+    testDesktopWidgets(
+      "une scène « clavier seul » s'ouvre sur le clavier, sans sélecteur",
+      (tester) async {
+        await services.soundRepository.createSoundBoard(
+          'Clavier seul',
+          views: [BoardView.keyboard],
+        );
+
+        await pumpSampler(tester);
+
+        expect(find.byType(KeyboardPadsView), findsOneWidget);
+        expect(find.byType(SegmentedButton<BoardView>), findsNothing);
+        // La grille reste proposée à l'ajout.
+        expect(find.byTooltip(addViewTooltip), findsOneWidget);
+      },
+    );
+
+    testDesktopWidgets(
+      "une scène à deux vues propose le sélecteur, et on passe de l'une à "
+      "l'autre",
+      (tester) async {
+        await services.soundRepository.createSoundBoard(
+          'Les deux',
+          views: BoardView.values,
+        );
+
+        await pumpSampler(tester);
+        expect(find.byType(SegmentedButton<BoardView>), findsOneWidget);
+        expect(find.byTooltip(addViewTooltip), findsNothing);
+        expect(find.byType(KeyboardPadsView), findsNothing);
+
+        await tester.tap(find.byTooltip('Vue clavier'));
+        await flushIo(tester);
+        expect(find.byType(KeyboardPadsView), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Vue grille'));
+        await flushIo(tester);
+        expect(find.byType(KeyboardPadsView), findsNothing);
+      },
+    );
+
+    testDesktopWidgets(
+      'créer une scène en choisissant « Clavier » ne lui donne que cette vue',
+      (tester) async {
+        await pumpSampler(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BoardSceneSelector),
+            matching: findStrokeIcon(AppIcons.chevronDown),
+          ),
+        );
+        await flushIo(tester);
+        await tester.tap(find.text('Nouvelle scène').last);
+        await flushIo(tester);
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Clavier'));
+        await tester.pump();
+        await tester.tap(find.text('Créer'));
+        await flushIo(tester);
+
+        final boards = await database.select(database.soundBoards).get()
+          ..sort((a, b) => a.id.compareTo(b.id));
+        expect(boards.map((b) => b.layouts), ['grid', 'keyboard']);
+        expect(find.byType(KeyboardPadsView), findsOneWidget);
+      },
+    );
+
+    testDesktopWidgets(
+      "la touche d'un pad vit en base : elle survit à un remontage de l'écran",
+      (tester) async {
+        await pumpSampler(tester);
+        final boardId = await firstBoardId();
+        await services.soundRepository.addBoardView(
+          boardId,
+          BoardView.keyboard,
+        );
+        await addPad(boardId, name: 'Porte', soundTitle: 'porte');
+        final padId = (await database.select(database.pads).getSingle()).id;
+
+        await services.soundRepository.setPadHotkeys({
+          padId: LogicalKeyboardKey.keyA.keyId,
+        });
+
+        await pumpSampler(tester);
+        final pads = await services.soundRepository.getBoardPads(boardId);
+        expect(pads.single.hotkey, LogicalKeyboardKey.keyA.keyId);
+      },
+    );
   });
 }
 

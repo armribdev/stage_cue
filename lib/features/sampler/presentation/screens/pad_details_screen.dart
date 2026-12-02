@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../../core/settings/app_preferences.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/app_snackbar.dart';
@@ -10,6 +9,7 @@ import '../widgets/animated_pill_wrap.dart';
 import '../widgets/app_form_dialog.dart';
 import '../widgets/app_modal.dart';
 import '../widgets/color_swatch_picker.dart';
+import '../../domain/entities/board_view.dart';
 import '../../domain/entities/pad.dart';
 import '../../domain/entities/tag_category_with_tags.dart';
 import '../providers/sampler_provider.dart';
@@ -23,14 +23,12 @@ import '../../../../core/theme/stroke_icon.dart';
 class PadDetailsScreen extends StatefulWidget {
   final PadItem padItem;
   final SamplerNotifier notifier;
-  final AppPreferences appPreferences;
   final bool isModal;
 
   const PadDetailsScreen({
     super.key,
     required this.padItem,
     required this.notifier,
-    required this.appPreferences,
     this.isModal = false,
   });
 
@@ -39,14 +37,12 @@ class PadDetailsScreen extends StatefulWidget {
     BuildContext context, {
     required PadItem padItem,
     required SamplerNotifier notifier,
-    required AppPreferences appPreferences,
   }) {
     return openAdaptiveScreen(
       context: context,
       builder: ({required isModal}) => PadDetailsScreen(
         padItem: padItem,
         notifier: notifier,
-        appPreferences: appPreferences,
         isModal: isModal,
       ),
     );
@@ -230,7 +226,13 @@ class _PadDetailsScreenState extends State<PadDetailsScreen> {
             PadPlayModeSelector(value: _playMode, onChanged: _updatePlayMode),
           ],
 
-          if (isNativeDesktopPlatform()) ...[
+          // La touche est la place du pad dans la vue clavier (décision 0054) :
+          // une scène sans cette vue n'en propose pas la capture.
+          if (isNativeDesktopPlatform() &&
+              (widget.notifier.state.selectedBoard?.hasView(
+                    BoardView.keyboard,
+                  ) ??
+                  false)) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 18),
               child: Divider(height: 1),
@@ -243,7 +245,6 @@ class _PadDetailsScreenState extends State<PadDetailsScreen> {
             ),
             const SizedBox(height: 16),
             PadHotkeyField(
-              appPreferences: widget.appPreferences,
               notifier: widget.notifier,
               padId: widget.padItem.pad.id,
             ),

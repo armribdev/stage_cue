@@ -13,6 +13,10 @@ class Pad {
   final DateTime createdAt;
   final List<Sound> sounds;
 
+  /// Touche qui déclenche le pad (`LogicalKeyboardKey.keyId`), sa place dans la
+  /// vue clavier de la scène ; `null` = aucune (décision 0054).
+  final int? hotkey;
+
   const Pad({
     required this.id,
     required this.boardId,
@@ -23,6 +27,7 @@ class Pad {
     this.playMode = PadPlayMode.random,
     required this.createdAt,
     this.sounds = const [],
+    this.hotkey,
   });
 
   /// Numéros 1-based des multipads dans l'ordre d'affichage du plateau.
@@ -72,6 +77,8 @@ class Pad {
     bool clearName = false,
     int? colorValue,
     bool clearColor = false,
+    int? hotkey,
+    bool clearHotkey = false,
     int? sortOrder,
     int? rowIndex,
     PadPlayMode? playMode,
@@ -87,6 +94,7 @@ class Pad {
       playMode: playMode ?? this.playMode,
       createdAt: createdAt,
       sounds: sounds ?? this.sounds,
+      hotkey: clearHotkey ? null : (hotkey ?? this.hotkey),
     );
   }
 }

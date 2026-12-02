@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/database/database.dart' as db;
@@ -108,4 +109,99 @@ void main() {
       expect(pads.single.sounds.map((s) => s.id), [c, a, b]);
     },
   );
+
+  group('touche d\'un pad (décision 0054)', () {
+    late int boardId;
+    late int soundId;
+
+    setUp(() async {
+      boardId = await database
+          .into(database.soundBoards)
+          .insert(
+            db.SoundBoardsCompanion.insert(
+              name: 'Scène',
+              updatedAt: Value(DateTime.utc(2026, 1, 1)),
+            ),
+          );
+      soundId = await database
+          .into(database.sounds)
+          .insert(
+            db.SoundsCompanion.insert(
+              title: 'a',
+              displayName: 'a',
+              filePath: '/x/a.mp3',
+            ),
+          );
+    });
+
+    Future<DateTime> boardUpdatedAt() async => (await (database.select(
+      database.soundBoards,
+    )..where((b) => b.id.equals(boardId))).getSingle()).updatedAt;
+
+    test('setPadHotkeys échange deux touches en une écriture et horodate le '
+        'board', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      final b = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadHotkeys({a: 97, b: 98});
+      await (database.update(
+        database.soundBoards,
+      )..where((x) => x.id.equals(boardId))).write(
+        db.SoundBoardsCompanion(updatedAt: Value(DateTime.utc(2026, 1, 1))),
+      );
+
+      await dataSource.setPadHotkeys({a: 98, b: 97});
+
+      final pads = {
+        for (final p in await dataSource.getBoardPads(boardId)) p.id: p,
+      };
+      expect(pads[a]!.hotkey, 98);
+      expect(pads[b]!.hotkey, 97);
+      expect(
+        (await boardUpdatedAt()).isAfter(DateTime.utc(2026, 1, 1)),
+        isTrue,
+        reason: 'la touche est une édition de la scène : la synchro la pousse',
+      );
+    });
+
+    test('setPadHotkeys retire une touche avec null', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadHotkeys({a: 97});
+      await dataSource.setPadHotkeys({a: null});
+
+      expect((await dataSource.getBoardPads(boardId)).single.hotkey, isNull);
+    });
+
+    test('importLegacyHotkeys reprend les touches sans écraser celles de la '
+        'base ni horodater le board', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      final b = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadHotkeys({b: 200});
+      await (database.update(
+        database.soundBoards,
+      )..where((x) => x.id.equals(boardId))).write(
+        db.SoundBoardsCompanion(updatedAt: Value(DateTime.utc(2026, 1, 1))),
+      );
+
+      await dataSource.importLegacyHotkeys({a: 97, b: 98, 9999: 99});
+
+      final pads = {
+        for (final p in await dataSource.getBoardPads(boardId)) p.id: p,
+      };
+      expect(pads[a]!.hotkey, 97);
+      expect(pads[b]!.hotkey, 200, reason: 'une touche en base prime');
+      expect((await boardUpdatedAt()).toUtc(), DateTime.utc(2026, 1, 1));
+    });
+
+    test('duplicatePads recopie la touche du pad', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadHotkeys({a: 97});
+      final copyId = await database
+          .into(database.soundBoards)
+          .insert(db.SoundBoardsCompanion.insert(name: 'Copie'));
+
+      await dataSource.duplicatePads(boardId, copyId);
+
+      expect((await dataSource.getBoardPads(copyId)).single.hotkey, 97);
+    });
+  });
 }

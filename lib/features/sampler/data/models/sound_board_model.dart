@@ -1,3 +1,4 @@
+import '../../domain/entities/board_view.dart';
 import '../../domain/entities/sound_board.dart' as domain;
 import '../../../../core/database/database.dart' as db;
 
@@ -11,6 +12,7 @@ class SoundBoardModel {
       icon: board.icon,
       libraryId: board.libraryId,
       createdAt: board.createdAt,
+      views: BoardView.decodeSet(board.layouts),
     );
   }
 }

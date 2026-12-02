@@ -1,5 +1,6 @@
 import 'dart:io';
 import '../../../../core/audio/waveform_extractor.dart';
+import '../../domain/entities/board_view.dart';
 import '../../domain/entities/pad.dart';
 import '../../domain/entities/saved_multipad.dart';
 import '../../domain/entities/sound.dart';
@@ -220,13 +221,18 @@ class SoundRepository {
     String name, {
     int? color,
     int? libraryId,
+    List<BoardView> views = const [BoardView.grid],
   }) async {
     return await _soundBoardDataSource.createBoard(
       name,
       color: color,
       libraryId: libraryId,
+      views: views,
     );
   }
+
+  Future<List<BoardView>> addBoardView(int boardId, BoardView view) =>
+      _soundBoardDataSource.addView(boardId, view);
 
   Future<void> renameSoundBoard(int boardId, String name) async {
     await _soundBoardDataSource.renameBoard(boardId, name);
@@ -324,6 +330,12 @@ class SoundRepository {
   Future<void> duplicatePads(int sourceBoardId, int targetBoardId) async {
     await _padDataSource.duplicatePads(sourceBoardId, targetBoardId);
   }
+
+  Future<void> setPadHotkeys(Map<int, int?> changes) =>
+      _padDataSource.setPadHotkeys(changes);
+
+  Future<void> importLegacyPadHotkeys(Map<int, int> legacy) =>
+      _padDataSource.importLegacyHotkeys(legacy);
 
   // ── Multipads enregistrés ─────────────────────────────────────────────────
 

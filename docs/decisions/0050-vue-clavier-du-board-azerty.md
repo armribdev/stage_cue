@@ -1,6 +1,6 @@
 # 0050 — Vue clavier d'un board : une vue parmi d'autres, disposition AZERTY
 
-**Statut :** acceptée
+**Statut :** acceptée (amendée par [0054](0054-vues-d-une-scene-donnee-du-board-et-touches-en-base.md) : les vues d'une scène et les touches des pads sont des données du board, plus des préférences locales)
 **Date :** 2026-11-19
 
 ## Contexte

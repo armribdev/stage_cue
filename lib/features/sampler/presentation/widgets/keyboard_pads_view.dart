@@ -8,7 +8,7 @@ import '../providers/sampler_provider.dart';
 import 'threshold_draggable.dart';
 
 /// Vue « clavier » d'un board : chaque pad est posé sur la touche qui le
-/// déclenche (`AppPreferences.hotkeyForPad`), les touches sans pad restent
+/// déclenche (`Pad.hotkey`), les touches sans pad restent
 /// dessinées en creux. Un pad sans touche dessinée (aucune, collision,
 /// flèches…) n'apparaît pas ici : il se place par le menu d'une touche vide.
 ///

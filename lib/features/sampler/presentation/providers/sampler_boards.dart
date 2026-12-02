@@ -103,16 +103,19 @@ extension SamplerBoards on SamplerNotifier {
 
   /// Crée un board. [libraryId] null = board local ; sinon board rattaché à la
   /// bibliothèque Drive choisie (il ne proposera que les sons de cette biblio).
+  /// [views] : les vues que la scène offre (décision 0054) — celles-là seules.
   Future<SoundBoard?> createBoard(
     String name, {
     int? color,
     int? libraryId,
+    List<BoardView> views = const [BoardView.grid],
   }) async {
     try {
       final newBoardId = await _repository.createSoundBoard(
         name,
         color: color,
         libraryId: libraryId,
+        views: views,
       );
       final newBoard = SoundBoard(
         id: newBoardId,
@@ -120,6 +123,7 @@ extension SamplerBoards on SamplerNotifier {
         color: color,
         libraryId: libraryId,
         createdAt: DateTime.now(),
+        views: BoardView.decodeSet(BoardView.encodeSet(views)),
       );
 
       _state = _state.copyWith(
@@ -136,6 +140,29 @@ extension SamplerBoards on SamplerNotifier {
       _state = _state.copyWith(boardsError: e.toString());
       _notify();
       return null;
+    }
+  }
+
+  /// Donne une vue de plus à [board] (décision 0054). Les pads n'ont rien à
+  /// recevoir : tout pad a déjà sa place en grille, et la place clavier d'un pad
+  /// est « aucune touche » tant qu'on ne l'a pas posée.
+  Future<bool> addBoardView(SoundBoard board, BoardView view) async {
+    try {
+      final views = await _repository.addBoardView(board.id, view);
+      final updatedBoards = [
+        for (final b in _state.boards)
+          if (b.id == board.id) b.copyWith(views: views) else b,
+      ];
+      final selected = _state.selectedBoard?.id == board.id
+          ? _state.selectedBoard?.copyWith(views: views)
+          : _state.selectedBoard;
+      _state = _state.copyWith(boards: updatedBoards, selectedBoard: selected);
+      _notify();
+      return true;
+    } catch (e) {
+      _state = _state.copyWith(boardsError: e.toString());
+      _notify();
+      return false;
     }
   }
 
@@ -194,6 +221,7 @@ extension SamplerBoards on SamplerNotifier {
         newName,
         color: sourceBoard.color,
         libraryId: sourceBoard.libraryId,
+        views: sourceBoard.views,
       );
       await _repository.duplicatePads(sourceBoard.id, newBoardId);
 
@@ -203,6 +231,7 @@ extension SamplerBoards on SamplerNotifier {
         color: sourceBoard.color,
         libraryId: sourceBoard.libraryId,
         createdAt: DateTime.now(),
+        views: sourceBoard.views,
       );
       _state = _state.copyWith(
         boards: [..._state.boards, newBoard],

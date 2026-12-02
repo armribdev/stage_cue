@@ -34,6 +34,10 @@ extension _SamplerScreenBoards on _SamplerScreenState {
         for (final library in libraries) (id: library.id, name: library.name),
       ],
       initialLibraryId: initialLibraryId,
+      availableViews: [
+        for (final view in BoardView.values)
+          if (view.isAvailableHere) view,
+      ],
     );
 
     if (result == null || !mounted) return;
@@ -47,6 +51,7 @@ extension _SamplerScreenBoards on _SamplerScreenState {
       result.name,
       color: result.color,
       libraryId: result.libraryId,
+      views: [result.view],
     );
     if (!mounted) return;
     if (newBoard == null) {

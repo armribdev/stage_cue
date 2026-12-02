@@ -18,6 +18,7 @@ import '../widgets/quick_search_overlay.dart';
 import '../widgets/app_form_dialog.dart';
 import '../widgets/board_readiness_dialog.dart';
 import '../models/board_readiness.dart';
+import '../models/board_view_ui.dart';
 import '../widgets/pad_download_sheet.dart';
 import '../widgets/sampler_screen_chrome.dart';
 import '../widgets/section_context_anchor.dart';
@@ -27,7 +28,7 @@ import '../../../../core/app/app_services.dart';
 import '../../../../core/audio/cue_audio_service.dart' show CueAudioService;
 import '../../../../core/audio/audio_load_log.dart';
 import '../../../../core/logging/app_log.dart';
-import '../../../../core/settings/app_preferences.dart' show BoardView;
+import '../../domain/entities/board_view.dart';
 import '../../../../core/sync/google_oauth_config.dart';
 import '../../../../core/sync/google_oauth_setup_dialog.dart';
 import '../../../../core/utils/app_snackbar.dart';
@@ -310,10 +311,13 @@ class _SamplerScreenState extends State<SamplerScreen> {
                     onOpenSettings: _openSettings,
                     onQuickSearch: () => unawaited(_openQuickSearch()),
                     stopAllButton: StopAllButton(notifier: _notifier),
+                    boardViews: _offeredViews(selectedBoard),
                     boardView: _boardView,
-                    onBoardViewChanged: isNativeDesktopPlatform()
-                        ? _setBoardView
-                        : null,
+                    onBoardViewChanged: _setBoardView,
+                    addableViews: _isEditable
+                        ? _addableViews(selectedBoard)
+                        : const [],
+                    onAddBoardView: _addBoardView,
                     onQuitApp: widget.onQuitApp,
                   )
                 : SamplerAppBar(

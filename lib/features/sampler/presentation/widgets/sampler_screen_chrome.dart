@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/settings/app_preferences.dart' show BoardView;
+import '../../domain/entities/board_view.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/transport_icon.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -11,6 +11,7 @@ import '../../../../core/theme/skeleton.dart';
 import '../../../../core/utils/layout_utils.dart';
 import '../../domain/entities/sound_board.dart';
 import '../providers/sampler_provider.dart';
+import '../models/board_view_ui.dart';
 import 'audio_vu_meter.dart';
 import 'boxed_icon_button.dart';
 import 'color_dot.dart';
@@ -273,10 +274,17 @@ class SamplerDesktopAppBar extends StatelessWidget
   final Widget stopAllButton;
   final VoidCallback? onQuitApp;
 
-  /// Vue affichée et choix d'une vue. `null` : pas de sélecteur (les
-  /// raccourcis clavier n'existent pas hors poste desktop natif).
+  /// Vues de la scène qui s'affichent ici, la vue affichée et le choix d'une
+  /// vue. Le sélecteur n'existe qu'avec deux vues ou plus : une scène à vue
+  /// unique n'a rien à choisir (décision 0054).
+  final List<BoardView> boardViews;
   final BoardView boardView;
-  final ValueChanged<BoardView>? onBoardViewChanged;
+  final ValueChanged<BoardView> onBoardViewChanged;
+
+  /// Vues qu'on peut encore ajouter à la scène (vide en Mode Spectacle, où
+  /// l'édition est verrouillée) : un bouton « + » les propose.
+  final List<BoardView> addableViews;
+  final ValueChanged<BoardView> onAddBoardView;
 
   const SamplerDesktopAppBar({
     super.key,
@@ -292,8 +300,11 @@ class SamplerDesktopAppBar extends StatelessWidget
     required this.onOpenSettings,
     required this.onQuickSearch,
     required this.stopAllButton,
+    required this.boardViews,
     required this.boardView,
-    this.onBoardViewChanged,
+    required this.onBoardViewChanged,
+    required this.addableViews,
+    required this.onAddBoardView,
     this.onQuitApp,
   });
 
@@ -331,10 +342,10 @@ class SamplerDesktopAppBar extends StatelessWidget
             onCreateBoard: onCreateBoard,
             onBoardContextMenu: onBoardContextMenu,
           ),
-          // Vue du board, à côté du nom de la scène : c'est une façon de voir
-          // cette scène. Les deux vues restent visibles, comme le sélecteur
-          // de type de son de la bibliothèque.
-          if (onBoardViewChanged != null)
+          // Vues de la scène, à côté de son nom : ce sont ses façons d'être vue.
+          // Toutes restent visibles, comme le sélecteur de type de son de la
+          // bibliothèque.
+          if (boardViews.length > 1)
             Padding(
               padding: const EdgeInsets.only(left: 8),
               child: SegmentedButton<BoardView>(
@@ -352,20 +363,24 @@ class SamplerDesktopAppBar extends StatelessWidget
                   selectedForegroundColor: AppColors.text,
                 ),
                 segments: [
-                  ButtonSegment(
-                    value: BoardView.grid,
-                    icon: StrokeIcon(AppIcons.viewGrid, size: 14),
-                    tooltip: 'Vue grille',
-                  ),
-                  ButtonSegment(
-                    value: BoardView.keyboard,
-                    icon: StrokeIcon(AppIcons.keyboard, size: 14),
-                    tooltip: 'Vue clavier',
-                  ),
+                  for (final view in boardViews)
+                    ButtonSegment(
+                      value: view,
+                      icon: StrokeIcon(view.icon, size: 14),
+                      tooltip: view.tooltip,
+                    ),
                 ],
                 selected: {boardView},
                 onSelectionChanged: (selection) =>
-                    onBoardViewChanged?.call(selection.first),
+                    onBoardViewChanged(selection.first),
+              ),
+            ),
+          if (addableViews.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: _AddBoardViewButton(
+                views: addableViews,
+                onAdd: onAddBoardView,
               ),
             ),
         ],
@@ -388,6 +403,81 @@ class SamplerDesktopAppBar extends StatelessWidget
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+}
+
+/// Bouton « + » de la barre : propose les vues que la scène n'a pas encore.
+/// Menu ouvert par `showMenu` sous le bouton, comme le menu hamburger.
+class _AddBoardViewButton extends StatelessWidget {
+  final List<BoardView> views;
+  final ValueChanged<BoardView> onAdd;
+
+  const _AddBoardViewButton({required this.views, required this.onAdd});
+
+  Future<void> _openMenu(BuildContext context) async {
+    final scheme = Theme.of(context).colorScheme;
+    final button = context.findRenderObject()! as RenderBox;
+    final overlay =
+        Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(
+          Offset(0, button.size.height + 8),
+          ancestor: overlay,
+        ),
+        button.localToGlobal(
+          button.size.bottomRight(const Offset(0, 8)),
+          ancestor: overlay,
+        ),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final chosen = await showMenu<BoardView>(
+      context: context,
+      position: position,
+      popUpAnimationStyle: AnimationStyle.noAnimation,
+      items: [
+        PopupMenuItem<BoardView>(
+          enabled: false,
+          height: AppMenu.itemHeight,
+          padding: AppMenu.itemPadding,
+          child: Text(
+            'AJOUTER UNE VUE',
+            style: AppTextStyles.sectionLabel(context),
+          ),
+        ),
+        for (final view in views)
+          PopupMenuItem<BoardView>(
+            value: view,
+            height: AppMenu.itemHeight,
+            padding: AppMenu.itemPadding,
+            child: Row(
+              children: [
+                StrokeIcon(
+                  view.icon,
+                  size: AppIconSize.sm,
+                  color: scheme.onSurface,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(view.label),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (chosen != null) onAdd(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Builder(
+      builder: (context) => BoxedIconButton(
+        icon: AppIcons.add,
+        tooltip: 'Ajouter une vue à cette scène',
+        size: 28,
+        onPressed: () => unawaited(_openMenu(context)),
+      ),
+    );
+  }
 }
 
 // ---------- Menu hamburger (desktop) ----------

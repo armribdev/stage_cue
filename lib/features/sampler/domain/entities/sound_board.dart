@@ -1,3 +1,5 @@
+import 'board_view.dart';
+
 class SoundBoard {
   final int id;
   final String name;
@@ -6,6 +8,9 @@ class SoundBoard {
   final int? libraryId;
   final DateTime createdAt;
 
+  /// Vues de la scène, dans l'ordre canonique (décision 0054). Jamais vide.
+  final List<BoardView> views;
+
   SoundBoard({
     required this.id,
     required this.name,
@@ -13,7 +18,10 @@ class SoundBoard {
     this.icon,
     this.libraryId,
     required this.createdAt,
+    this.views = const [BoardView.grid],
   });
+
+  bool hasView(BoardView view) => views.contains(view);
 
   SoundBoard copyWith({
     int? id,
@@ -22,6 +30,7 @@ class SoundBoard {
     Object? icon = _sentinel,
     Object? libraryId = _sentinel,
     DateTime? createdAt,
+    List<BoardView>? views,
   }) {
     return SoundBoard(
       id: id ?? this.id,
@@ -30,6 +39,7 @@ class SoundBoard {
       icon: icon == _sentinel ? this.icon : icon as int?,
       libraryId: libraryId == _sentinel ? this.libraryId : libraryId as int?,
       createdAt: createdAt ?? this.createdAt,
+      views: views ?? this.views,
     );
   }
 }

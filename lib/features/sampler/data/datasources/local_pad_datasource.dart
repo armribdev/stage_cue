@@ -43,7 +43,8 @@ class LocalPadDataSource {
     final padRows = await _database
         .customSelect(
           '''
-      SELECT id, board_id, name, color, sort_order, row_index, play_mode, created_at
+      SELECT id, board_id, name, color, sort_order, row_index, play_mode, created_at,
+             hotkey
       FROM pads
       WHERE board_id = ?
       ORDER BY row_index, sort_order, created_at
@@ -84,6 +85,7 @@ class LocalPadDataSource {
               : domain_pad.PadPlayMode.sequential,
           createdAt: padRow.read<DateTime>('created_at'),
           sounds: soundRows.map(soundFromQueryRow).toList(),
+          hotkey: padRow.read<int?>('hotkey'),
         ),
       );
     }
@@ -286,6 +288,43 @@ class LocalPadDataSource {
     await _touchBoardOfPad(padId);
   }
 
+  /// Pose, change ou retire (`null`) la touche de plusieurs pads en une seule
+  /// transaction : un échange entre deux pads ne laisse jamais un état
+  /// intermédiaire où ils partageraient une touche (décision 0050). Les boards
+  /// concernés sont horodatés : la touche voyage avec eux à la synchro.
+  Future<void> setPadHotkeys(Map<int, int?> changes) async {
+    if (changes.isEmpty) return;
+    await _database.transaction(() async {
+      for (final entry in changes.entries) {
+        await (_database.update(_database.pads)
+              ..where((p) => p.id.equals(entry.key)))
+            .write(db.PadsCompanion(hotkey: Value(entry.value)));
+      }
+      final pads = await (_database.select(
+        _database.pads,
+      )..where((p) => p.id.isIn(changes.keys))).get();
+      for (final boardId in {for (final pad in pads) pad.boardId}) {
+        await _touchBoard(boardId);
+      }
+    });
+  }
+
+  /// Recopie les touches que les préférences locales gardaient avant la v55
+  /// (`padId → keyId`, décision 0054). N'écrase jamais une touche déjà en base
+  /// et n'horodate aucun board : c'est la reprise d'une donnée existante, pas
+  /// une édition — elle ne doit pas gagner un arbitrage de synchro. Les ids qui
+  /// ne désignent plus aucun pad sont ignorés.
+  Future<void> importLegacyHotkeys(Map<int, int> legacy) async {
+    if (legacy.isEmpty) return;
+    await _database.transaction(() async {
+      for (final entry in legacy.entries) {
+        await (_database.update(_database.pads)
+              ..where((p) => p.id.equals(entry.key) & p.hotkey.isNull()))
+            .write(db.PadsCompanion(hotkey: Value(entry.value)));
+      }
+    });
+  }
+
   Future<void> updatePadRowIndex(int padId, int newRowIndex) async {
     await (_database.update(_database.pads)..where((p) => p.id.equals(padId)))
         .write(db.PadsCompanion(rowIndex: Value(newRowIndex)));
@@ -296,7 +335,7 @@ class LocalPadDataSource {
   Future<void> duplicatePads(int sourceBoardId, int targetBoardId) async {
     final sourcePads = await _database
         .customSelect(
-          'SELECT id, name, color, sort_order, play_mode FROM pads '
+          'SELECT id, name, color, sort_order, play_mode, hotkey FROM pads '
           'WHERE board_id = ? ORDER BY sort_order',
           variables: [Variable<int>(sourceBoardId)],
         )
@@ -314,6 +353,7 @@ class LocalPadDataSource {
               playMode: Value(
                 db_sounds.PadPlayMode.values[padRow.read<int>('play_mode')],
               ),
+              hotkey: Value(padRow.read<int?>('hotkey')),
             ),
           );
 

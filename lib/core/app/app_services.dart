@@ -15,6 +15,7 @@ import '../autotag/auto_tag_pack_installer.dart';
 import '../autotag/auto_tag_service.dart';
 import '../autotag/mood_tagging.dart';
 import '../database/database.dart' as db;
+import '../logging/app_log.dart';
 import '../settings/app_preferences.dart';
 import '../sync/auto_sync_coordinator.dart';
 import '../utils/layout_utils.dart';
@@ -83,6 +84,23 @@ class AppServices {
       appPreferences: appPreferences,
       autoTagPack: autoTagPack,
     );
+  }
+
+  /// Recopie en base les touches que le fichier de préférences gardait avant la
+  /// v55 (décision 0054), puis les efface du fichier. À appeler une fois
+  /// `appPreferences.load()` fait. Best-effort : un échec laisse le fichier
+  /// intact (la reprise se retente au lancement suivant) et ne bloque pas le
+  /// démarrage.
+  Future<void> importLegacyPadHotkeys() async {
+    final legacy = appPreferences.legacyPadHotkeys;
+    if (legacy.isEmpty) return;
+    try {
+      await soundRepository.importLegacyPadHotkeys(legacy);
+      await appPreferences.clearLegacyPadHotkeys();
+      AppLog.info('Touches de pads reprises en base : ${legacy.length}.');
+    } catch (e) {
+      AppLog.warn('Reprise des touches de pads échouée : $e');
+    }
   }
 
   static AutoTagService _createAutoTagService(

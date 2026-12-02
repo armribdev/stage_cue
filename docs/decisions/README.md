@@ -71,9 +71,10 @@ Fichier `NNNN-titre-court.md`, numéroté séquentiellement. Voir [template.md](
 | [0047](0047-editeur-de-catalogue-de-tags-debug-qui-produit-le-code.md) | Éditeur de catalogue de tags réservé au développeur (debug) : il modifie la base locale et produit la déclaration du code | acceptée (précise 0046) |
 | [0048](0048-marque-de-mesure-du-gain-auto-et-rattrapage-explicite.md) | Marque de mesure du gain auto (`gain_measure_generation`, v51) : les sons anciens se rattrapent à la demande, jamais en silence | acceptée (précise 0044) |
 | [0049](0049-rattrapage-des-waveforms-et-recalcul-de-maintenance-debug.md) | Rattrapage de fond des waveforms (sans jamais écrire de gain) et recalcul de maintenance au choix, réservé au debug | acceptée (corrige 0048 sur la waveform) |
-| [0050](0050-vue-clavier-du-board-azerty.md) | Vue clavier d'un board : une vue parmi d'autres, disposition AZERTY | acceptée |
+| [0050](0050-vue-clavier-du-board-azerty.md) | Vue clavier d'un board : une vue parmi d'autres, disposition AZERTY | acceptée (amendée par 0054 : vues et touches deviennent des données du board) |
 | [0051](0051-multipads-enregistres-dans-la-bibliotheque-par-copie.md) | Multipads enregistrés dans la bibliothèque, par copie (v52, synchro v53) : un modèle qu'on repose en pad ordinaire, sans lien | acceptée |
 | [0052](0052-notification-permanente-pour-la-mise-a-jour.md) | Notification permanente (avec barre de progression) pour la mise à jour, toasts au-dessus de la régie, copie réservée au debug | acceptée (amende 0037 et 0033 ; garde Mode Spectacle ajoutée par 0053) |
 | [0053](0053-pas-de-mise-a-jour-en-mode-spectacle.md) | Pas de mise à jour proposée en Mode Spectacle (contrôle de lancement et clic sur le toast) | acceptée (amende 0052) |
+| [0054](0054-vues-d-une-scene-donnee-du-board-et-touches-en-base.md) | Les vues d'une scène sont une donnée du board (v55) ; les touches des pads vivent en base et voyagent avec le board | acceptée (amende 0050) |
 
 Les entrées 0001 à 0006 consignent rétroactivement des décisions **antérieures**, confirmées par un audit du système de synchronisation (juillet 2026) ; les entrées 0007 à 0012 découlent des correctifs issus de ce même audit.

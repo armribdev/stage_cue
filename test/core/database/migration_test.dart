@@ -1343,6 +1343,44 @@ void main() {
     await database.close();
   });
 
+  test('une base v54 gagne les vues de ses scènes (grille et clavier) et la '
+      'touche de ses pads (null), sans toucher leurs données', () async {
+    var database = db.AppDatabase.forTesting(NativeDatabase(file));
+    final boardId = await database
+        .into(database.soundBoards)
+        .insert(
+          db.SoundBoardsCompanion.insert(
+            name: 'Scène',
+            updatedAt: Value(DateTime.utc(2026, 1, 2)),
+          ),
+        );
+    await database
+        .into(database.pads)
+        .insert(
+          db.PadsCompanion.insert(boardId: boardId, name: const Value('Pas')),
+        );
+    await database.customStatement(
+      'ALTER TABLE sound_boards DROP COLUMN layouts',
+    );
+    await database.customStatement('ALTER TABLE pads DROP COLUMN hotkey');
+    await database.customStatement('PRAGMA user_version = 54');
+    await database.close();
+
+    database = db.AppDatabase.forTesting(NativeDatabase(file));
+    expect(await columnsOf(database, 'sound_boards'), contains('layouts'));
+    expect(await columnsOf(database, 'pads'), contains('hotkey'));
+    final board = await database.select(database.soundBoards).getSingle();
+    // Avant la v55 toute scène offrait les deux vues : aucune n'en perd une.
+    expect(board.layouts, 'grid,keyboard');
+    expect(board.name, 'Scène');
+    // Rien n'a été édité : pas d'horodatage à pousser à la synchro.
+    expect(board.updatedAt.toUtc(), DateTime.utc(2026, 1, 2));
+    final pad = await database.select(database.pads).getSingle();
+    expect(pad.name, 'Pas');
+    expect(pad.hotkey, isNull);
+    await database.close();
+  });
+
   test('une base v39 garde le volume de ses sons en gain à travers la '
       'recréation de sounds (v40)', () async {
     var database = db.AppDatabase.forTesting(NativeDatabase(file));

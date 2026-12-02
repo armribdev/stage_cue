@@ -241,6 +241,12 @@ class SoundBoards extends Table {
   /// scènes différentes ne s'écrasent plus (fusion), et sur une même scène la
   /// version la plus récente l'emporte.
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Vues de la scène (décision 0054) : clés de `BoardView` séparées par des
+  /// virgules, dans l'ordre canonique de l'enum (`BoardView.encodeSet`). Une
+  /// scène n'a que celles qu'on lui a données ; jamais vide. Voyage avec le
+  /// board dans le snapshot racine.
+  TextColumn get layouts => text().withDefault(const Constant('grid'))();
 }
 
 class WatchedPaths extends Table {
@@ -267,6 +273,11 @@ class Pads extends Table {
   IntColumn get playMode =>
       intEnum<PadPlayMode>().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Touche qui déclenche le pad (`LogicalKeyboardKey.keyId`), sa place dans la
+  /// vue clavier de la scène (décision 0054) ; null = aucune. Appartient au pad
+  /// donc à son board : elle voyage avec lui dans le snapshot racine.
+  IntColumn get hotkey => integer().nullable()();
 }
 
 class PadSounds extends Table {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stage_cue/core/settings/app_preferences.dart';
+import 'package:stage_cue/features/sampler/domain/entities/board_view.dart';
 import 'package:stage_cue/features/sampler/domain/entities/pad.dart';
 import 'package:stage_cue/features/sampler/presentation/models/keyboard_layout.dart';
 import 'package:stage_cue/features/sampler/presentation/providers/sampler_provider.dart';
@@ -125,6 +125,33 @@ void main() {
       expect(BoardView.fromStorageKey(null), BoardView.grid);
       expect(BoardView.fromStorageKey('hologramme'), BoardView.grid);
       expect(BoardView.fromStorageKey('keyboard'), BoardView.keyboard);
+    });
+
+    test("un ensemble stocké se lit dans l'ordre canonique, sans doublon", () {
+      expect(BoardView.decodeSet('keyboard,grid,keyboard'), [
+        BoardView.grid,
+        BoardView.keyboard,
+      ]);
+      expect(BoardView.decodeSet(' keyboard '), [BoardView.keyboard]);
+    });
+
+    test('un ensemble vide, absent ou inconnu retombe sur la grille', () {
+      expect(BoardView.decodeSet(null), [BoardView.grid]);
+      expect(BoardView.decodeSet(''), [BoardView.grid]);
+      expect(BoardView.decodeSet('hologramme'), [BoardView.grid]);
+    });
+
+    test('une clé inconnue est ignorée sans perdre les autres', () {
+      // Une version plus récente peut écrire une vue que celle-ci ne connaît pas.
+      expect(BoardView.decodeSet('hologramme,keyboard'), [BoardView.keyboard]);
+    });
+
+    test("encodeSet écrit l'ordre canonique, quel que soit l'ordre reçu", () {
+      expect(
+        BoardView.encodeSet([BoardView.keyboard, BoardView.grid]),
+        'grid,keyboard',
+      );
+      expect(BoardView.encodeSet([BoardView.keyboard]), 'keyboard');
     });
   });
 

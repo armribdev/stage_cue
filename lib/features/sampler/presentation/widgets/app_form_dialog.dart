@@ -6,8 +6,17 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_dialog.dart';
 import '../../../../core/theme/stroke_icon.dart';
+import '../../domain/entities/board_view.dart';
+import '../models/board_view_ui.dart';
 
-typedef BoardCreationResult = ({String name, int? color, int? libraryId});
+/// Résultat du dialogue de création : [view] est la **seule** vue que la scène
+/// aura au départ (décision 0054) ; on en ajoute ensuite.
+typedef BoardCreationResult = ({
+  String name,
+  int? color,
+  int? libraryId,
+  BoardView view,
+});
 
 /// Destination proposée à la création d'un board : le local ou une bibliothèque
 /// Drive connectée. `id` null n'existe pas ici — le local est représenté par
@@ -296,9 +305,14 @@ class AppBoardCreationDialog extends StatefulWidget {
     required this.suggestedName,
     this.libraries = const [],
     this.initialLibraryId,
+    this.availableViews = const [BoardView.grid],
   });
 
   final String suggestedName;
+
+  /// Vues proposables sur cet appareil ; la première est choisie d'emblée. Une
+  /// seule → pas de sélecteur.
+  final List<BoardView> availableViews;
 
   /// Bibliothèques Drive proposables. Vide → pas de sélecteur (board local).
   final List<BoardLibraryOption> libraries;
@@ -311,6 +325,7 @@ class AppBoardCreationDialog extends StatefulWidget {
     required String suggestedName,
     List<BoardLibraryOption> libraries = const [],
     int? initialLibraryId,
+    List<BoardView> availableViews = const [BoardView.grid],
   }) {
     return showAppDialog<BoardCreationResult>(
       context: context,
@@ -318,6 +333,7 @@ class AppBoardCreationDialog extends StatefulWidget {
         suggestedName: suggestedName,
         libraries: libraries,
         initialLibraryId: initialLibraryId,
+        availableViews: availableViews,
       ),
     );
   }
@@ -331,10 +347,14 @@ class _AppBoardCreationDialogState extends State<AppBoardCreationDialog> {
   late final FocusNode _focusNode;
   int? _selectedColor;
   int? _selectedLibraryId;
+  late BoardView _selectedView;
 
   @override
   void initState() {
     super.initState();
+    _selectedView = widget.availableViews.isEmpty
+        ? BoardView.grid
+        : widget.availableViews.first;
     _controller = TextEditingController();
     _focusNode = FocusNode();
     _selectedLibraryId = widget.initialLibraryId;
@@ -355,9 +375,12 @@ class _AppBoardCreationDialogState extends State<AppBoardCreationDialog> {
   void _submit() {
     final raw = _controller.text.trim();
     final name = raw.isEmpty ? widget.suggestedName : raw;
-    Navigator.of(
-      context,
-    ).pop((name: name, color: _selectedColor, libraryId: _selectedLibraryId));
+    Navigator.of(context).pop((
+      name: name,
+      color: _selectedColor,
+      libraryId: _selectedLibraryId,
+      view: _selectedView,
+    ));
   }
 
   @override
@@ -424,6 +447,22 @@ class _AppBoardCreationDialogState extends State<AppBoardCreationDialog> {
               selected: _selectedColor,
               onSelect: (c) => setState(() => _selectedColor = c),
             ),
+            if (widget.availableViews.length > 1) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Vue',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _ViewSelector(
+                views: widget.availableViews,
+                selected: _selectedView,
+                onSelect: (view) => setState(() => _selectedView = view),
+              ),
+            ],
             if (widget.libraries.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.lg),
               Text(
@@ -449,6 +488,38 @@ class _AppBoardCreationDialogState extends State<AppBoardCreationDialog> {
 }
 
 // ── Sous-widgets ──────────────────────────────────────────────────────────────
+
+/// Choix de la vue de départ d'une scène : une seule, d'autres s'ajoutent
+/// ensuite depuis la barre du haut.
+class _ViewSelector extends StatelessWidget {
+  const _ViewSelector({
+    required this.views,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<BoardView> views;
+  final BoardView selected;
+  final ValueChanged<BoardView> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final view in views)
+          ChoiceChip(
+            label: Text(view.label),
+            avatar: StrokeIcon(view.icon, size: AppIconSize.sm),
+            selected: selected == view,
+            showCheckmark: false,
+            onSelected: (_) => onSelect(view),
+          ),
+      ],
+    );
+  }
+}
 
 /// Choix de la destination d'un board : local ou l'une des bibliothèques Drive.
 /// La puce « Local » représente `libraryId = null` ; chaque bibliothèque

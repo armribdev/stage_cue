@@ -248,7 +248,6 @@ extension _SamplerScreenPadActions on _SamplerScreenState {
                 context,
                 padItem: live,
                 notifier: _notifier,
-                appPreferences: widget.services.appPreferences,
               );
             }
           : null,

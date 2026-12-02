@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/database/database.dart' as db;
 import '../models/sound_board_model.dart';
+import '../../domain/entities/board_view.dart';
 import '../../domain/entities/sound_board.dart' as domain;
 
 class LocalSoundBoardDataSource {
@@ -18,7 +19,12 @@ class LocalSoundBoardDataSource {
 
   /// Crée une soundboard. Génère une identité portable ([boardKey]) et un
   /// horodatage : indispensables à la fusion intelligente entre appareils.
-  Future<int> createBoard(String name, {int? color, int? libraryId}) async {
+  Future<int> createBoard(
+    String name, {
+    int? color,
+    int? libraryId,
+    List<BoardView> views = const [BoardView.grid],
+  }) async {
     final now = DateTime.now();
     return await _database
         .into(_database.soundBoards)
@@ -30,8 +36,30 @@ class LocalSoundBoardDataSource {
             createdAt: Value(now),
             boardKey: Value(const Uuid().v4()),
             updatedAt: Value(now),
+            layouts: Value(BoardView.encodeSet(views)),
           ),
         );
+  }
+
+  /// Donne une vue de plus à la scène (décision 0054) et retourne ses vues
+  /// après ajout. Idempotent. C'est une édition de la scène : le board est
+  /// horodaté pour que la synchro la pousse.
+  Future<List<BoardView>> addView(int boardId, BoardView view) async {
+    final row = await (_database.select(
+      _database.soundBoards,
+    )..where((b) => b.id.equals(boardId))).getSingle();
+    final views = BoardView.decodeSet(row.layouts);
+    if (views.contains(view)) return views;
+    final next = BoardView.decodeSet(BoardView.encodeSet([...views, view]));
+    await (_database.update(
+      _database.soundBoards,
+    )..where((b) => b.id.equals(boardId))).write(
+      db.SoundBoardsCompanion(
+        layouts: Value(BoardView.encodeSet(next)),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+    return next;
   }
 
   /// Renomme une soundboard (met à jour l'horodatage de fusion).

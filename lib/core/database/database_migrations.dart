@@ -485,6 +485,24 @@ extension _AppDatabaseMigrations on AppDatabase {
         await m.addColumn(savedMultipads, savedMultipads.lastPlayedAt);
       }
     }
+    if (from < 55) {
+      // Vues d'une scène et touche d'un pad, données du board (décision 0054).
+      // Avant, toute scène offrait la grille ET le clavier : chaque scène
+      // existante garde les deux, rien ne lui est retiré. `updated_at` n'est
+      // pas touché — rien n'a été édité, pas de poussée de synchro à provoquer.
+      // Les touches déjà posées vivent dans le fichier de préférences : elles
+      // sont recopiées au lancement (`AppPreferences.legacyPadHotkeys`).
+      // Gardes : un upgrade depuis < 4 ou < 10 crée ces tables au schéma courant.
+      if (!await _columnExists('sound_boards', 'layouts')) {
+        await m.addColumn(soundBoards, soundBoards.layouts);
+      }
+      await customStatement(
+        "UPDATE sound_boards SET layouts = 'grid,keyboard'",
+      );
+      if (!await _columnExists('pads', 'hotkey')) {
+        await m.addColumn(pads, pads.hotkey);
+      }
+    }
   }
 
   /// `TableMigration` de `sounds` pour une étape ancienne qui la recrée (v23,

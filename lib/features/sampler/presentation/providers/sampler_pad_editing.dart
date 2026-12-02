@@ -52,6 +52,39 @@ extension SamplerPadEditing on SamplerNotifier {
     );
   }
 
+  /// Touche (`LogicalKeyboardKey.keyId`) qui déclenche [padId] dans la scène
+  /// affichée, ou `null`. Sa place dans la vue clavier (décision 0054).
+  int? hotkeyForPad(int padId) {
+    for (final item in _state.pads) {
+      if (item.pad.id == padId) return item.pad.hotkey;
+    }
+    return null;
+  }
+
+  /// Pose, change ou retire (`null`) la touche de plusieurs pads d'un coup :
+  /// une seule mise à jour de l'état et une seule écriture, jamais un état
+  /// intermédiaire où deux pads partageraient une touche (échange, décision
+  /// 0050). Ignore les pads absents de la scène affichée et les changements
+  /// sans effet.
+  Future<void> setPadHotkeys(Map<int, int?> changes) async {
+    final byId = {for (final item in _state.pads) item.pad.id: item};
+    final effective = <int, int?>{
+      for (final entry in changes.entries)
+        if (byId[entry.key] case final item?)
+          if (item.pad.hotkey != entry.value) entry.key: entry.value,
+    };
+    if (effective.isEmpty) return;
+    for (final entry in effective.entries) {
+      final item = byId[entry.key]!;
+      item.pad = item.pad.copyWith(
+        hotkey: entry.value,
+        clearHotkey: entry.value == null,
+      );
+    }
+    _notify();
+    await _repository.setPadHotkeys(effective);
+  }
+
   Future<void> updatePadRowIndex(int padId, int newRowIndex) async {
     await _repository.updatePadRowIndex(padId, newRowIndex);
     await loadSounds(silent: true);

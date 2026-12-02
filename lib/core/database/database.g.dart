@@ -3110,6 +3110,18 @@ class $SoundBoardsTable extends SoundBoards
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _layoutsMeta = const VerificationMeta(
+    'layouts',
+  );
+  @override
+  late final GeneratedColumn<String> layouts = GeneratedColumn<String>(
+    'layouts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('grid'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3120,6 +3132,7 @@ class $SoundBoardsTable extends SoundBoards
     createdAt,
     boardKey,
     updatedAt,
+    layouts,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3180,6 +3193,12 @@ class $SoundBoardsTable extends SoundBoards
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
+    if (data.containsKey('layouts')) {
+      context.handle(
+        _layoutsMeta,
+        layouts.isAcceptableOrUnknown(data['layouts']!, _layoutsMeta),
+      );
+    }
     return context;
   }
 
@@ -3221,6 +3240,10 @@ class $SoundBoardsTable extends SoundBoards
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      layouts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}layouts'],
+      )!,
     );
   }
 
@@ -3252,6 +3275,12 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
   /// scènes différentes ne s'écrasent plus (fusion), et sur une même scène la
   /// version la plus récente l'emporte.
   final DateTime updatedAt;
+
+  /// Vues de la scène (décision 0054) : clés de `BoardView` séparées par des
+  /// virgules, dans l'ordre canonique de l'enum (`BoardView.encodeSet`). Une
+  /// scène n'a que celles qu'on lui a données ; jamais vide. Voyage avec le
+  /// board dans le snapshot racine.
+  final String layouts;
   const SoundBoard({
     required this.id,
     required this.name,
@@ -3261,6 +3290,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
     required this.createdAt,
     this.boardKey,
     required this.updatedAt,
+    required this.layouts,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3281,6 +3311,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
       map['board_key'] = Variable<String>(boardKey);
     }
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['layouts'] = Variable<String>(layouts);
     return map;
   }
 
@@ -3300,6 +3331,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
           ? const Value.absent()
           : Value(boardKey),
       updatedAt: Value(updatedAt),
+      layouts: Value(layouts),
     );
   }
 
@@ -3317,6 +3349,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       boardKey: serializer.fromJson<String?>(json['boardKey']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      layouts: serializer.fromJson<String>(json['layouts']),
     );
   }
   @override
@@ -3331,6 +3364,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'boardKey': serializer.toJson<String?>(boardKey),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'layouts': serializer.toJson<String>(layouts),
     };
   }
 
@@ -3343,6 +3377,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
     DateTime? createdAt,
     Value<String?> boardKey = const Value.absent(),
     DateTime? updatedAt,
+    String? layouts,
   }) => SoundBoard(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -3352,6 +3387,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
     createdAt: createdAt ?? this.createdAt,
     boardKey: boardKey.present ? boardKey.value : this.boardKey,
     updatedAt: updatedAt ?? this.updatedAt,
+    layouts: layouts ?? this.layouts,
   );
   SoundBoard copyWithCompanion(SoundBoardsCompanion data) {
     return SoundBoard(
@@ -3363,6 +3399,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       boardKey: data.boardKey.present ? data.boardKey.value : this.boardKey,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      layouts: data.layouts.present ? data.layouts.value : this.layouts,
     );
   }
 
@@ -3376,7 +3413,8 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
           ..write('libraryId: $libraryId, ')
           ..write('createdAt: $createdAt, ')
           ..write('boardKey: $boardKey, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('layouts: $layouts')
           ..write(')'))
         .toString();
   }
@@ -3391,6 +3429,7 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
     createdAt,
     boardKey,
     updatedAt,
+    layouts,
   );
   @override
   bool operator ==(Object other) =>
@@ -3403,7 +3442,8 @@ class SoundBoard extends DataClass implements Insertable<SoundBoard> {
           other.libraryId == this.libraryId &&
           other.createdAt == this.createdAt &&
           other.boardKey == this.boardKey &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.layouts == this.layouts);
 }
 
 class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
@@ -3415,6 +3455,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
   final Value<DateTime> createdAt;
   final Value<String?> boardKey;
   final Value<DateTime> updatedAt;
+  final Value<String> layouts;
   const SoundBoardsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -3424,6 +3465,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
     this.createdAt = const Value.absent(),
     this.boardKey = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.layouts = const Value.absent(),
   });
   SoundBoardsCompanion.insert({
     this.id = const Value.absent(),
@@ -3434,6 +3476,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
     this.createdAt = const Value.absent(),
     this.boardKey = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.layouts = const Value.absent(),
   }) : name = Value(name);
   static Insertable<SoundBoard> custom({
     Expression<int>? id,
@@ -3444,6 +3487,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
     Expression<DateTime>? createdAt,
     Expression<String>? boardKey,
     Expression<DateTime>? updatedAt,
+    Expression<String>? layouts,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3454,6 +3498,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
       if (createdAt != null) 'created_at': createdAt,
       if (boardKey != null) 'board_key': boardKey,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (layouts != null) 'layouts': layouts,
     });
   }
 
@@ -3466,6 +3511,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
     Value<DateTime>? createdAt,
     Value<String?>? boardKey,
     Value<DateTime>? updatedAt,
+    Value<String>? layouts,
   }) {
     return SoundBoardsCompanion(
       id: id ?? this.id,
@@ -3476,6 +3522,7 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
       createdAt: createdAt ?? this.createdAt,
       boardKey: boardKey ?? this.boardKey,
       updatedAt: updatedAt ?? this.updatedAt,
+      layouts: layouts ?? this.layouts,
     );
   }
 
@@ -3506,6 +3553,9 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (layouts.present) {
+      map['layouts'] = Variable<String>(layouts.value);
+    }
     return map;
   }
 
@@ -3519,7 +3569,8 @@ class SoundBoardsCompanion extends UpdateCompanion<SoundBoard> {
           ..write('libraryId: $libraryId, ')
           ..write('createdAt: $createdAt, ')
           ..write('boardKey: $boardKey, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('layouts: $layouts')
           ..write(')'))
         .toString();
   }
@@ -4039,6 +4090,15 @@ class $PadsTable extends Pads with TableInfo<$PadsTable, Pad> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _hotkeyMeta = const VerificationMeta('hotkey');
+  @override
+  late final GeneratedColumn<int> hotkey = GeneratedColumn<int>(
+    'hotkey',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4049,6 +4109,7 @@ class $PadsTable extends Pads with TableInfo<$PadsTable, Pad> {
     rowIndex,
     playMode,
     createdAt,
+    hotkey,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4103,6 +4164,12 @@ class $PadsTable extends Pads with TableInfo<$PadsTable, Pad> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('hotkey')) {
+      context.handle(
+        _hotkeyMeta,
+        hotkey.isAcceptableOrUnknown(data['hotkey']!, _hotkeyMeta),
+      );
+    }
     return context;
   }
 
@@ -4146,6 +4213,10 @@ class $PadsTable extends Pads with TableInfo<$PadsTable, Pad> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      hotkey: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hotkey'],
+      ),
     );
   }
 
@@ -4167,6 +4238,11 @@ class Pad extends DataClass implements Insertable<Pad> {
   final int rowIndex;
   final PadPlayMode playMode;
   final DateTime createdAt;
+
+  /// Touche qui déclenche le pad (`LogicalKeyboardKey.keyId`), sa place dans la
+  /// vue clavier de la scène (décision 0054) ; null = aucune. Appartient au pad
+  /// donc à son board : elle voyage avec lui dans le snapshot racine.
+  final int? hotkey;
   const Pad({
     required this.id,
     required this.boardId,
@@ -4176,6 +4252,7 @@ class Pad extends DataClass implements Insertable<Pad> {
     required this.rowIndex,
     required this.playMode,
     required this.createdAt,
+    this.hotkey,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4196,6 +4273,9 @@ class Pad extends DataClass implements Insertable<Pad> {
       );
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || hotkey != null) {
+      map['hotkey'] = Variable<int>(hotkey);
+    }
     return map;
   }
 
@@ -4211,6 +4291,9 @@ class Pad extends DataClass implements Insertable<Pad> {
       rowIndex: Value(rowIndex),
       playMode: Value(playMode),
       createdAt: Value(createdAt),
+      hotkey: hotkey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hotkey),
     );
   }
 
@@ -4230,6 +4313,7 @@ class Pad extends DataClass implements Insertable<Pad> {
         serializer.fromJson<int>(json['playMode']),
       ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      hotkey: serializer.fromJson<int?>(json['hotkey']),
     );
   }
   @override
@@ -4246,6 +4330,7 @@ class Pad extends DataClass implements Insertable<Pad> {
         $PadsTable.$converterplayMode.toJson(playMode),
       ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'hotkey': serializer.toJson<int?>(hotkey),
     };
   }
 
@@ -4258,6 +4343,7 @@ class Pad extends DataClass implements Insertable<Pad> {
     int? rowIndex,
     PadPlayMode? playMode,
     DateTime? createdAt,
+    Value<int?> hotkey = const Value.absent(),
   }) => Pad(
     id: id ?? this.id,
     boardId: boardId ?? this.boardId,
@@ -4267,6 +4353,7 @@ class Pad extends DataClass implements Insertable<Pad> {
     rowIndex: rowIndex ?? this.rowIndex,
     playMode: playMode ?? this.playMode,
     createdAt: createdAt ?? this.createdAt,
+    hotkey: hotkey.present ? hotkey.value : this.hotkey,
   );
   Pad copyWithCompanion(PadsCompanion data) {
     return Pad(
@@ -4278,6 +4365,7 @@ class Pad extends DataClass implements Insertable<Pad> {
       rowIndex: data.rowIndex.present ? data.rowIndex.value : this.rowIndex,
       playMode: data.playMode.present ? data.playMode.value : this.playMode,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      hotkey: data.hotkey.present ? data.hotkey.value : this.hotkey,
     );
   }
 
@@ -4291,7 +4379,8 @@ class Pad extends DataClass implements Insertable<Pad> {
           ..write('sortOrder: $sortOrder, ')
           ..write('rowIndex: $rowIndex, ')
           ..write('playMode: $playMode, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('hotkey: $hotkey')
           ..write(')'))
         .toString();
   }
@@ -4306,6 +4395,7 @@ class Pad extends DataClass implements Insertable<Pad> {
     rowIndex,
     playMode,
     createdAt,
+    hotkey,
   );
   @override
   bool operator ==(Object other) =>
@@ -4318,7 +4408,8 @@ class Pad extends DataClass implements Insertable<Pad> {
           other.sortOrder == this.sortOrder &&
           other.rowIndex == this.rowIndex &&
           other.playMode == this.playMode &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.hotkey == this.hotkey);
 }
 
 class PadsCompanion extends UpdateCompanion<Pad> {
@@ -4330,6 +4421,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
   final Value<int> rowIndex;
   final Value<PadPlayMode> playMode;
   final Value<DateTime> createdAt;
+  final Value<int?> hotkey;
   const PadsCompanion({
     this.id = const Value.absent(),
     this.boardId = const Value.absent(),
@@ -4339,6 +4431,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
     this.rowIndex = const Value.absent(),
     this.playMode = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.hotkey = const Value.absent(),
   });
   PadsCompanion.insert({
     this.id = const Value.absent(),
@@ -4349,6 +4442,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
     this.rowIndex = const Value.absent(),
     this.playMode = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.hotkey = const Value.absent(),
   }) : boardId = Value(boardId);
   static Insertable<Pad> custom({
     Expression<int>? id,
@@ -4359,6 +4453,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
     Expression<int>? rowIndex,
     Expression<int>? playMode,
     Expression<DateTime>? createdAt,
+    Expression<int>? hotkey,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4369,6 +4464,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
       if (rowIndex != null) 'row_index': rowIndex,
       if (playMode != null) 'play_mode': playMode,
       if (createdAt != null) 'created_at': createdAt,
+      if (hotkey != null) 'hotkey': hotkey,
     });
   }
 
@@ -4381,6 +4477,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
     Value<int>? rowIndex,
     Value<PadPlayMode>? playMode,
     Value<DateTime>? createdAt,
+    Value<int?>? hotkey,
   }) {
     return PadsCompanion(
       id: id ?? this.id,
@@ -4391,6 +4488,7 @@ class PadsCompanion extends UpdateCompanion<Pad> {
       rowIndex: rowIndex ?? this.rowIndex,
       playMode: playMode ?? this.playMode,
       createdAt: createdAt ?? this.createdAt,
+      hotkey: hotkey ?? this.hotkey,
     );
   }
 
@@ -4423,6 +4521,9 @@ class PadsCompanion extends UpdateCompanion<Pad> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (hotkey.present) {
+      map['hotkey'] = Variable<int>(hotkey.value);
+    }
     return map;
   }
 
@@ -4436,7 +4537,8 @@ class PadsCompanion extends UpdateCompanion<Pad> {
           ..write('sortOrder: $sortOrder, ')
           ..write('rowIndex: $rowIndex, ')
           ..write('playMode: $playMode, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('hotkey: $hotkey')
           ..write(')'))
         .toString();
   }
@@ -10811,6 +10913,7 @@ typedef $$SoundBoardsTableCreateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<String?> boardKey,
       Value<DateTime> updatedAt,
+      Value<String> layouts,
     });
 typedef $$SoundBoardsTableUpdateCompanionBuilder =
     SoundBoardsCompanion Function({
@@ -10822,6 +10925,7 @@ typedef $$SoundBoardsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<String?> boardKey,
       Value<DateTime> updatedAt,
+      Value<String> layouts,
     });
 
 final class $$SoundBoardsTableReferences
@@ -10908,6 +11012,11 @@ class $$SoundBoardsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get layouts => $composableBuilder(
+    column: $table.layouts,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11004,6 +11113,11 @@ class $$SoundBoardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get layouts => $composableBuilder(
+    column: $table.layouts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$LibrariesTableOrderingComposer get libraryId {
     final $$LibrariesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11057,6 +11171,9 @@ class $$SoundBoardsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get layouts =>
+      $composableBuilder(column: $table.layouts, builder: (column) => column);
 
   $$LibrariesTableAnnotationComposer get libraryId {
     final $$LibrariesTableAnnotationComposer composer = $composerBuilder(
@@ -11143,6 +11260,7 @@ class $$SoundBoardsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> boardKey = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> layouts = const Value.absent(),
               }) => SoundBoardsCompanion(
                 id: id,
                 name: name,
@@ -11152,6 +11270,7 @@ class $$SoundBoardsTableTableManager
                 createdAt: createdAt,
                 boardKey: boardKey,
                 updatedAt: updatedAt,
+                layouts: layouts,
               ),
           createCompanionCallback:
               ({
@@ -11163,6 +11282,7 @@ class $$SoundBoardsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> boardKey = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> layouts = const Value.absent(),
               }) => SoundBoardsCompanion.insert(
                 id: id,
                 name: name,
@@ -11172,6 +11292,7 @@ class $$SoundBoardsTableTableManager
                 createdAt: createdAt,
                 boardKey: boardKey,
                 updatedAt: updatedAt,
+                layouts: layouts,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -11485,6 +11606,7 @@ typedef $$PadsTableCreateCompanionBuilder =
       Value<int> rowIndex,
       Value<PadPlayMode> playMode,
       Value<DateTime> createdAt,
+      Value<int?> hotkey,
     });
 typedef $$PadsTableUpdateCompanionBuilder =
     PadsCompanion Function({
@@ -11496,6 +11618,7 @@ typedef $$PadsTableUpdateCompanionBuilder =
       Value<int> rowIndex,
       Value<PadPlayMode> playMode,
       Value<DateTime> createdAt,
+      Value<int?> hotkey,
     });
 
 final class $$PadsTableReferences
@@ -11579,6 +11702,11 @@ class $$PadsTableFilterComposer extends Composer<_$AppDatabase, $PadsTable> {
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hotkey => $composableBuilder(
+    column: $table.hotkey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11674,6 +11802,11 @@ class $$PadsTableOrderingComposer extends Composer<_$AppDatabase, $PadsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hotkey => $composableBuilder(
+    column: $table.hotkey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$SoundBoardsTableOrderingComposer get boardId {
     final $$SoundBoardsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11727,6 +11860,9 @@ class $$PadsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get hotkey =>
+      $composableBuilder(column: $table.hotkey, builder: (column) => column);
 
   $$SoundBoardsTableAnnotationComposer get boardId {
     final $$SoundBoardsTableAnnotationComposer composer = $composerBuilder(
@@ -11813,6 +11949,7 @@ class $$PadsTableTableManager
                 Value<int> rowIndex = const Value.absent(),
                 Value<PadPlayMode> playMode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> hotkey = const Value.absent(),
               }) => PadsCompanion(
                 id: id,
                 boardId: boardId,
@@ -11822,6 +11959,7 @@ class $$PadsTableTableManager
                 rowIndex: rowIndex,
                 playMode: playMode,
                 createdAt: createdAt,
+                hotkey: hotkey,
               ),
           createCompanionCallback:
               ({
@@ -11833,6 +11971,7 @@ class $$PadsTableTableManager
                 Value<int> rowIndex = const Value.absent(),
                 Value<PadPlayMode> playMode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> hotkey = const Value.absent(),
               }) => PadsCompanion.insert(
                 id: id,
                 boardId: boardId,
@@ -11842,6 +11981,7 @@ class $$PadsTableTableManager
                 rowIndex: rowIndex,
                 playMode: playMode,
                 createdAt: createdAt,
+                hotkey: hotkey,
               ),
           withReferenceMapper: (p0) => p0
               .map(

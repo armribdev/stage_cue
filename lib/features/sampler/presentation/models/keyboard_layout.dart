@@ -4,7 +4,7 @@ import '../providers/sampler_provider.dart' show PadItem;
 
 /// Une touche dessinée dans la vue clavier. [keyId] est un
 /// `LogicalKeyboardKey.keyId` — le même identifiant que celui stocké par
-/// `AppPreferences.setPadHotkey`, donc la touche « sous » laquelle un pad est
+/// `SamplerNotifier.setPadHotkeys`, donc la touche « sous » laquelle un pad est
 /// déclenché au clavier.
 class KeyboardKeySpec {
   final int keyId;

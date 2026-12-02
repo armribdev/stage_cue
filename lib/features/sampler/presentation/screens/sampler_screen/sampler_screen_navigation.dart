@@ -169,16 +169,11 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
     );
     if (!mounted || padItem == null) return;
 
-    await PadDetailsScreen.open(
-      context,
-      padItem: padItem,
-      notifier: _notifier,
-      appPreferences: widget.services.appPreferences,
-    );
+    await PadDetailsScreen.open(context, padItem: padItem, notifier: _notifier);
   }
 
-  /// Déclenche un pad depuis une touche assignée (voir
-  /// `PadDetailsScreen`/`AppPreferences.setPadHotkey`) — un `HardwareKeyboard`
+  /// Déclenche un pad depuis une touche assignée (voir `PadDetailsScreen` et
+  /// `SamplerNotifier.setPadHotkeys`) — un `HardwareKeyboard`
   /// global plutôt que le `Shortcuts`/`Actions` plus bas : ce dernier gère des
   /// combinaisons avec modificateur, alors qu'ici il faut explicitement
   /// vérifier l'absence de modificateur ET l'absence de focus texte (une
@@ -199,9 +194,14 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
     final focused = FocusManager.instance.primaryFocus;
     if (focused?.context?.widget is EditableText) return false;
 
+    // La touche est la place du pad dans la vue clavier : une scène qui n'a pas
+    // cette vue ne déclenche rien au clavier (décision 0054).
+    if (_notifier.state.selectedBoard?.hasView(BoardView.keyboard) != true) {
+      return false;
+    }
     final keyId = event.logicalKey.keyId;
     for (final item in _notifier.state.pads) {
-      if (widget.services.appPreferences.hotkeyForPad(item.pad.id) == keyId) {
+      if (item.pad.hotkey == keyId) {
         unawaited(_handlePadTap(context, item));
         return true;
       }

@@ -1123,6 +1123,208 @@ void main() {
     });
   });
 
+  group('vues d\'une scène et touches des pads (décision 0054)', () {
+    // Scène d'une bibliothèque, avec un pad (et son son) qui porte [hotkey].
+    Future<int> seedBoardWithPad(
+      db.AppDatabase d,
+      int lib, {
+      required String layouts,
+      required DateTime updatedAt,
+      int? hotkey,
+    }) async {
+      final soundId = await d
+          .into(d.sounds)
+          .insert(
+            db.SoundsCompanion.insert(
+              title: 'knock',
+              displayName: 'knock',
+              filePath: '/knock.mp3',
+              libraryId: Value(lib),
+              relativePath: const Value('knock.mp3'),
+              driveFileId: const Value('DF1'),
+            ),
+          );
+      final boardId = await d
+          .into(d.soundBoards)
+          .insert(
+            db.SoundBoardsCompanion.insert(
+              name: 'Scène',
+              libraryId: Value(lib),
+              boardKey: const Value('KS'),
+              updatedAt: Value(updatedAt),
+              layouts: Value(layouts),
+            ),
+          );
+      final padId = await d
+          .into(d.pads)
+          .insert(
+            db.PadsCompanion.insert(boardId: boardId, hotkey: Value(hotkey)),
+          );
+      await d
+          .into(d.padSounds)
+          .insert(db.PadSoundsCompanion.insert(padId: padId, soundId: soundId));
+      return boardId;
+    }
+
+    Future<int> newLibrary(db.AppDatabase d, String root) => d
+        .into(d.libraries)
+        .insert(db.LibrariesCompanion.insert(name: 'A', localRootPath: root));
+
+    test(
+      'une scène « clavier seul » et la touche de son pad voyagent',
+      () async {
+        final libA = await newLibrary(database, '/A');
+        await seedBoardWithPad(
+          database,
+          libA,
+          layouts: 'keyboard',
+          updatedAt: DateTime(2026, 1, 1),
+          hotkey: 97,
+        );
+        final snapshotPath = p.join(tempDir.path, 'root.db');
+        await store.exportLibrarySnapshot(libA, snapshotPath);
+
+        final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+        final libB = await newLibrary(dbB, '/B');
+        // Le son doit exister côté B pour que le pad soit recâblé.
+        await dbB
+            .into(dbB.sounds)
+            .insert(
+              db.SoundsCompanion.insert(
+                title: 'knock',
+                displayName: 'knock',
+                filePath: '/knock.mp3',
+                libraryId: Value(libB),
+                relativePath: const Value('knock.mp3'),
+                driveFileId: const Value('DF1'),
+              ),
+            );
+        await LibrarySnapshotStore(
+          dbB,
+        ).mergeLibrarySnapshot(libB, snapshotPath);
+
+        final board = await dbB.select(dbB.soundBoards).getSingle();
+        expect(board.layouts, 'keyboard');
+        final pad = await dbB.select(dbB.pads).getSingle();
+        expect(pad.hotkey, 97);
+        await dbB.close();
+      },
+    );
+
+    test('même scène : les vues et la touche du distant plus récent '
+        'remplacent celles du local', () async {
+      final libA = await newLibrary(database, '/A');
+      await seedBoardWithPad(
+        database,
+        libA,
+        layouts: 'grid,keyboard',
+        updatedAt: DateTime(2026, 1, 3),
+        hotkey: 98,
+      );
+      final snapshotPath = p.join(tempDir.path, 'root.db');
+      await store.exportLibrarySnapshot(libA, snapshotPath);
+
+      final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+      final libB = await newLibrary(dbB, '/B');
+      await seedBoardWithPad(
+        dbB,
+        libB,
+        layouts: 'grid',
+        updatedAt: DateTime(2026, 1, 1),
+      );
+      await LibrarySnapshotStore(dbB).mergeLibrarySnapshot(libB, snapshotPath);
+
+      final board = await dbB.select(dbB.soundBoards).getSingle();
+      expect(board.layouts, 'grid,keyboard');
+      final pad = await dbB.select(dbB.pads).getSingle();
+      expect(pad.hotkey, 98);
+      await dbB.close();
+    });
+
+    test(
+      'même scène : le local plus récent garde ses vues et ses touches',
+      () async {
+        final libA = await newLibrary(database, '/A');
+        await seedBoardWithPad(
+          database,
+          libA,
+          layouts: 'grid',
+          updatedAt: DateTime(2026, 1, 1),
+        );
+        final snapshotPath = p.join(tempDir.path, 'root.db');
+        await store.exportLibrarySnapshot(libA, snapshotPath);
+
+        final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+        final libB = await newLibrary(dbB, '/B');
+        await seedBoardWithPad(
+          dbB,
+          libB,
+          layouts: 'keyboard',
+          updatedAt: DateTime(2026, 1, 3),
+          hotkey: 99,
+        );
+        await LibrarySnapshotStore(
+          dbB,
+        ).mergeLibrarySnapshot(libB, snapshotPath);
+
+        final board = await dbB.select(dbB.soundBoards).getSingle();
+        expect(board.layouts, 'keyboard');
+        final pad = await dbB.select(dbB.pads).getSingle();
+        expect(pad.hotkey, 99);
+        await dbB.close();
+      },
+    );
+
+    test('un snapshot d\'avant la v55 donne la grille et le clavier, sans '
+        'touche', () async {
+      final libA = await newLibrary(database, '/A');
+      await seedBoardWithPad(
+        database,
+        libA,
+        layouts: 'grid',
+        updatedAt: DateTime(2026, 1, 1),
+        hotkey: 97,
+      );
+      final snapshotPath = p.join(tempDir.path, 'root.db');
+      await store.exportLibrarySnapshot(libA, snapshotPath);
+      // Rétrograde le snapshot : un appareil en v54 n'a ni `layouts` ni `hotkey`.
+      final escaped = snapshotPath.replaceAll('\\', '/');
+      await database.customStatement("ATTACH DATABASE '$escaped' AS old");
+      try {
+        await database.customStatement(
+          'ALTER TABLE old.sound_boards DROP COLUMN layouts',
+        );
+        await database.customStatement(
+          'ALTER TABLE old.pads DROP COLUMN hotkey',
+        );
+      } finally {
+        await database.customStatement('DETACH DATABASE old');
+      }
+
+      final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+      final libB = await newLibrary(dbB, '/B');
+      await dbB
+          .into(dbB.sounds)
+          .insert(
+            db.SoundsCompanion.insert(
+              title: 'knock',
+              displayName: 'knock',
+              filePath: '/knock.mp3',
+              libraryId: Value(libB),
+              relativePath: const Value('knock.mp3'),
+              driveFileId: const Value('DF1'),
+            ),
+          );
+      await LibrarySnapshotStore(dbB).mergeLibrarySnapshot(libB, snapshotPath);
+
+      final board = await dbB.select(dbB.soundBoards).getSingle();
+      expect(board.layouts, 'grid,keyboard');
+      final pad = await dbB.select(dbB.pads).getSingle();
+      expect(pad.hotkey, isNull);
+      await dbB.close();
+    });
+  });
+
   group('vue partagée', () {
     test(
       'un board recâble un son partagé possédé par une AUTRE bibliothèque',
