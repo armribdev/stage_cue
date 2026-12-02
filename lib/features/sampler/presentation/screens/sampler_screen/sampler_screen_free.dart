@@ -40,11 +40,14 @@ extension _SamplerScreenFree on _SamplerScreenState {
           : null,
       highlightedPadId: _highlightedPadId,
       padding: _padsGridScrollPadding(context),
-      trayCardBuilder: _isEditable
-          ? (context, padItem) => _buildPadWidget(context, state, padItem)
-          : null,
-      trayItemWidth: _itemWidth,
-      trayGap: _editRowGap,
+      // La carte de la grille sert partout, Mode Spectacle compris : les pads
+      // posés ont les mêmes boutons qu'en mode normal.
+      cardBuilder: (context, padItem) =>
+          _buildPadWidget(context, state, padItem),
+      cueActionFor: _cueActionFor,
+      isCueActive: _isCueActive,
+      itemWidth: _itemWidth,
+      gap: _editRowGap,
     );
   }
 

@@ -260,21 +260,26 @@ extension _SamplerScreenPadActions on _SamplerScreenState {
       onShowSounds: padItem.totalSoundCount > 1
           ? () => _showPadSoundPicker(context, padItem)
           : null,
-      // Affiché dès que la sortie séparée est possible (Windows), même sans
-      // casque choisi : l'appui explique alors quoi configurer plutôt que de
-      // laisser le bouton introuvable. Sauf en Mode Spectacle, où l'aperçu est
-      // refusé sans casque : le bouton disparaît. Jamais sur un brouillon sans son.
-      onCue:
-          CueAudioService.isSupported &&
-              !_notifier.isRoomPreviewBlockedInLive &&
-              padItem.pad.sounds.isNotEmpty
-          ? () => unawaited(_notifier.previewPadOnCue(padItem))
-          : null,
-      isCueActive:
-          padItem.pad.sounds.isNotEmpty &&
-          _notifier.libraryPreviewIsPlaying(padItem.pad.sounds.first.id),
+      onCue: _cueActionFor(padItem),
+      isCueActive: _isCueActive(padItem),
     );
   }
+
+  /// Écoute au casque d'un pad, `null` quand elle n'a pas lieu d'être.
+  /// Affichée dès que la sortie séparée est possible (Windows), même sans casque
+  /// choisi : l'appui explique alors quoi configurer plutôt que de laisser le
+  /// bouton introuvable. Sauf en Mode Spectacle, où l'aperçu est refusé sans
+  /// casque : le bouton disparaît. Jamais sur un brouillon sans son.
+  VoidCallback? _cueActionFor(PadItem padItem) =>
+      CueAudioService.isSupported &&
+          !_notifier.isRoomPreviewBlockedInLive &&
+          padItem.pad.sounds.isNotEmpty
+      ? () => unawaited(_notifier.previewPadOnCue(padItem))
+      : null;
+
+  bool _isCueActive(PadItem padItem) =>
+      padItem.pad.sounds.isNotEmpty &&
+      _notifier.libraryPreviewIsPlaying(padItem.pad.sounds.first.id);
 
   /// Overlay listant les sons d'un multipad — permet de déclencher une
   /// variante précise plutôt que de laisser le pad piocher automatiquement.

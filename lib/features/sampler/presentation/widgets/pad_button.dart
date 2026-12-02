@@ -252,7 +252,6 @@ class PadButton extends StatelessWidget {
   }
 
   static const int _titleMaxLines = 3;
-  static const double _iconTargetSize = 20;
   static const double _downloadCornerSize = 26;
 
   /// Progression de lecture : filet de 3 px collé au bord bas du pad (le
@@ -369,100 +368,26 @@ class PadButton extends StatelessWidget {
 
   // ── Icônes éditer / fermer / sons ─────────────────────────────────────────
 
-  /// Couleur d'icône et de bordure contrastées avec le fond réel du pad — un
-  /// gris fixe devient illisible sur un pad rouge ou clair. On reproduit
-  /// l'alpha appliqué au fond selon l'état (lecture, pause) puis on compose
-  /// sur la surface pour estimer la couleur perçue.
-  Color _iconStyle(ColorScheme scheme) {
-    final colorValue = padItem.pad.colorValue;
-    if (colorValue == null) {
-      return AppColors.textDim;
-    }
+  Color _iconStyle(ColorScheme scheme) => padActionColor(padItem, scheme);
 
-    final customColor = Color(colorValue);
-    final alpha = padItem.isPlaying
-        ? 0.75
-        : padItem.isPaused
-        ? 0.35
-        : 1.0;
-    final effective = Color.alphaBlend(
-      customColor.withValues(alpha: alpha),
-      scheme.surface,
-    );
-    final isDarkBackground =
-        ThemeData.estimateBrightnessForColor(effective) == Brightness.dark;
-
-    // Teinte du pad conservée (désaturée) mais luminosité poussée à l'extrême
-    // opposé du fond — l'icône se fond dans la couleur du pad tout en
-    // restant lisible, plutôt qu'un noir/blanc brut déconnecté.
-    final hsl = HSLColor.fromColor(customColor);
-    final tinted = hsl
-        .withSaturation((hsl.saturation * 0.6).clamp(0.0, 1.0))
-        .withLightness(isDarkBackground ? 0.88 : 0.16)
-        .toColor();
-    return tinted.withValues(alpha: isDarkBackground ? 0.9 : 0.75);
-  }
-
-  /// Rangée d'icônes nues (ni fond ni bordure) : au repos elles sont
-  /// atténuées, le survol ne fait que les ramener à pleine intensité
-  /// ([HoverTint]). Leur couleur vient de [_iconStyle], contrastée avec le
-  /// fond arbitraire du pad.
-  ///
+  /// Rangée d'icônes d'action du pad, `null` quand il n'y en a aucune.
   /// [includeSounds] : icône « sons du pad ». Un pad prêt ouvre ce choix en
   /// touchant son libellé « N sons » ; les états en route / bloqué n'ont pas
   /// ce libellé, l'icône reste donc leur seule porte d'entrée.
-  List<(StrokeIconData, double, VoidCallback?, bool)> _iconClusterEntries({
-    required bool includeSounds,
-  }) => [
-    if (onCue != null) (AppIcons.padCue, 15.0, onCue, isCueActive),
-    if (includeSounds && padItem.totalSoundCount > 1 && onShowSounds != null)
-      (AppIcons.padSounds, 15.0, onShowSounds, false),
-    if (isEditable && onEdit != null) (AppIcons.padEdit, 15.0, onEdit, false),
-    if (isEditable && onRemove != null)
-      (AppIcons.padRemove, 17.0, onRemove, false),
-  ];
-
   Widget? _buildIconCluster(ColorScheme scheme, {bool includeSounds = false}) {
-    final entries = _iconClusterEntries(includeSounds: includeSounds);
-    if (entries.isEmpty) return null;
-
-    final color = _iconStyle(scheme);
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (icon, size, onPressed, active) in entries)
-          HoverTint(
-            onTap: onPressed,
-            builder: (context, hovered) => SizedBox(
-              width: _iconTargetSize,
-              height: _iconTargetSize,
-              // Aligné sur la grille de pixels : un `Center` posait l'icône
-              // à un demi-pixel (20 − 15 = 5), ce qui brouille le trait.
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: EdgeInsets.all(
-                    ((_iconTargetSize - size) / 2).floorToDouble(),
-                  ),
-                  child: StrokeIcon(
-                    icon,
-                    size: size,
-                    color: active ? scheme.primary : _hoverTint(color, hovered),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
+    final icons = PadActionIcons(
+      padItem: padItem,
+      onCue: onCue,
+      isCueActive: isCueActive,
+      onShowSounds: includeSounds ? onShowSounds : null,
+      onEdit: isEditable ? onEdit : null,
+      onRemove: isEditable ? onRemove : null,
     );
+    return icons.isEmpty ? null : icons;
   }
 
-  /// Teinte des actions d'un pad : franchement estompée au repos, pleine
-  /// intensité au survol — l'écart doit se voir sur n'importe quelle couleur
-  /// de pad. Partagée par les icônes et le libellé « N sons ».
   static Color _hoverTint(Color base, bool hovered) =>
-      hovered ? base.withValues(alpha: 1) : base.withValues(alpha: 0.5);
+      padActionTint(base, hovered);
 
   // ── EN ROUTE ──────────────────────────────────────────────────────────────
 
@@ -635,4 +560,122 @@ Widget padSoundAvailabilityIcon(
     PadSoundAvailability.unsupportedFormat => (AppIcons.blocked, scheme.error),
   };
   return StrokeIcon(icon, size: size, color: color);
+}
+
+/// Couleur d'icône et de bordure contrastées avec le fond réel du pad — un
+/// gris fixe devient illisible sur un pad rouge ou clair. On reproduit
+/// l'alpha appliqué au fond selon l'état (lecture, pause) puis on compose
+/// sur la surface pour estimer la couleur perçue.
+Color padActionColor(PadItem padItem, ColorScheme scheme) {
+  final colorValue = padItem.pad.colorValue;
+  if (colorValue == null) {
+    return AppColors.textDim;
+  }
+
+  final customColor = Color(colorValue);
+  final alpha = padItem.isPlaying
+      ? 0.75
+      : padItem.isPaused
+      ? 0.35
+      : 1.0;
+  final effective = Color.alphaBlend(
+    customColor.withValues(alpha: alpha),
+    scheme.surface,
+  );
+  final isDarkBackground =
+      ThemeData.estimateBrightnessForColor(effective) == Brightness.dark;
+
+  // Teinte du pad conservée (désaturée) mais luminosité poussée à l'extrême
+  // opposé du fond — l'icône se fond dans la couleur du pad tout en
+  // restant lisible, plutôt qu'un noir/blanc brut déconnecté.
+  final hsl = HSLColor.fromColor(customColor);
+  final tinted = hsl
+      .withSaturation((hsl.saturation * 0.6).clamp(0.0, 1.0))
+      .withLightness(isDarkBackground ? 0.88 : 0.16)
+      .toColor();
+  return tinted.withValues(alpha: isDarkBackground ? 0.9 : 0.75);
+}
+
+/// Teinte des actions d'un pad : franchement estompée au repos, pleine
+/// intensité au survol — l'écart doit se voir sur n'importe quelle couleur
+/// de pad. Partagée par les icônes et le libellé « N sons ».
+Color padActionTint(Color base, bool hovered) =>
+    hovered ? base.withValues(alpha: 1) : base.withValues(alpha: 0.5);
+
+/// Rangée d'icônes nues (ni fond ni bordure) d'un pad : au repos elles sont
+/// atténuées, le survol ne fait que les ramener à pleine intensité
+/// ([HoverTint]). Leur couleur vient de [padActionColor], contrastée avec le
+/// fond arbitraire du pad. Une icône n'apparaît que si son rappel est fourni.
+class PadActionIcons extends StatelessWidget {
+  /// Côté de la zone cliquable d'une icône.
+  static const double targetSize = 20;
+
+  final PadItem padItem;
+  final VoidCallback? onCue;
+  final bool isCueActive;
+  final VoidCallback? onShowSounds;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
+
+  /// Nombre maximal d'icônes, dans l'ordre écoute, sons, réglages,
+  /// suppression ; `null` = toutes. Sert aux tuiles trop étroites.
+  final int? maxCount;
+
+  const PadActionIcons({
+    super.key,
+    required this.padItem,
+    this.onCue,
+    this.isCueActive = false,
+    this.onShowSounds,
+    this.onEdit,
+    this.onRemove,
+    this.maxCount,
+  });
+
+  /// Icône, taille du glyphe, action, actif.
+  List<(StrokeIconData, double, VoidCallback?, bool)> get _entries => [
+    if (onCue != null) (AppIcons.padCue, 15.0, onCue, isCueActive),
+    if (padItem.totalSoundCount > 1 && onShowSounds != null)
+      (AppIcons.padSounds, 15.0, onShowSounds, false),
+    if (onEdit != null) (AppIcons.padEdit, 15.0, onEdit, false),
+    if (onRemove != null) (AppIcons.padRemove, 17.0, onRemove, false),
+  ].take(maxCount ?? 4).toList();
+
+  bool get isEmpty => _entries.isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = padActionColor(padItem, scheme);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (icon, size, onPressed, active) in _entries)
+          HoverTint(
+            onTap: onPressed,
+            builder: (context, hovered) => SizedBox(
+              width: targetSize,
+              height: targetSize,
+              // Aligné sur la grille de pixels : un `Center` posait l'icône
+              // à un demi-pixel (20 − 15 = 5), ce qui brouille le trait.
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: EdgeInsets.all(
+                    ((targetSize - size) / 2).floorToDouble(),
+                  ),
+                  child: StrokeIcon(
+                    icon,
+                    size: size,
+                    color: active
+                        ? scheme.primary
+                        : padActionTint(color, hovered),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

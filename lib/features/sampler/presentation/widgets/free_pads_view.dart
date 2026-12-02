@@ -13,7 +13,7 @@ import 'pad_placement_parts.dart';
 /// Vue « Libre » d'un board (décision 0055) : une grille de [cols] × [rows]
 /// cellules, chaque pad posé sur la cellule de son choix (1 × 1). Les cellules
 /// sans pad restent dessinées en creux ; un pad non posé (ou hors de la taille
-/// courante) n'y figure pas, il est dans la réserve sous la grille.
+/// courante) n'y figure pas, il est dans la réserve, colonne à droite de la grille.
 ///
 /// Un clic sur un pad le déclenche ([onTap], le même chemin que la grille).
 /// Quand [onPlace] est fourni, on y pose aussi les pads : glisser un pad sur
@@ -45,11 +45,26 @@ class FreePadsView extends StatefulWidget {
   final int? highlightedPadId;
   final EdgeInsets padding;
 
-  /// Carte d'un pad dans la réserve, la même que celle de la grille. Sans lui
-  /// (ou sans [onPlace]) la réserve n'existe pas.
-  final Widget Function(BuildContext context, PadItem padItem)? trayCardBuilder;
-  final double trayItemWidth;
-  final double trayGap;
+  /// Carte d'un pad, la même que celle de la grille (toutes ses actions). Elle
+  /// sert dans la colonne de réserve, pour le pad suivi par le pointeur et dans
+  /// les cellules assez grandes ; sans elle, ni réserve ni carte : les cellules
+  /// n'ont que la tuile compacte.
+  final Widget Function(BuildContext context, PadItem padItem)? cardBuilder;
+
+  /// Largeur d'un pad de la grille : une cellule ne la dépasse jamais, elle
+  /// rétrécit avec la fenêtre jusqu'à [_cardMinWidth] avant de passer à la
+  /// tuile compacte.
+  final double itemWidth;
+
+  /// Espacement des cartes de la réserve.
+  final double gap;
+
+  /// Écoute d'un pad au casque (icône de la tuile compacte) ; `null`, ou `null`
+  /// rendu pour un pad, masque l'icône. Les cartes portent la leur.
+  final VoidCallback? Function(PadItem padItem)? cueActionFor;
+
+  /// L'écoute de ce pad est en cours (l'icône passe à l'accent).
+  final bool Function(PadItem padItem)? isCueActive;
 
   const FreePadsView({
     super.key,
@@ -63,9 +78,11 @@ class FreePadsView extends StatefulWidget {
     this.onEdit,
     this.highlightedPadId,
     this.padding = const EdgeInsets.all(16),
-    this.trayCardBuilder,
-    this.trayItemWidth = 180,
-    this.trayGap = 14,
+    this.cardBuilder,
+    this.cueActionFor,
+    this.isCueActive,
+    this.itemWidth = 180,
+    this.gap = 14,
   });
 
   @override
@@ -73,27 +90,33 @@ class FreePadsView extends StatefulWidget {
 }
 
 class _FreePadsViewState extends State<FreePadsView> {
-  /// Côté maximal d'une cellule : au-delà, une petite grille paraîtrait énorme.
-  static const double _maxCellWidth = 160;
+  /// Marge de chaque côté d'un pad dans sa cellule.
+  static const double _cellInset = 3;
+
+  /// Largeur de pad en dessous de laquelle la carte de la grille (titre, durée
+  /// et quatre icônes d'action) ne tient plus : la cellule passe à la tuile
+  /// compacte.
+  static const double _cardMinWidth = 112;
 
   /// Rapport largeur / hauteur d'une cellule : celui d'un pad de la grille.
   static const double _cellAspect = 1.4;
-
-  static const double _trayMaxHeightFraction = 0.45;
 
   /// Valeur du menu d'une cellule vide pour « Nouveau pad… » (un id de pad est
   /// toujours positif).
   static const int _createPadChoice = -1;
 
-  /// Un pad est en cours de glisser. Notifier plutôt que `setState` : reconstruire
-  /// la vue au démarrage du geste démonterait le `Draggable` en cours d'accrochage.
-  final ValueNotifier<bool> _isDragging = ValueNotifier<bool>(false);
+  /// État du glisser en cours (voir [PadDragState]).
+  final PadDragState _drag = PadDragState();
+
+  /// Taille d'une carte de la réserve, posée à chaque `build` : celle que garde
+  /// le pad glissé tant qu'il ne survole aucune cellule.
+  Size _cardSize = Size.zero;
 
   late FreePlacement _placement;
 
   @override
   void dispose() {
-    _isDragging.dispose();
+    _drag.dispose();
     super.dispose();
   }
 
@@ -178,7 +201,7 @@ class _FreePadsViewState extends State<FreePadsView> {
   Widget build(BuildContext context) {
     _placement = placePadsOnCells(widget.pads, widget.cols, widget.rows);
     final padding = widget.padding;
-    final cardBuilder = widget.trayCardBuilder;
+    final cardBuilder = widget.cardBuilder;
 
     Widget buildGrid() => LayoutBuilder(
       builder: (context, area) {
@@ -190,15 +213,19 @@ class _FreePadsViewState extends State<FreePadsView> {
           0.0,
           area.maxHeight - padding.vertical,
         );
-        // La grille tient dans la zone, à largeur et hauteur de cellule liées.
+        // La grille tient dans la zone, à largeur et hauteur de cellule liées :
+        // les pads grandissent avec la fenêtre, jusqu'à la taille de ceux de la
+        // grille classique.
         final cellWidth = math.min(
-          _maxCellWidth,
+          widget.itemWidth + 2 * _cellInset,
           math.min(
             availableWidth / widget.cols,
             availableHeight * _cellAspect / widget.rows,
           ),
         );
         final cellHeight = cellWidth / _cellAspect;
+        final useCards =
+            cardBuilder != null && cellWidth - 2 * _cellInset >= _cardMinWidth;
         return SingleChildScrollView(
           padding: padding,
           child: ConstrainedBox(
@@ -218,8 +245,11 @@ class _FreePadsViewState extends State<FreePadsView> {
                             width: cellWidth,
                             height: cellHeight,
                             child: Padding(
-                              padding: const EdgeInsets.all(3),
-                              child: _buildCell((col: col, row: row)),
+                              padding: const EdgeInsets.all(_cellInset),
+                              child: _buildCell((
+                                col: col,
+                                row: row,
+                              ), useCards: useCards),
                             ),
                           ),
                       ],
@@ -234,14 +264,15 @@ class _FreePadsViewState extends State<FreePadsView> {
 
     if (!_canPlace) return buildGrid();
 
-    final placedIds = {
-      for (final item in _placement.onCells.values) item.pad.id,
-    };
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Toute la zone, réserve comprise, est une cible : lâcher un pad ailleurs
-        // que sur une cellule (les cibles des cellules, plus profondes, passent
-        // avant) le renvoie à la réserve.
+        _cardSize = padTrayCardSize(
+          itemWidth: widget.itemWidth,
+          viewWidth: constraints.maxWidth,
+        );
+        // Toute la zone, colonne de réserve comprise, est une cible : lâcher un
+        // pad ailleurs que sur une cellule (les cibles des cellules, plus
+        // profondes, passent avant) le renvoie à la réserve.
         return DragTarget<int>(
           onAcceptWithDetails: (details) => _dropPad(details.data, null),
           builder: (context, candidates, _) => Column(
@@ -255,30 +286,36 @@ class _FreePadsViewState extends State<FreePadsView> {
                   onResize: widget.onResize!,
                 ),
               Expanded(
-                child: Stack(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    buildGrid(),
-                    UnassignHint(
-                      isDragging: _isDragging,
-                      isOver: candidates.isNotEmpty,
-                      message:
-                          "Lâchez hors d'une cellule pour renvoyer le pad à la réserve",
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          buildGrid(),
+                          UnassignHint(
+                            isDragging: _drag.isDragging,
+                            isOver: candidates.isNotEmpty,
+                            message:
+                                "Lâchez hors d'une cellule pour renvoyer le pad à la réserve",
+                          ),
+                        ],
+                      ),
                     ),
+                    if (cardBuilder != null && widget.pads.isNotEmpty)
+                      PadTray(
+                        title: 'RÉSERVE · GLISSEZ-LES SUR UNE CELLULE',
+                        emptyMessage: 'Tous les pads sont posés',
+                        pads: _placement.loose,
+                        cardBuilder: cardBuilder,
+                        drag: _drag,
+                        cardSize: _cardSize,
+                        gap: widget.gap,
+                        padding: padding,
+                      ),
                   ],
                 ),
               ),
-              if (cardBuilder != null && widget.pads.isNotEmpty)
-                PadTray(
-                  title: 'PADS · GLISSEZ-LES SUR UNE CELLULE',
-                  pads: widget.pads,
-                  assignedIds: placedIds,
-                  cardBuilder: cardBuilder,
-                  isDragging: _isDragging,
-                  itemWidth: widget.trayItemWidth,
-                  gap: widget.trayGap,
-                  padding: padding,
-                  maxHeight: constraints.maxHeight * _trayMaxHeightFraction,
-                ),
             ],
           ),
         );
@@ -286,7 +323,7 @@ class _FreePadsViewState extends State<FreePadsView> {
     );
   }
 
-  Widget _buildCell(FreeCell cell) {
+  Widget _buildCell(FreeCell cell, {required bool useCards}) {
     final padItem = _placement.onCells[cell];
     final Widget content = padItem == null
         ? _EmptyCell(
@@ -297,19 +334,44 @@ class _FreePadsViewState extends State<FreePadsView> {
         : DraggablePad(
             padItem: padItem,
             enabled: _canPlace,
-            isDragging: _isDragging,
-            child: PadTileFrame(
-              padItem: padItem,
-              onTap: widget.onTap,
-              onEdit: widget.onEdit,
-              isHighlighted: widget.highlightedPadId == padItem.pad.id,
-              child: _PadCellBody(padItem: padItem),
-            ),
+            drag: _drag,
+            cardBuilder: widget.cardBuilder,
+            cardSize: _cardSize,
+            child: _padTile(padItem, useCard: useCards),
           );
     if (!_canPlace) return content;
     return PadDropZone(
       onDrop: (padId) => _dropPad(padId, cell),
+      drag: _drag,
+      // Le pad glissé prend l'allure qu'il aurait dans cette cellule.
+      preview: (context, padItem) =>
+          _padTile(padItem, useCard: useCards, interactive: false),
       child: content,
+    );
+  }
+
+  /// Un pad posé dans une cellule : sa carte de la grille quand la cellule est
+  /// assez grande, sinon une tuile compacte (nom, écoute, réglages). Hors
+  /// [interactive] (le pad suivi par le pointeur), ni réglages ni surbrillance.
+  Widget _padTile(
+    PadItem padItem, {
+    required bool useCard,
+    bool interactive = true,
+  }) {
+    final cardBuilder = widget.cardBuilder;
+    if (useCard && cardBuilder != null) return cardBuilder(context, padItem);
+    final onEdit = interactive ? widget.onEdit : null;
+    return PadTileFrame(
+      padItem: padItem,
+      onTap: widget.onTap,
+      onEdit: onEdit,
+      isHighlighted: interactive && widget.highlightedPadId == padItem.pad.id,
+      child: PadTileBody(
+        padItem: padItem,
+        onCue: widget.cueActionFor?.call(padItem),
+        isCueActive: widget.isCueActive?.call(padItem) ?? false,
+        onEdit: onEdit == null ? null : () => onEdit(padItem),
+      ),
     );
   }
 }
@@ -437,35 +499,6 @@ class _EmptyCell extends StatelessWidget {
         borderRadius: AppRadius.radiusMd,
         onTapUp: (details) => onTapUp(context, details.globalPosition),
         child: cell,
-      ),
-    );
-  }
-}
-
-/// Contenu d'une cellule occupée : le nom du pad.
-class _PadCellBody extends StatelessWidget {
-  final PadItem padItem;
-
-  const _PadCellBody({required this.padItem});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Align(
-        alignment: Alignment.bottomLeft,
-        child: Text(
-          padItem.displayName,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            height: 1.15,
-            fontWeight: padItem.isPlaying ? FontWeight.w700 : FontWeight.w500,
-            color: scheme.onSurface,
-          ),
-        ),
       ),
     );
   }

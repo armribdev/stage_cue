@@ -21,9 +21,16 @@ ne s'en mêlent.
   posé.
 - Un pad occupe **une seule cellule** (1 × 1), une cellule n'a qu'un pad : poser
   sur une cellule occupée **échange** les deux, comme sur le clavier (0050).
-- Un pad non posé n'apparaît pas dans la grille mais dans la **réserve** sous
-  elle (hors Mode Spectacle), d'où on le glisse ; le lâcher hors d'une cellule
+- Un pad non posé n'apparaît pas dans la grille mais dans la **réserve**, une
+  colonne à droite de la grille où ils sont empilés dans l'ordre du board (hors
+  Mode Spectacle), d'où on le glisse ; le lâcher hors d'une cellule
   l'y renvoie. Un pad créé reste non posé, il ne prend pas de cellule tout seul.
+- Une cellule **grandit avec la fenêtre jusqu'à la taille d'un pad de la grille
+  classique** (`itemWidth`, 180 px, même rapport 1,4) et rétrécit avec elle. Tant
+  que le pad y fait au moins 112 px de large, il est affiché par **la même carte
+  que la grille** (`PadCard` : toutes ses actions, Mode Spectacle compris) ; en
+  dessous, par la tuile compacte du clavier (nom, écoute au casque, réglages,
+  selon la place — voir 0050).
 - **Réduire la grille est refusé** tant qu'un pad posé en sortirait : le refus
   nomme les pads concernés (`FreeGridResizeRefused`), rien n'est déplacé
   silencieusement.

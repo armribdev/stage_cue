@@ -5,7 +5,10 @@ import 'package:stage_cue/features/sampler/domain/entities/board_view.dart';
 import 'package:stage_cue/features/sampler/domain/entities/pad.dart';
 import 'package:stage_cue/features/sampler/presentation/models/keyboard_layout.dart';
 import 'package:stage_cue/features/sampler/presentation/providers/sampler_provider.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/hover_tint.dart';
 import 'package:stage_cue/features/sampler/presentation/widgets/keyboard_pads_view.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/pad_button.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/pad_placement_parts.dart';
 
 PadItem _pad(int id, String name) => PadItem(
   pad: Pad(
@@ -162,11 +165,13 @@ void main() {
       required void Function(PadItem) onTap,
       void Function(PadItem)? onEdit,
       Future<void> Function(Map<int, int?>)? onAssign,
+      VoidCallback? Function(PadItem)? cueActionFor,
+      double width = 1200,
     }) {
       return MaterialApp(
         home: Scaffold(
           body: SizedBox(
-            width: 1200,
+            width: width,
             height: 700,
             child: KeyboardPadsView(
               pads: pads,
@@ -174,11 +179,66 @@ void main() {
               onTap: onTap,
               onAssign: onAssign,
               onEdit: onEdit,
+              cueActionFor: cueActionFor,
             ),
           ),
         ),
       );
     }
+
+    testWidgets("une touche porte l'écoute au casque et les réglages, sans "
+        'déclencher le pad', (tester) async {
+      PadItem? tapped;
+      PadItem? edited;
+      var cued = 0;
+      // Fenêtre assez large pour des touches de 72 px (la surface de test fait
+      // 800 px par défaut).
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Tonnerre')],
+          hotkeys: {1: _key('a')},
+          onTap: (item) => tapped = item,
+          onEdit: (item) => edited = item,
+          cueActionFor: (_) =>
+              () => cued++,
+        ),
+      );
+
+      final icons = find.descendant(
+        of: find.byType(PadActionIcons),
+        matching: find.byType(HoverTint),
+      );
+      // Deux icônes, dans l'ordre de la carte de la grille : écoute, réglages.
+      expect(icons, findsNWidgets(2));
+      await tester.tap(icons.at(0));
+      await tester.tap(icons.at(1));
+      await tester.pump();
+
+      expect(cued, 1);
+      expect(edited?.pad.id, 1);
+      expect(tapped, isNull);
+    });
+
+    testWidgets('une touche trop petite ne garde que le nom du pad', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Tonnerre')],
+          hotkeys: {1: _key('a')},
+          onTap: (_) {},
+          onEdit: (_) {},
+          cueActionFor: (_) => () {},
+          width: 500,
+        ),
+      );
+
+      expect(find.byType(PadActionIcons), findsNothing);
+      expect(find.text('Tonnerre'), findsOneWidget);
+    });
 
     testWidgets('affiche le pad sur sa touche et déclenche au clic', (
       tester,
@@ -351,45 +411,24 @@ void main() {
         );
       }
 
-      testWidgets('liste tous les pads, ceux sur une touche estompés', (
+      testWidgets("ne liste que les pads sans touche, empilés dans l'ordre", (
         tester,
       ) async {
         await tester.pumpWidget(
           hostWithTray(
-            pads: [_pad(1, 'Placé'), _pad(2, 'Libre')],
+            pads: [_pad(1, 'Placé'), _pad(2, 'Libre B'), _pad(3, 'Libre A')],
             hotkeys: {1: _key('q')},
             onAssign: (_) async {},
           ),
         );
 
-        double opacityOf(String name) => tester
-            .widget<Opacity>(
-              find
-                  .ancestor(
-                    of: find.text('carte $name'),
-                    matching: find.byType(Opacity),
-                  )
-                  .first,
-            )
-            .opacity;
-
-        expect(opacityOf('Placé'), lessThan(1));
-        expect(opacityOf('Libre'), 1);
-      });
-
-      testWidgets('les cartes partent du bord gauche, comme la grille', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          hostWithTray(
-            pads: [_pad(1, 'Libre')],
-            hotkeys: const {},
-            onAssign: (_) async {},
-          ),
-        );
-
-        // Marge de 16 px de la grille, pas un panneau centré.
-        expect(tester.getTopLeft(find.byType(_CardProbe)).dx, 16);
+        expect(find.text('carte Placé'), findsNothing);
+        final b = tester.getTopLeft(find.text('carte Libre B'));
+        final a = tester.getTopLeft(find.text('carte Libre A'));
+        // Même colonne, dans l'ordre du board (B avant A), à droite de la vue.
+        expect(a.dx, b.dx);
+        expect(a.dy, greaterThan(b.dy));
+        expect(b.dx, greaterThan(600));
       });
 
       testWidgets('glisser une carte du panneau sur une touche vide', (
@@ -416,6 +455,52 @@ void main() {
 
         expect(changes, {1: _key('a')});
       });
+
+      testWidgets(
+        'le pad glissé garde sa carte, puis prend la forme de la touche '
+        'survolée',
+        (tester) async {
+          await tester.pumpWidget(
+            hostWithTray(
+              pads: [_pad(1, 'Libre')],
+              hotkeys: const {},
+              onAssign: (_) async {},
+            ),
+          );
+
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.text('carte Libre')),
+          );
+          await gesture.moveBy(const Offset(0, -40));
+          await tester.pump();
+          // La carte de la colonne + celle que suit le pointeur.
+          expect(find.text('carte Libre'), findsNWidgets(2));
+          final cardSize = tester.getSize(find.byType(_CardProbe).last);
+
+          await gesture.moveTo(tester.getCenter(find.text('A')));
+          await tester.pump();
+          // Le pad suivi a pris l'allure d'une touche : son cadre a la taille
+          // de la touche voisine, et affiche le nom du pad.
+          expect(find.text('carte Libre'), findsOneWidget);
+          final tile = find.ancestor(
+            of: find.text('Libre'),
+            matching: find.byType(PadTileFrame),
+          );
+          expect(tile, findsOneWidget);
+          final keyZone = find.ancestor(
+            of: find.text('A'),
+            matching: find.byType(PadDropZone),
+          );
+          expect(tester.getSize(tile), tester.getSize(keyZone));
+          expect(tester.getSize(tile).width, lessThan(cardSize.width));
+
+          // Hors de toute touche, il redevient une carte.
+          await gesture.moveTo(const Offset(1100, 600));
+          await tester.pump();
+          expect(find.text('carte Libre'), findsNWidgets(2));
+          await gesture.up();
+        },
+      );
 
       testWidgets('absent quand l’assignation est verrouillée', (tester) async {
         await tester.pumpWidget(

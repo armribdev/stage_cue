@@ -85,6 +85,8 @@ extension _SamplerScreenKeyboard on _SamplerScreenState {
       trayCardBuilder: _isEditable
           ? (context, padItem) => _buildPadWidget(context, state, padItem)
           : null,
+      cueActionFor: _cueActionFor,
+      isCueActive: _isCueActive,
       trayItemWidth: _itemWidth,
       trayGap: _editRowGap,
     );

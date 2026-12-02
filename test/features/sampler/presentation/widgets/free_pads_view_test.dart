@@ -5,6 +5,9 @@ import 'package:stage_cue/features/sampler/domain/entities/free_grid.dart';
 import 'package:stage_cue/features/sampler/domain/entities/pad.dart';
 import 'package:stage_cue/features/sampler/presentation/providers/sampler_provider.dart';
 import 'package:stage_cue/features/sampler/presentation/widgets/free_pads_view.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/hover_tint.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/pad_button.dart';
+import 'package:stage_cue/features/sampler/presentation/widgets/pad_placement_parts.dart';
 
 PadItem _pad(int id, String name, {FreeCell? cell}) => PadItem(
   pad: Pad(
@@ -34,12 +37,15 @@ void main() {
       Future<void> Function(Map<int, FreeCell?>)? onPlace,
       Future<void> Function(int, int)? onResize,
       void Function(FreeCell)? onCreate,
+      bool withTray = false,
+      Size size = const Size(1000, 700),
+      VoidCallback? Function(PadItem)? cueActionFor,
     }) {
       return MaterialApp(
         home: Scaffold(
           body: SizedBox(
-            width: 1000,
-            height: 700,
+            width: size.width,
+            height: size.height,
             child: FreePadsView(
               pads: pads,
               cols: 3,
@@ -48,6 +54,15 @@ void main() {
               onPlace: onPlace,
               onResize: onResize,
               onCreate: onCreate,
+              cueActionFor: cueActionFor,
+              cardBuilder: withTray
+                  ? (context, item) => SizedBox.expand(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text('carte ${item.displayName}'),
+                      ),
+                    )
+                  : null,
             ),
           ),
         ),
@@ -100,6 +115,133 @@ void main() {
       await tester.pump();
 
       expect(changes, {1: (col: 2, row: 1)});
+    });
+
+    testWidgets("la réserve empile à droite les pads non posés, dans l'ordre", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          pads: [
+            _pad(1, 'Posé', cell: (col: 0, row: 0)),
+            _pad(2, 'Pluie'),
+            _pad(3, 'Vent'),
+          ],
+          onTap: (_) {},
+          onPlace: (_) async {},
+          withTray: true,
+        ),
+      );
+
+      // Le pad posé est dans la grille (sa carte), pas dans la colonne.
+      final pose = tester.getTopLeft(find.text('carte Posé'));
+      final pluie = tester.getTopLeft(find.text('carte Pluie'));
+      final vent = tester.getTopLeft(find.text('carte Vent'));
+      expect(vent.dx, pluie.dx);
+      expect(vent.dy, greaterThan(pluie.dy));
+      expect(pluie.dx, greaterThan(500));
+      expect(pose.dx, lessThan(pluie.dx));
+    });
+
+    testWidgets('un pad posé a la taille de ceux de la grille quand la vue le '
+        'permet', (tester) async {
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Posé', cell: (col: 0, row: 0))],
+          onTap: (_) {},
+          onPlace: (_) async {},
+          withTray: true,
+        ),
+      );
+
+      final card = find
+          .ancestor(
+            of: find.text('carte Posé'),
+            matching: find.byType(SizedBox),
+          )
+          .first;
+      // 180 px : la largeur d'un pad de la grille (`itemWidth`).
+      expect(tester.getSize(card).width, 180);
+    });
+
+    testWidgets('dans une petite vue, les cellules rétrécissent puis passent '
+        'à la tuile compacte', (tester) async {
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Posé', cell: (col: 0, row: 0))],
+          onTap: (_) {},
+          onPlace: (_) async {},
+          withTray: true,
+          size: const Size(420, 500),
+        ),
+      );
+
+      expect(find.text('carte Posé'), findsNothing);
+      expect(find.text('Posé'), findsOneWidget);
+      expect(find.byType(PadTileFrame), findsOneWidget);
+    });
+
+    testWidgets("la tuile compacte porte l'écoute au casque, sans déclencher "
+        'le pad', (tester) async {
+      PadItem? tapped;
+      var cued = 0;
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Posé', cell: (col: 0, row: 0))],
+          onTap: (item) => tapped = item,
+          cueActionFor: (_) =>
+              () => cued++,
+        ),
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PadActionIcons),
+          matching: find.byType(HoverTint),
+        ),
+      );
+      await tester.pump();
+
+      expect(cued, 1);
+      expect(tapped, isNull);
+    });
+
+    testWidgets('le pad glissé prend la taille de la cellule survolée', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          pads: [_pad(1, 'Pluie')],
+          onTap: (_) {},
+          onPlace: (_) async {},
+          withTray: true,
+        ),
+      );
+
+      Size ghost() => tester.getSize(
+        find
+            .ancestor(
+              of: find.text('carte Pluie').last,
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      );
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('carte Pluie')),
+      );
+      await gesture.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      // Carte de la réserve + carte suivie par le pointeur.
+      expect(find.text('carte Pluie'), findsNWidgets(2));
+      final inFlight = ghost();
+
+      final cell = find.byTooltip(emptyCell).first;
+      await gesture.moveTo(tester.getCenter(cell));
+      await tester.pump();
+      expect(ghost(), tester.getSize(cell));
+      expect(ghost(), isNot(inFlight));
+      await gesture.up();
     });
 
     testWidgets("lâcher un pad hors d'une cellule le renvoie à la réserve", (

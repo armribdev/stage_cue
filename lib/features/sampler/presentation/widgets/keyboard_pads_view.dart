@@ -33,13 +33,20 @@ class KeyboardPadsView extends StatefulWidget {
   final int? highlightedPadId;
   final EdgeInsets padding;
 
-  /// Carte d'un pad dans le panneau du bas, la même que celle de la grille.
-  /// Le panneau (tous les pads, ceux déjà sur une touche estompés) n'existe que
-  /// quand l'assignation est permise et que ce builder est fourni : il sert de
-  /// réserve d'où glisser les pads vers les touches.
+  /// Écoute d'un pad au casque (icône de la touche) ; `null`, ou `null` rendu
+  /// pour un pad, masque l'icône (sortie séparée absente, Mode Spectacle…).
+  final VoidCallback? Function(PadItem padItem)? cueActionFor;
+
+  /// L'écoute de ce pad est en cours (l'icône passe à l'accent).
+  final bool Function(PadItem padItem)? isCueActive;
+
+  /// Carte d'un pad dans la colonne de droite, la même que celle de la grille.
+  /// La colonne (les pads sans touche, empilés dans l'ordre du board) n'existe
+  /// que quand l'assignation est permise et que ce builder est fourni : elle
+  /// sert de réserve d'où glisser les pads vers les touches.
   final Widget Function(BuildContext context, PadItem padItem)? trayCardBuilder;
 
-  /// Largeur cible d'une carte et espacement du panneau : ceux de la grille,
+  /// Largeur cible d'une carte et espacement de la colonne : ceux de la grille,
   /// pour que les cartes aient exactement la même taille et la même coupe.
   final double trayItemWidth;
   final double trayGap;
@@ -53,6 +60,8 @@ class KeyboardPadsView extends StatefulWidget {
     this.onEdit,
     this.highlightedPadId,
     this.padding = const EdgeInsets.all(16),
+    this.cueActionFor,
+    this.isCueActive,
     this.trayCardBuilder,
     this.trayItemWidth = 180,
     this.trayGap = 14,
@@ -67,20 +76,18 @@ class _KeyboardPadsViewState extends State<KeyboardPadsView> {
   /// clavier. En dessous, la touche rétrécit avec la fenêtre.
   static const double _maxUnit = 72;
 
-  /// Part de la hauteur que le panneau de pads peut prendre avant de défiler :
-  /// le clavier garde de la place.
-  static const double _trayMaxHeightFraction = 0.45;
+  /// État du glisser en cours (voir [PadDragState]).
+  final PadDragState _drag = PadDragState();
 
-  /// Un pad est en cours de glisser. Notifier plutôt que `setState` : seule la
-  /// rappel de dépôt en dépend, et reconstruire la vue au démarrage du
-  /// geste démonterait le `Draggable` en cours d'accrochage.
-  final ValueNotifier<bool> _isDragging = ValueNotifier<bool>(false);
+  /// Taille d'une carte de la colonne de pads, posée à chaque `build` : celle
+  /// que garde le pad glissé tant qu'il ne survole aucune touche.
+  Size _cardSize = Size.zero;
 
   late KeyboardPadAssignment _assignment;
 
   @override
   void dispose() {
-    _isDragging.dispose();
+    _drag.dispose();
     super.dispose();
   }
 
@@ -164,45 +171,49 @@ class _KeyboardPadsViewState extends State<KeyboardPadsView> {
     final cardBuilder = widget.trayCardBuilder;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final available = constraints.maxWidth - padding.horizontal;
-        final unit = math.max(
-          0.0,
-          math.min(_maxUnit, available / kAzertyWidthUnits),
+        _cardSize = padTrayCardSize(
+          itemWidth: widget.trayItemWidth,
+          viewWidth: constraints.maxWidth,
         );
         // Dans un défilement la hauteur n'est pas bornée : sans hauteur
         // minimale, `Center` ne centrerait que horizontalement. La hauteur
         // utile est celle de la zone du clavier, panneau de pads exclu.
         Widget buildKeyboard() => LayoutBuilder(
-          builder: (context, area) => SingleChildScrollView(
-            padding: padding,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: math.max(0, area.maxHeight - padding.vertical),
+          builder: (context, area) {
+            // Largeur de la zone du clavier, colonne de pads exclue.
+            final unit = math.max(
+              0.0,
+              math.min(
+                _maxUnit,
+                (area.maxWidth - padding.horizontal) / kAzertyWidthUnits,
               ),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final row in kAzertyRows) _buildRow(row, unit),
-                  ],
+            );
+            return SingleChildScrollView(
+              padding: padding,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, area.maxHeight - padding.vertical),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final row in kAzertyRows) _buildRow(row, unit),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
         if (!_canAssign) return buildKeyboard();
-        final assignedIds = {
-          for (final item in _assignment.onKeys.values) item.pad.id,
-        };
-        // Toute la zone, panneau compris, est une cible : lâcher un pad
+        // Toute la zone, colonne de pads comprise, est une cible : lâcher un pad
         // ailleurs que sur une touche (les cibles des touches, plus profondes,
         // passent avant) lui retire sa touche.
         return DragTarget<int>(
           onAcceptWithDetails: (details) => _dropPad(details.data, null),
-          builder: (context, candidates, _) => Column(
-            // Pleine largeur : sans cela le panneau se rétrécit à son contenu
-            // et se retrouve centré au lieu de partir du bord, comme la grille.
+          builder: (context, candidates, _) => Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
@@ -210,7 +221,7 @@ class _KeyboardPadsViewState extends State<KeyboardPadsView> {
                   children: [
                     buildKeyboard(),
                     UnassignHint(
-                      isDragging: _isDragging,
+                      isDragging: _drag.isDragging,
                       isOver: candidates.isNotEmpty,
                       message:
                           "Lâchez hors d'une touche pour retirer sa touche",
@@ -220,15 +231,14 @@ class _KeyboardPadsViewState extends State<KeyboardPadsView> {
               ),
               if (cardBuilder != null && widget.pads.isNotEmpty)
                 PadTray(
-                  title: 'PADS · GLISSEZ-LES SUR UNE TOUCHE',
-                  pads: widget.pads,
-                  assignedIds: assignedIds,
+                  title: 'SANS TOUCHE · GLISSEZ-LES SUR UNE TOUCHE',
+                  emptyMessage: 'Tous les pads ont une touche',
+                  pads: _assignment.loose,
                   cardBuilder: cardBuilder,
-                  isDragging: _isDragging,
-                  itemWidth: widget.trayItemWidth,
+                  drag: _drag,
+                  cardSize: _cardSize,
                   gap: widget.trayGap,
                   padding: padding,
-                  maxHeight: constraints.maxHeight * _trayMaxHeightFraction,
                 ),
             ],
           ),
@@ -267,19 +277,41 @@ class _KeyboardPadsViewState extends State<KeyboardPadsView> {
         : DraggablePad(
             padItem: padItem,
             enabled: _canAssign,
-            isDragging: _isDragging,
-            child: PadTileFrame(
-              padItem: padItem,
-              onTap: widget.onTap,
-              onEdit: widget.onEdit,
-              isHighlighted: widget.highlightedPadId == padItem.pad.id,
-              child: _PadKeyBody(label: key.label, padItem: padItem),
-            ),
+            drag: _drag,
+            cardBuilder: widget.trayCardBuilder,
+            cardSize: _cardSize,
+            child: _padTile(key, padItem),
           );
     if (!_canAssign) return content;
     return PadDropZone(
       onDrop: (padId) => _dropPad(padId, key.keyId),
+      drag: _drag,
+      // Le pad glissé prend l'allure qu'il aurait sur cette touche.
+      preview: (context, padItem) => _padTile(key, padItem, interactive: false),
       child: content,
+    );
+  }
+
+  /// Un pad posé sur [key]. Hors [interactive] (le pad suivi par le pointeur),
+  /// ni réglages ni surbrillance.
+  Widget _padTile(
+    KeyboardKeySpec key,
+    PadItem padItem, {
+    bool interactive = true,
+  }) {
+    final onEdit = interactive ? widget.onEdit : null;
+    return PadTileFrame(
+      padItem: padItem,
+      onTap: widget.onTap,
+      onEdit: onEdit,
+      isHighlighted: interactive && widget.highlightedPadId == padItem.pad.id,
+      child: PadTileBody(
+        label: key.label,
+        padItem: padItem,
+        onCue: widget.cueActionFor?.call(padItem),
+        isCueActive: widget.isCueActive?.call(padItem) ?? false,
+        onEdit: onEdit == null ? null : () => onEdit(padItem),
+      ),
     );
   }
 }
@@ -325,56 +357,6 @@ class _EmptyKey extends StatelessWidget {
         borderRadius: AppRadius.radiusMd,
         onTapUp: (details) => onTapUp(context, details.globalPosition),
         child: key,
-      ),
-    );
-  }
-}
-
-/// Contenu d'une touche occupée : libellé de la touche en haut à gauche, nom du
-/// pad dessous.
-class _PadKeyBody extends StatelessWidget {
-  final String label;
-  final PadItem padItem;
-
-  const _PadKeyBody({required this.label, required this.padItem});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 4, 4, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppFonts.monoStyle(
-              TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                padItem.displayName,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  height: 1.15,
-                  fontWeight: padItem.isPlaying
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

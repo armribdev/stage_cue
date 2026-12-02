@@ -56,12 +56,22 @@ les livre sans modificateur — celles que la capture de raccourci enregistre.
   intermédiaire en collision. L'assignation est verrouillée en Mode Spectacle ;
   la capture dans les détails du pad (appui long ou clic droit sur une touche
   pour les ouvrir) reste possible hors Mode Spectacle.
-- Hors Mode Spectacle, un panneau sous le clavier montre **tous** les pads du
-  board, rangés comme dans la grille (mêmes rangées, ordre et cartes
-  `PadCard`, même taille de cellule) : ceux déjà posés sur une touche y sont
-  estompés mais restent glissables. C'est la réserve d'où l'on assigne, et il
-  fait partie de la cible « lâcher hors d'une touche » (y reposer un pad lui
-  retire sa touche). Il disparaît en Mode Spectacle avec l'assignation.
+- Hors Mode Spectacle, une colonne à droite du clavier liste les pads **sans
+  touche** (ceux qui ne sont pas dans la vue), empilés les uns sous les autres
+  dans l'ordre du board, avec les cartes `PadCard` de la grille. C'est la
+  réserve d'où l'on assigne, et elle fait partie de la cible « lâcher hors
+  d'une touche » (y reposer un pad lui retire sa touche). Elle disparaît en Mode
+  Spectacle avec l'assignation. (Avant le 2026-12-02 : panneau sous le clavier
+  montrant tous les pads, les pads posés estompés.)
+- Une touche occupée ne peut pas porter tous les boutons de la carte de la
+  grille (écoute au casque, liste des sons, réglages, suppression) : elle en
+  garde **l'écoute au casque puis les réglages** (`PadTileBody`, icônes de
+  `PadActionIcons`, les mêmes que la carte), autant que sa largeur en permet,
+  et aucun quand elle est trop petite ; l'appui long ou le clic droit ouvre
+  toujours les réglages. La liste des sons (« N sons ») et la suppression
+  restent sur la carte — retirer un pad n'est pas retirer sa touche, et
+  supprimer un pad d'un clic sur une touche de 66 px serait trop facile à
+  faire sans le vouloir. Le pad glissé a la carte complète.
 - Le sélecteur de vue se place à côté du nom de la scène dans la barre du haut :
   la vue est une façon de voir cette scène.
 - Une nouvelle vue = une valeur de `BoardView`, un widget, une branche du
