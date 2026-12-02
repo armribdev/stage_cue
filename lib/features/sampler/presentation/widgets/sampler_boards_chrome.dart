@@ -198,6 +198,18 @@ class BoardSceneSelector extends StatefulWidget {
   final Future<bool> Function(SoundBoard board, Offset position)
   onBoardContextMenu;
 
+  /// Vues de la scène qui s'affichent ici, la vue affichée et le choix d'une
+  /// vue. La section « Vue » du menu ne propose de choisir qu'avec deux vues ou
+  /// plus : une scène à vue unique n'a rien à choisir (décision 0054).
+  final List<BoardView> boardViews;
+  final BoardView boardView;
+  final ValueChanged<BoardView> onBoardViewChanged;
+
+  /// Vues qu'on peut encore ajouter à la scène (vide en Mode Spectacle, où
+  /// l'édition est verrouillée).
+  final List<BoardView> addableViews;
+  final ValueChanged<BoardView> onAddBoardView;
+
   const BoardSceneSelector({
     super.key,
     required this.boards,
@@ -206,10 +218,22 @@ class BoardSceneSelector extends StatefulWidget {
     required this.onSelectBoard,
     required this.onCreateBoard,
     required this.onBoardContextMenu,
+    required this.boardViews,
+    required this.boardView,
+    required this.onBoardViewChanged,
+    required this.addableViews,
+    required this.onAddBoardView,
   });
 
   @override
   State<BoardSceneSelector> createState() => _BoardSceneSelectorState();
+}
+
+/// Choix « ajouter cette vue à la scène » du menu : distinct d'un [BoardView]
+/// nu, qui désigne le passage à une vue que la scène a déjà.
+class _AddView {
+  final BoardView view;
+  const _AddView(this.view);
 }
 
 class _BoardSceneSelectorState extends State<BoardSceneSelector> {
@@ -323,6 +347,57 @@ class _BoardSceneSelectorState extends State<BoardSceneSelector> {
             ],
           ),
         ),
+        // Vues de la scène affichée : se choisissent et s'ajoutent ici plutôt
+        // que par des boutons à côté du nom.
+        if (widget.boardViews.length > 1 || widget.addableViews.isNotEmpty) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem<Object>(
+            enabled: false,
+            height: AppMenu.itemHeight,
+            padding: AppMenu.itemPadding,
+            child: Text('VUE', style: AppTextStyles.sectionLabel(context)),
+          ),
+          if (widget.boardViews.length > 1)
+            for (final view in widget.boardViews)
+              PopupMenuItem<Object>(
+                value: view,
+                height: AppMenu.itemHeight,
+                padding: AppMenu.itemPadding,
+                child: Row(
+                  children: [
+                    if (view == widget.boardView)
+                      StrokeIcon(
+                        AppIcons.check,
+                        size: AppIconSize.sm,
+                        color: scheme.primary,
+                      )
+                    else
+                      const SizedBox(width: 18),
+                    const SizedBox(width: AppSpacing.sm),
+                    StrokeIcon(
+                      view.icon,
+                      size: AppIconSize.sm,
+                      color: scheme.onSurface,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(view.label),
+                  ],
+                ),
+              ),
+          for (final view in widget.addableViews)
+            PopupMenuItem<Object>(
+              value: _AddView(view),
+              height: AppMenu.itemHeight,
+              padding: AppMenu.itemPadding,
+              child: Row(
+                children: [
+                  const StrokeIcon(AppIcons.add, size: AppIconSize.sm),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('Ajouter la vue ${view.label.toLowerCase()}'),
+                ],
+              ),
+            ),
+        ],
       ],
     );
 
@@ -331,6 +406,10 @@ class _BoardSceneSelectorState extends State<BoardSceneSelector> {
       await widget.onSelectBoard(value);
     } else if (value == 'create') {
       await widget.onCreateBoard();
+    } else if (value is BoardView) {
+      widget.onBoardViewChanged(value);
+    } else if (value is _AddView) {
+      widget.onAddBoardView(value.view);
     }
   }
 

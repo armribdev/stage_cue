@@ -506,7 +506,18 @@ void main() {
   });
 
   group("Vues d'une scène (décision 0054)", () {
-    const addViewTooltip = 'Ajouter une vue à cette scène';
+    // Les vues se choisissent et s'ajoutent dans le menu du sélecteur de scène.
+    Future<void> openSceneMenu(WidgetTester tester) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BoardSceneSelector),
+          matching: findStrokeIcon(AppIcons.chevronDown),
+        ),
+      );
+      await flushIo(tester);
+    }
+
+    Finder addView(String label) => find.text('Ajouter la vue $label');
 
     setUp(() {
       // Choisir une vue écrit une préférence, donc passe par `path_provider`,
@@ -527,30 +538,34 @@ void main() {
     });
 
     testDesktopWidgets(
-      "une scène à vue unique n'a pas de sélecteur : le « + » lui ajoute le "
-      "clavier, qui s'affiche",
+      "une scène à vue unique ne propose que d'ajouter une vue : le menu lui "
+      "ajoute le clavier, qui s'affiche",
       (tester) async {
         await pumpSampler(tester);
-        expect(find.byType(SegmentedButton<BoardView>), findsNothing);
         expect(find.byType(KeyboardPadsView), findsNothing);
 
-        await tester.tap(find.byTooltip(addViewTooltip));
-        await flushIo(tester);
-        await tester.tap(find.text('Clavier'));
+        await openSceneMenu(tester);
+        // Une seule vue : rien à choisir, seulement l'ajout.
+        expect(find.text('Grille'), findsNothing);
+        await tester.tap(addView('clavier'));
         await flushIo(tester);
 
         final board =
             (await database.select(database.soundBoards).get()).single;
         expect(board.layouts, 'grid,keyboard');
-        expect(find.byType(SegmentedButton<BoardView>), findsOneWidget);
         expect(find.byType(KeyboardPadsView), findsOneWidget);
-        // Plus rien à ajouter : le bouton disparaît.
-        expect(find.byTooltip(addViewTooltip), findsNothing);
+
+        // Plus rien à ajouter : seul le choix entre les deux vues reste.
+        await openSceneMenu(tester);
+        expect(addView('clavier'), findsNothing);
+        expect(find.text('Grille'), findsOneWidget);
+        expect(find.text('Clavier'), findsOneWidget);
       },
     );
 
     testDesktopWidgets(
-      "une scène « clavier seul » s'ouvre sur le clavier, sans sélecteur",
+      "une scène « clavier seul » s'ouvre sur le clavier et propose la grille "
+      "à l'ajout",
       (tester) async {
         await services.soundRepository.createSoundBoard(
           'Clavier seul',
@@ -560,14 +575,15 @@ void main() {
         await pumpSampler(tester);
 
         expect(find.byType(KeyboardPadsView), findsOneWidget);
-        expect(find.byType(SegmentedButton<BoardView>), findsNothing);
-        // La grille reste proposée à l'ajout.
-        expect(find.byTooltip(addViewTooltip), findsOneWidget);
+
+        await openSceneMenu(tester);
+        expect(addView('grille'), findsOneWidget);
+        expect(find.text('Clavier'), findsNothing);
       },
     );
 
     testDesktopWidgets(
-      "une scène à deux vues propose le sélecteur, et on passe de l'une à "
+      "une scène à deux vues les propose dans le menu, et on passe de l'une à "
       "l'autre",
       (tester) async {
         await services.soundRepository.createSoundBoard(
@@ -576,15 +592,16 @@ void main() {
         );
 
         await pumpSampler(tester);
-        expect(find.byType(SegmentedButton<BoardView>), findsOneWidget);
-        expect(find.byTooltip(addViewTooltip), findsNothing);
         expect(find.byType(KeyboardPadsView), findsNothing);
 
-        await tester.tap(find.byTooltip('Vue clavier'));
+        await openSceneMenu(tester);
+        expect(addView('clavier'), findsNothing);
+        await tester.tap(find.text('Clavier'));
         await flushIo(tester);
         expect(find.byType(KeyboardPadsView), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Vue grille'));
+        await openSceneMenu(tester);
+        await tester.tap(find.text('Grille'));
         await flushIo(tester);
         expect(find.byType(KeyboardPadsView), findsNothing);
       },
