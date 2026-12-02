@@ -130,6 +130,11 @@ extension _SamplerScreenContent on _SamplerScreenState {
                     selectedBoard,
                   ),
                   BoardView.keyboard => _buildKeyboardView(context, state),
+                  BoardView.free => _buildFreeView(
+                    context,
+                    state,
+                    selectedBoard,
+                  ),
                 },
               ),
             ],

@@ -1131,6 +1131,10 @@ void main() {
       required String layouts,
       required DateTime updatedAt,
       int? hotkey,
+      int freeCols = 6,
+      int freeRows = 4,
+      int? freeCol,
+      int? freeRow,
     }) async {
       final soundId = await d
           .into(d.sounds)
@@ -1153,12 +1157,19 @@ void main() {
               boardKey: const Value('KS'),
               updatedAt: Value(updatedAt),
               layouts: Value(layouts),
+              freeCols: Value(freeCols),
+              freeRows: Value(freeRows),
             ),
           );
       final padId = await d
           .into(d.pads)
           .insert(
-            db.PadsCompanion.insert(boardId: boardId, hotkey: Value(hotkey)),
+            db.PadsCompanion.insert(
+              boardId: boardId,
+              hotkey: Value(hotkey),
+              freeCol: Value(freeCol),
+              freeRow: Value(freeRow),
+            ),
           );
       await d
           .into(d.padSounds)
@@ -1321,6 +1332,100 @@ void main() {
       expect(board.layouts, 'grid,keyboard');
       final pad = await dbB.select(dbB.pads).getSingle();
       expect(pad.hotkey, isNull);
+      await dbB.close();
+    });
+
+    test('la taille de la grille libre et la cellule du pad voyagent '
+        '(décision 0055)', () async {
+      final libA = await newLibrary(database, '/A');
+      await seedBoardWithPad(
+        database,
+        libA,
+        layouts: 'free',
+        updatedAt: DateTime(2026, 1, 1),
+        freeCols: 8,
+        freeRows: 3,
+        freeCol: 7,
+        freeRow: 2,
+      );
+      final snapshotPath = p.join(tempDir.path, 'root.db');
+      await store.exportLibrarySnapshot(libA, snapshotPath);
+
+      final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+      final libB = await newLibrary(dbB, '/B');
+      await dbB
+          .into(dbB.sounds)
+          .insert(
+            db.SoundsCompanion.insert(
+              title: 'knock',
+              displayName: 'knock',
+              filePath: '/knock.mp3',
+              libraryId: Value(libB),
+              relativePath: const Value('knock.mp3'),
+              driveFileId: const Value('DF1'),
+            ),
+          );
+      await LibrarySnapshotStore(dbB).mergeLibrarySnapshot(libB, snapshotPath);
+
+      final board = await dbB.select(dbB.soundBoards).getSingle();
+      expect(board.layouts, 'free');
+      expect((board.freeCols, board.freeRows), (8, 3));
+      final pad = await dbB.select(dbB.pads).getSingle();
+      expect((pad.freeCol, pad.freeRow), (7, 2));
+      await dbB.close();
+    });
+
+    test('un snapshot d\'avant la v56 donne la grille libre 6 × 4, aucun pad '
+        'posé', () async {
+      final libA = await newLibrary(database, '/A');
+      await seedBoardWithPad(
+        database,
+        libA,
+        layouts: 'grid',
+        updatedAt: DateTime(2026, 1, 1),
+        freeCols: 9,
+        freeRows: 9,
+        freeCol: 1,
+        freeRow: 1,
+      );
+      final snapshotPath = p.join(tempDir.path, 'root.db');
+      await store.exportLibrarySnapshot(libA, snapshotPath);
+      // Rétrograde le snapshot : un appareil en v55 n'a aucune de ces colonnes.
+      final escaped = snapshotPath.replaceAll('\\', '/');
+      await database.customStatement("ATTACH DATABASE '$escaped' AS old");
+      try {
+        for (final statement in [
+          'ALTER TABLE old.sound_boards DROP COLUMN free_cols',
+          'ALTER TABLE old.sound_boards DROP COLUMN free_rows',
+          'ALTER TABLE old.pads DROP COLUMN free_col',
+          'ALTER TABLE old.pads DROP COLUMN free_row',
+        ]) {
+          await database.customStatement(statement);
+        }
+      } finally {
+        await database.customStatement('DETACH DATABASE old');
+      }
+
+      final dbB = db.AppDatabase.forTesting(NativeDatabase.memory());
+      final libB = await newLibrary(dbB, '/B');
+      await dbB
+          .into(dbB.sounds)
+          .insert(
+            db.SoundsCompanion.insert(
+              title: 'knock',
+              displayName: 'knock',
+              filePath: '/knock.mp3',
+              libraryId: Value(libB),
+              relativePath: const Value('knock.mp3'),
+              driveFileId: const Value('DF1'),
+            ),
+          );
+      await LibrarySnapshotStore(dbB).mergeLibrarySnapshot(libB, snapshotPath);
+
+      final board = await dbB.select(dbB.soundBoards).getSingle();
+      expect((board.freeCols, board.freeRows), (6, 4));
+      final pad = await dbB.select(dbB.pads).getSingle();
+      expect((pad.freeCol, pad.freeRow), (null, null));
       await dbB.close();
     });
   });

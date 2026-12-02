@@ -1381,6 +1381,53 @@ void main() {
     await database.close();
   });
 
+  test('une base v55 gagne la taille de grille libre (6 × 4) et la cellule '
+      '(null) de ses pads, sans toucher leurs données (v56)', () async {
+    var database = db.AppDatabase.forTesting(NativeDatabase(file));
+    final boardId = await database
+        .into(database.soundBoards)
+        .insert(
+          db.SoundBoardsCompanion.insert(
+            name: 'Scène',
+            updatedAt: Value(DateTime.utc(2026, 1, 2)),
+          ),
+        );
+    await database
+        .into(database.pads)
+        .insert(
+          db.PadsCompanion.insert(boardId: boardId, name: const Value('Pas')),
+        );
+    for (final statement in [
+      'ALTER TABLE sound_boards DROP COLUMN free_cols',
+      'ALTER TABLE sound_boards DROP COLUMN free_rows',
+      'ALTER TABLE pads DROP COLUMN free_col',
+      'ALTER TABLE pads DROP COLUMN free_row',
+      'PRAGMA user_version = 55',
+    ]) {
+      await database.customStatement(statement);
+    }
+    await database.close();
+
+    database = db.AppDatabase.forTesting(NativeDatabase(file));
+    expect(
+      await columnsOf(database, 'sound_boards'),
+      containsAll(['free_cols', 'free_rows']),
+    );
+    expect(
+      await columnsOf(database, 'pads'),
+      containsAll(['free_col', 'free_row']),
+    );
+    final board = await database.select(database.soundBoards).getSingle();
+    expect((board.freeCols, board.freeRows), (6, 4));
+    expect(board.name, 'Scène');
+    // Rien n'a été édité : pas d'horodatage à pousser à la synchro.
+    expect(board.updatedAt.toUtc(), DateTime.utc(2026, 1, 2));
+    final pad = await database.select(database.pads).getSingle();
+    expect(pad.name, 'Pas');
+    expect((pad.freeCol, pad.freeRow), (null, null));
+    await database.close();
+  });
+
   test('une base v39 garde le volume de ses sons en gain à travers la '
       'recréation de sounds (v40)', () async {
     var database = db.AppDatabase.forTesting(NativeDatabase(file));

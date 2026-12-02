@@ -144,7 +144,13 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
     );
   }
 
-  Future<void> _openAddPadFlow(SoundBoard board, {int rowIndex = 0}) async {
+  /// [placeAt] : cellule de la vue « Libre » où poser le pad créé (décision
+  /// 0055) ; sans lui le pad naît non posé, comme en grille.
+  Future<void> _openAddPadFlow(
+    SoundBoard board, {
+    int rowIndex = 0,
+    FreeCell? placeAt,
+  }) async {
     // Un pad sans son n'existe pas : le brouillon (cadre pointillé, jamais en
     // base) tient la place le temps du choix, et le pad n'est créé qu'avec le
     // son choisi. Fermer le sélecteur sans choisir abandonne le brouillon.
@@ -168,6 +174,10 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
       soundIds: selectedIds,
     );
     if (!mounted || padItem == null) return;
+    if (placeAt != null) {
+      await _notifier.setPadFreePlaces({padItem.pad.id: placeAt});
+      if (!mounted) return;
+    }
 
     await PadDetailsScreen.open(context, padItem: padItem, notifier: _notifier);
   }

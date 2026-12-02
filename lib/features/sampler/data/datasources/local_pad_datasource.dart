@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import '../../../../core/database/database.dart' as db;
 import '../../../../core/database/sounds.dart' as db_sounds;
+import '../../domain/entities/free_grid.dart';
 import '../../domain/entities/pad.dart' as domain_pad;
 import 'sound_query_row.dart';
 
@@ -44,7 +45,7 @@ class LocalPadDataSource {
         .customSelect(
           '''
       SELECT id, board_id, name, color, sort_order, row_index, play_mode, created_at,
-             hotkey
+             hotkey, free_col, free_row
       FROM pads
       WHERE board_id = ?
       ORDER BY row_index, sort_order, created_at
@@ -86,6 +87,8 @@ class LocalPadDataSource {
           createdAt: padRow.read<DateTime>('created_at'),
           sounds: soundRows.map(soundFromQueryRow).toList(),
           hotkey: padRow.read<int?>('hotkey'),
+          freeCol: padRow.read<int?>('free_col'),
+          freeRow: padRow.read<int?>('free_row'),
         ),
       );
     }
@@ -309,6 +312,32 @@ class LocalPadDataSource {
     });
   }
 
+  /// Pose, change ou retire (`null`) la cellule de plusieurs pads dans la vue
+  /// « Libre » en une seule transaction : un échange entre deux pads ne laisse
+  /// jamais un état intermédiaire où ils partageraient une cellule (décision
+  /// 0055). Les boards concernés sont horodatés : la place voyage avec eux.
+  Future<void> setPadFreePlaces(Map<int, FreeCell?> changes) async {
+    if (changes.isEmpty) return;
+    await _database.transaction(() async {
+      for (final entry in changes.entries) {
+        await (_database.update(
+          _database.pads,
+        )..where((p) => p.id.equals(entry.key))).write(
+          db.PadsCompanion(
+            freeCol: Value(entry.value?.col),
+            freeRow: Value(entry.value?.row),
+          ),
+        );
+      }
+      final pads = await (_database.select(
+        _database.pads,
+      )..where((p) => p.id.isIn(changes.keys))).get();
+      for (final boardId in {for (final pad in pads) pad.boardId}) {
+        await _touchBoard(boardId);
+      }
+    });
+  }
+
   /// Recopie les touches que les préférences locales gardaient avant la v55
   /// (`padId → keyId`, décision 0054). N'écrase jamais une touche déjà en base
   /// et n'horodate aucun board : c'est la reprise d'une donnée existante, pas
@@ -335,7 +364,8 @@ class LocalPadDataSource {
   Future<void> duplicatePads(int sourceBoardId, int targetBoardId) async {
     final sourcePads = await _database
         .customSelect(
-          'SELECT id, name, color, sort_order, play_mode, hotkey FROM pads '
+          'SELECT id, name, color, sort_order, play_mode, hotkey, '
+          'free_col, free_row FROM pads '
           'WHERE board_id = ? ORDER BY sort_order',
           variables: [Variable<int>(sourceBoardId)],
         )
@@ -354,6 +384,8 @@ class LocalPadDataSource {
                 db_sounds.PadPlayMode.values[padRow.read<int>('play_mode')],
               ),
               hotkey: Value(padRow.read<int?>('hotkey')),
+              freeCol: Value(padRow.read<int?>('free_col')),
+              freeRow: Value(padRow.read<int?>('free_row')),
             ),
           );
 

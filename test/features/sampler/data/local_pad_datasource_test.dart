@@ -192,6 +192,57 @@ void main() {
       expect((await boardUpdatedAt()).toUtc(), DateTime.utc(2026, 1, 1));
     });
 
+    test('setPadFreePlaces échange deux cellules en une écriture, en retire '
+        'une avec null et horodate le board (décision 0055)', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      final b = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadFreePlaces({
+        a: (col: 0, row: 0),
+        b: (col: 3, row: 1),
+      });
+      await (database.update(
+        database.soundBoards,
+      )..where((x) => x.id.equals(boardId))).write(
+        db.SoundBoardsCompanion(updatedAt: Value(DateTime.utc(2026, 1, 1))),
+      );
+
+      await dataSource.setPadFreePlaces({
+        a: (col: 3, row: 1),
+        b: (col: 0, row: 0),
+      });
+
+      var pads = {
+        for (final p in await dataSource.getBoardPads(boardId)) p.id: p,
+      };
+      expect(pads[a]!.freeCell, (col: 3, row: 1));
+      expect(pads[b]!.freeCell, (col: 0, row: 0));
+      expect(
+        (await boardUpdatedAt()).isAfter(DateTime.utc(2026, 1, 1)),
+        isTrue,
+        reason: 'la cellule est une édition de la scène : la synchro la pousse',
+      );
+
+      await dataSource.setPadFreePlaces({a: null});
+      pads = {for (final p in await dataSource.getBoardPads(boardId)) p.id: p};
+      expect(pads[a]!.freeCell, isNull);
+      expect(pads[b]!.freeCell, (col: 0, row: 0));
+    });
+
+    test('duplicatePads recopie la cellule libre du pad', () async {
+      final a = await dataSource.createPad(boardId, soundId);
+      await dataSource.setPadFreePlaces({a: (col: 2, row: 1)});
+      final copyId = await database
+          .into(database.soundBoards)
+          .insert(db.SoundBoardsCompanion.insert(name: 'Copie'));
+
+      await dataSource.duplicatePads(boardId, copyId);
+
+      expect((await dataSource.getBoardPads(copyId)).single.freeCell, (
+        col: 2,
+        row: 1,
+      ));
+    });
+
     test('duplicatePads recopie la touche du pad', () async {
       final a = await dataSource.createPad(boardId, soundId);
       await dataSource.setPadHotkeys({a: 97});

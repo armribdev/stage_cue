@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../features/sampler/domain/entities/board_view.dart';
+import '../../features/sampler/domain/entities/free_grid.dart';
 import '../database/database.dart' as db;
 import '../database/sounds.dart' show PadPlayMode, SoundType;
 import 'library_sound_paths.dart';
@@ -139,6 +140,8 @@ class LibrarySnapshotStore {
     // Un snapshot d'avant la v55 n'a pas de vues : toute scène offrait alors la
     // grille et le clavier (décision 0054), c'est ce qu'on lui rend.
     final hasLayouts = await _snapColumnExists('sound_boards', 'layouts');
+    // Avant la v56, pas de taille de grille libre : la taille par défaut.
+    final hasFreeSize = await _snapColumnExists('sound_boards', 'free_cols');
 
     final boardRows = await _database
         .customSelect('SELECT * FROM snap.sound_boards ORDER BY id')
@@ -155,7 +158,18 @@ class LibrarySnapshotStore {
           ? BoardView.encodeSet(
               BoardView.decodeSet(row.read<String?>('layouts')),
             )
-          : BoardView.encodeSet(BoardView.values);
+          : BoardView.encodeSet(BoardView.legacyViews);
+
+      final snapFreeCols = hasFreeSize
+          ? clampFreeGridSide(
+              row.read<int?>('free_cols') ?? kFreeGridDefaultCols,
+            )
+          : kFreeGridDefaultCols;
+      final snapFreeRows = hasFreeSize
+          ? clampFreeGridSide(
+              row.read<int?>('free_rows') ?? kFreeGridDefaultRows,
+            )
+          : kFreeGridDefaultRows;
 
       // Recherche GLOBALE, comme l'index d'unicité `board_key` : le scoper à la
       // bibliothèque tirée laissait passer un board de même clé possédé
@@ -209,6 +223,8 @@ class LibrarySnapshotStore {
                 boardKey: Value(effectiveKey),
                 updatedAt: Value(snapUpdatedAt),
                 layouts: Value(snapLayouts),
+                freeCols: Value(snapFreeCols),
+                freeRows: Value(snapFreeRows),
               ),
             );
         _boardIdMap[snapBoardId] = newBoardId;
@@ -223,6 +239,8 @@ class LibrarySnapshotStore {
             icon: Value(row.read<int?>('icon')),
             updatedAt: Value(snapUpdatedAt),
             layouts: Value(snapLayouts),
+            freeCols: Value(snapFreeCols),
+            freeRows: Value(snapFreeRows),
           ),
         );
         // Ses pads seront réimportés : on efface les anciens (leurs pad_sounds suivent, cf.
@@ -246,6 +264,8 @@ class LibrarySnapshotStore {
 
     // Pas de colonne `hotkey` avant la v55 : aucune touche.
     final hasHotkey = await _snapColumnExists('pads', 'hotkey');
+    // Pas de colonnes de cellule avant la v56 : aucun pad posé en vue Libre.
+    final hasFreeCell = await _snapColumnExists('pads', 'free_col');
     final padRows = await _database
         .customSelect('SELECT * FROM snap.pads ORDER BY id')
         .get();
@@ -264,6 +284,8 @@ class LibrarySnapshotStore {
               playMode: Value(PadPlayMode.values[row.read<int>('play_mode')]),
               createdAt: Value(row.read<DateTime>('created_at')),
               hotkey: Value(hasHotkey ? row.read<int?>('hotkey') : null),
+              freeCol: Value(hasFreeCell ? row.read<int?>('free_col') : null),
+              freeRow: Value(hasFreeCell ? row.read<int?>('free_row') : null),
             ),
           );
       _padIdMap[row.read<int>('id')] = newPadId;

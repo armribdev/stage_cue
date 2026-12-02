@@ -503,6 +503,24 @@ extension _AppDatabaseMigrations on AppDatabase {
         await m.addColumn(pads, pads.hotkey);
       }
     }
+    if (from < 56) {
+      // Vue « Libre » (décision 0055) : taille de la grille sur la scène (6 × 4
+      // par défaut), cellule sur le pad (null = pas posé). Rien n'est posé ni
+      // horodaté : aucune scène existante n'a cette vue. Gardes : un upgrade
+      // depuis < 4 ou < 10 crée ces tables au schéma courant.
+      if (!await _columnExists('sound_boards', 'free_cols')) {
+        await m.addColumn(soundBoards, soundBoards.freeCols);
+      }
+      if (!await _columnExists('sound_boards', 'free_rows')) {
+        await m.addColumn(soundBoards, soundBoards.freeRows);
+      }
+      if (!await _columnExists('pads', 'free_col')) {
+        await m.addColumn(pads, pads.freeCol);
+      }
+      if (!await _columnExists('pads', 'free_row')) {
+        await m.addColumn(pads, pads.freeRow);
+      }
+    }
   }
 
   /// `TableMigration` de `sounds` pour une étape ancienne qui la recrée (v23,

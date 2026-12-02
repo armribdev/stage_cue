@@ -28,6 +28,7 @@ abstract final class AppIcons {
 
   // ── Actions courantes ─────────────────────────────────────────────────────
   static const StrokeIconData add = StrokeIconData(LucidePaths.plus);
+  static const StrokeIconData remove = StrokeIconData(LucidePaths.minus);
   static const StrokeIconData close = StrokeIconData(LucidePaths.x);
   static const StrokeIconData check = StrokeIconData(LucidePaths.check);
   static const StrokeIconData edit = StrokeIconData(LucidePaths.pencil);
@@ -50,6 +51,9 @@ abstract final class AppIcons {
   static const StrokeIconData keyboard = StrokeIconData(LucidePaths.keyboard);
   // Vue « grille » d'un board — même tracé que `allSounds`, un autre concept.
   static const StrokeIconData viewGrid = StrokeIconData(LucidePaths.layoutGrid);
+  static const StrokeIconData viewFree = StrokeIconData(
+    LucidePaths.layoutDashboard,
+  );
 
   // ── Navigation ────────────────────────────────────────────────────────────
   static const StrokeIconData back = StrokeIconData(LucidePaths.arrowLeft);

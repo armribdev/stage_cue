@@ -1,3 +1,4 @@
+import 'free_grid.dart';
 import 'sound.dart';
 
 enum PadPlayMode { random, sequential }
@@ -17,6 +18,11 @@ class Pad {
   /// vue clavier de la scène ; `null` = aucune (décision 0054).
   final int? hotkey;
 
+  /// Cellule du pad dans la vue « Libre » (décision 0055) ; `null` = pas posé.
+  /// Les deux vont ensemble : voir [freeCell].
+  final int? freeCol;
+  final int? freeRow;
+
   const Pad({
     required this.id,
     required this.boardId,
@@ -28,7 +34,16 @@ class Pad {
     required this.createdAt,
     this.sounds = const [],
     this.hotkey,
+    this.freeCol,
+    this.freeRow,
   });
+
+  /// Cellule posée dans la vue « Libre », `null` si le pad n'y est pas posé.
+  FreeCell? get freeCell {
+    final col = freeCol;
+    final row = freeRow;
+    return col == null || row == null ? null : (col: col, row: row);
+  }
 
   /// Numéros 1-based des multipads dans l'ordre d'affichage du plateau.
   static Map<int, int> multipadNumbersFor(Iterable<Pad> padsInBoardOrder) {
@@ -79,6 +94,8 @@ class Pad {
     bool clearColor = false,
     int? hotkey,
     bool clearHotkey = false,
+    FreeCell? freeCell,
+    bool clearFreeCell = false,
     int? sortOrder,
     int? rowIndex,
     PadPlayMode? playMode,
@@ -95,6 +112,8 @@ class Pad {
       createdAt: createdAt,
       sounds: sounds ?? this.sounds,
       hotkey: clearHotkey ? null : (hotkey ?? this.hotkey),
+      freeCol: clearFreeCell ? null : (freeCell?.col ?? freeCol),
+      freeRow: clearFreeCell ? null : (freeCell?.row ?? freeRow),
     );
   }
 }

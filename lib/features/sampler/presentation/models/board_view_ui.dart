@@ -8,6 +8,7 @@ extension BoardViewUi on BoardView {
   String get label => switch (this) {
     BoardView.grid => 'Grille',
     BoardView.keyboard => 'Clavier',
+    BoardView.free => 'Libre',
   };
 
   String get tooltip => 'Vue ${label.toLowerCase()}';
@@ -15,6 +16,7 @@ extension BoardViewUi on BoardView {
   StrokeIconData get icon => switch (this) {
     BoardView.grid => AppIcons.viewGrid,
     BoardView.keyboard => AppIcons.keyboard,
+    BoardView.free => AppIcons.viewFree,
   };
 
   /// Vrai si la vue peut s'afficher ici. Les touches n'existent que sur poste

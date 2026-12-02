@@ -1,4 +1,5 @@
 import 'board_view.dart';
+import 'free_grid.dart';
 
 class SoundBoard {
   final int id;
@@ -11,6 +12,10 @@ class SoundBoard {
   /// Vues de la scène, dans l'ordre canonique (décision 0054). Jamais vide.
   final List<BoardView> views;
 
+  /// Taille de la grille de la vue « Libre », en cellules (décision 0055).
+  final int freeCols;
+  final int freeRows;
+
   SoundBoard({
     required this.id,
     required this.name,
@@ -19,6 +24,8 @@ class SoundBoard {
     this.libraryId,
     required this.createdAt,
     this.views = const [BoardView.grid],
+    this.freeCols = kFreeGridDefaultCols,
+    this.freeRows = kFreeGridDefaultRows,
   });
 
   bool hasView(BoardView view) => views.contains(view);
@@ -31,6 +38,8 @@ class SoundBoard {
     Object? libraryId = _sentinel,
     DateTime? createdAt,
     List<BoardView>? views,
+    int? freeCols,
+    int? freeRows,
   }) {
     return SoundBoard(
       id: id ?? this.id,
@@ -40,6 +49,8 @@ class SoundBoard {
       libraryId: libraryId == _sentinel ? this.libraryId : libraryId as int?,
       createdAt: createdAt ?? this.createdAt,
       views: views ?? this.views,
+      freeCols: freeCols ?? this.freeCols,
+      freeRows: freeRows ?? this.freeRows,
     );
   }
 }

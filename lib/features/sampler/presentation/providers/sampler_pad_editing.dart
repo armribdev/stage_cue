@@ -85,6 +85,30 @@ extension SamplerPadEditing on SamplerNotifier {
     await _repository.setPadHotkeys(effective);
   }
 
+  /// Pose, change ou retire (`null`) la cellule de plusieurs pads dans la vue
+  /// « Libre » : une seule mise à jour de l'état et une seule écriture, jamais
+  /// un état intermédiaire où deux pads partageraient une cellule (échange,
+  /// décision 0055). Ignore les pads absents de la scène affichée et les
+  /// changements sans effet.
+  Future<void> setPadFreePlaces(Map<int, FreeCell?> changes) async {
+    final byId = {for (final item in _state.pads) item.pad.id: item};
+    final effective = <int, FreeCell?>{
+      for (final entry in changes.entries)
+        if (byId[entry.key] case final item?)
+          if (item.pad.freeCell != entry.value) entry.key: entry.value,
+    };
+    if (effective.isEmpty) return;
+    for (final entry in effective.entries) {
+      final item = byId[entry.key]!;
+      item.pad = item.pad.copyWith(
+        freeCell: entry.value,
+        clearFreeCell: entry.value == null,
+      );
+    }
+    _notify();
+    await _repository.setPadFreePlaces(effective);
+  }
+
   Future<void> updatePadRowIndex(int padId, int newRowIndex) async {
     await _repository.updatePadRowIndex(padId, newRowIndex);
     await loadSounds(silent: true);

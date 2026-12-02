@@ -8,7 +8,18 @@ enum BoardView {
 
   /// Pads posés sur le clavier, chacun sur la touche qui le déclenche. Place
   /// d'un pad : `hotkey`.
-  keyboard;
+  keyboard,
+
+  /// Grille à cellules d'une taille choisie (`SoundBoard.freeCols` × `freeRows`),
+  /// chaque pad posé sur la cellule de son choix (décision 0055). Place d'un
+  /// pad : `freeCol` / `freeRow`.
+  free;
+
+  /// Les vues que toute scène offrait avant la v55 (décision 0054), avant que
+  /// les vues deviennent une donnée du board : ce qu'on rend à une scène dont la
+  /// source ne dit rien (snapshot d'un appareil en retard). Ne grandit jamais :
+  /// une vue ajoutée plus tard n'a jamais été offerte à ces scènes.
+  static const List<BoardView> legacyViews = [grid, keyboard];
 
   /// `null` ou valeur inconnue : la grille.
   static BoardView fromStorageKey(String? raw) =>

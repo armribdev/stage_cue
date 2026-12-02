@@ -248,6 +248,14 @@ abstract final class LucidePaths {
     'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17',
   ];
 
+  /// `layout-dashboard`
+  static const layoutDashboard = <String>[
+    'M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1z',
+    'M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z',
+    'M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1z',
+    'M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1z',
+  ];
+
   /// `layout-grid`
   static const layoutGrid = <String>[
     'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z',
@@ -319,6 +327,9 @@ abstract final class LucidePaths {
     'M3 16h3a2 2 0 0 1 2 2v3',
     'M16 21v-3a2 2 0 0 1 2-2h3',
   ];
+
+  /// `minus`
+  static const minus = <String>['M5 12h14'];
 
   /// `monitor-down`
   static const monitorDown = <String>[

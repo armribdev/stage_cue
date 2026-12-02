@@ -247,6 +247,11 @@ class SoundBoards extends Table {
   /// scène n'a que celles qu'on lui a données ; jamais vide. Voyage avec le
   /// board dans le snapshot racine.
   TextColumn get layouts => text().withDefault(const Constant('grid'))();
+
+  /// Taille de la grille de la vue « Libre » (décision 0055), en cellules.
+  /// Bornée à 1–12 par l'application, jamais par le schéma.
+  IntColumn get freeCols => integer().withDefault(const Constant(6))();
+  IntColumn get freeRows => integer().withDefault(const Constant(4))();
 }
 
 class WatchedPaths extends Table {
@@ -278,6 +283,11 @@ class Pads extends Table {
   /// vue clavier de la scène (décision 0054) ; null = aucune. Appartient au pad
   /// donc à son board : elle voyage avec lui dans le snapshot racine.
   IntColumn get hotkey => integer().nullable()();
+
+  /// Cellule du pad dans la vue « Libre » de la scène (décision 0055) : colonne
+  /// et rangée, 0-based, toujours ensemble ; null = pas posé (dans la réserve).
+  IntColumn get freeCol => integer().nullable()();
+  IntColumn get freeRow => integer().nullable()();
 }
 
 class PadSounds extends Table {

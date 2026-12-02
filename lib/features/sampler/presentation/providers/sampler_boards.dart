@@ -166,6 +166,47 @@ extension SamplerBoards on SamplerNotifier {
     }
   }
 
+  /// Fixe la taille de la grille libre de [board] (décision 0055). Retourne les
+  /// pads posés qui sortiraient de la nouvelle taille — alors rien n'est changé
+  /// — ou `null` si la taille est appliquée (ou si l'écriture a échoué, dans
+  /// `boardsError`).
+  Future<List<PadItem>?> setFreeGridSize(
+    SoundBoard board,
+    int cols,
+    int rows,
+  ) async {
+    try {
+      await _repository.setFreeGridSize(board.id, cols, rows);
+      final nextCols = clampFreeGridSide(cols);
+      final nextRows = clampFreeGridSide(rows);
+      final updatedBoards = [
+        for (final b in _state.boards)
+          if (b.id == board.id)
+            b.copyWith(freeCols: nextCols, freeRows: nextRows)
+          else
+            b,
+      ];
+      final selected = _state.selectedBoard?.id == board.id
+          ? _state.selectedBoard?.copyWith(
+              freeCols: nextCols,
+              freeRows: nextRows,
+            )
+          : _state.selectedBoard;
+      _state = _state.copyWith(boards: updatedBoards, selectedBoard: selected);
+      _notify();
+      return null;
+    } on FreeGridResizeRefused catch (refused) {
+      return [
+        for (final item in _state.pads)
+          if (refused.padIds.contains(item.pad.id)) item,
+      ];
+    } catch (e) {
+      _state = _state.copyWith(boardsError: e.toString());
+      _notify();
+      return null;
+    }
+  }
+
   Future<bool> renameBoard(SoundBoard board, String name) async {
     try {
       await _repository.renameSoundBoard(board.id, name);
@@ -222,6 +263,8 @@ extension SamplerBoards on SamplerNotifier {
         color: sourceBoard.color,
         libraryId: sourceBoard.libraryId,
         views: sourceBoard.views,
+        freeCols: sourceBoard.freeCols,
+        freeRows: sourceBoard.freeRows,
       );
       await _repository.duplicatePads(sourceBoard.id, newBoardId);
 
@@ -232,6 +275,8 @@ extension SamplerBoards on SamplerNotifier {
         libraryId: sourceBoard.libraryId,
         createdAt: DateTime.now(),
         views: sourceBoard.views,
+        freeCols: sourceBoard.freeCols,
+        freeRows: sourceBoard.freeRows,
       );
       _state = _state.copyWith(
         boards: [..._state.boards, newBoard],

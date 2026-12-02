@@ -1,6 +1,7 @@
 import 'dart:io';
 import '../../../../core/audio/waveform_extractor.dart';
 import '../../domain/entities/board_view.dart';
+import '../../domain/entities/free_grid.dart';
 import '../../domain/entities/pad.dart';
 import '../../domain/entities/saved_multipad.dart';
 import '../../domain/entities/sound.dart';
@@ -222,14 +223,21 @@ class SoundRepository {
     int? color,
     int? libraryId,
     List<BoardView> views = const [BoardView.grid],
+    int freeCols = kFreeGridDefaultCols,
+    int freeRows = kFreeGridDefaultRows,
   }) async {
     return await _soundBoardDataSource.createBoard(
       name,
       color: color,
       libraryId: libraryId,
       views: views,
+      freeCols: freeCols,
+      freeRows: freeRows,
     );
   }
+
+  Future<void> setFreeGridSize(int boardId, int cols, int rows) =>
+      _soundBoardDataSource.setFreeGridSize(boardId, cols, rows);
 
   Future<List<BoardView>> addBoardView(int boardId, BoardView view) =>
       _soundBoardDataSource.addView(boardId, view);
@@ -333,6 +341,9 @@ class SoundRepository {
 
   Future<void> setPadHotkeys(Map<int, int?> changes) =>
       _padDataSource.setPadHotkeys(changes);
+
+  Future<void> setPadFreePlaces(Map<int, FreeCell?> changes) =>
+      _padDataSource.setPadFreePlaces(changes);
 
   Future<void> importLegacyPadHotkeys(Map<int, int> legacy) =>
       _padDataSource.importLegacyHotkeys(legacy);

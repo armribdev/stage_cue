@@ -9,6 +9,7 @@ import '../providers/sampler_provider.dart';
 import '../../data/repositories/library_repository.dart'
     show LibraryRepositoryDriveSession;
 import '../widgets/pad_item.dart' show PadCard;
+import '../widgets/free_pads_view.dart';
 import '../widgets/keyboard_pads_view.dart';
 import '../widgets/dashed_slot_frame.dart';
 import '../widgets/threshold_draggable.dart';
@@ -29,6 +30,7 @@ import '../../../../core/audio/cue_audio_service.dart' show CueAudioService;
 import '../../../../core/audio/audio_load_log.dart';
 import '../../../../core/logging/app_log.dart';
 import '../../domain/entities/board_view.dart';
+import '../../domain/entities/free_grid.dart';
 import '../../../../core/sync/google_oauth_config.dart';
 import '../../../../core/sync/google_oauth_setup_dialog.dart';
 import '../../../../core/utils/app_snackbar.dart';
@@ -45,6 +47,7 @@ part 'sampler_screen/sampler_screen_navigation.dart';
 part 'sampler_screen/sampler_screen_pad_layout.dart';
 part 'sampler_screen/sampler_screen_grid.dart';
 part 'sampler_screen/sampler_screen_keyboard.dart';
+part 'sampler_screen/sampler_screen_free.dart';
 part 'sampler_screen/sampler_screen_pad_actions.dart';
 part 'sampler_screen/sampler_screen_content.dart';
 

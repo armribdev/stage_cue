@@ -13,6 +13,8 @@ class SoundBoardModel {
       libraryId: board.libraryId,
       createdAt: board.createdAt,
       views: BoardView.decodeSet(board.layouts),
+      freeCols: board.freeCols,
+      freeRows: board.freeRows,
     );
   }
 }
