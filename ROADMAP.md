@@ -51,8 +51,8 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   (ADR si cela change la convention de découpage).
 - [ ] **Découper les plus gros fichiers**, par ordre de rentabilité — partiel. Fait : `library_snapshot_store.dart`
   (~1060 → 4 fichiers `part`), `start_offset_editor.dart` (1110 → 828 + `start_offset_editor_paint.dart`, peintre et
-  petits widgets ; analyse et tests verts, pas revu à l'écran). Reste : `google_drive_client.dart` (~930),
-  `settings_indexed_folders_section.dart` (~900). `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
+  petits widgets ; analyse et tests verts, pas revu à l'écran), `google_drive_client.dart` (928 → 752 + `google_drive_authenticator.dart`, les
+  authentificateurs ; analyse et tests de `core/sync` verts). Reste : `settings_indexed_folders_section.dart` (~900). `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
 
 ### Dépendances
 
