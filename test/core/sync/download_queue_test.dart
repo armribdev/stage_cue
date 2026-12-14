@@ -1,3 +1,6 @@
+// Les `enqueue` sans await sont voulus : on observe la file avant la fin des tâches.
+// ignore_for_file: unawaited_futures
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';

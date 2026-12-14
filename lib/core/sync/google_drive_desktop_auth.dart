@@ -450,7 +450,7 @@ class GoogleDriveDesktopAuthenticator implements DriveAuthenticator {
 
   @override
   Future<void> signOut() async {
-    _credentialSubscription?.cancel();
+    await _credentialSubscription?.cancel();
     _credentialSubscription = null;
     _cachedProfile = null;
     await _signIn.signOut();

@@ -172,7 +172,7 @@ class LocalSoundDataSource {
     } finally {
       if (source != null) {
         try {
-          SoLoud.instance.disposeSource(source);
+          await SoLoud.instance.disposeSource(source);
         } catch (e) {
           AudioLoadLog.warn('Dispose SoLoud (probe durée) échoué: $e');
         }

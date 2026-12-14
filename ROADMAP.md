@@ -15,9 +15,11 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 - [x] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Journalisé via `AppLog.warn`, toujours
   non bloquant. `main.dart:149` (repli sur le dossier de support) l'est aussi désormais. `log_sink.dart:311` (test seul)
   et `log_session.dart:37` (suppression du marqueur de sortie) restent muets : ils touchent à la journalisation elle-même.
-- [ ] **Durcir `analysis_options.yaml`** (aujourd'hui `flutter_lints` seul). Candidats : `use_build_context_synchronously`
-  en erreur, `prefer_const_constructors`, `prefer_const_literals_to_create_immutables`, `avoid_print`,
-  `unawaited_futures`, `cancel_subscriptions`. Activer règle par règle et corriger ce qui sort ; pas tout d'un coup.
+- [ ] **Durcir `analysis_options.yaml`** — partiel. Fait : `unawaited_futures` activé (8 sorties corrigées : 2 `await`
+  en `lib/`, 1 `ignore_for_file` dans `download_queue_test.dart`). `use_build_context_synchronously`, `avoid_print`,
+  `prefer_const_constructors` et `prefer_const_literals_to_create_immutables` sont déjà dans `flutter_lints`.
+  `cancel_subscriptions` écarté : faux positif sur un champ annulé dans un fichier `part`. Reste : décider si d'autres
+  règles valent d'être ajoutées (non évaluées).
 - [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites.** Interdire `Icons.*`, `showDialog` /
   `ScaffoldMessenger.showSnackBar` directs, `debugPrint` hors `SyncLog` / `AudioLoadLog`, imports Flutter dans
   `domain/`, imports `data/` depuis `presentation/`. *Moyen.*
