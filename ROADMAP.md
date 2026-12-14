@@ -28,12 +28,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 - [ ] **Établir une vraie mesure de couverture** (`flutter test --coverage`) : l'heuristique « un `<nom>_test.dart`
   par fichier » n'est pas fiable. Décider ensuite quoi combler.
-- [ ] **Migrations Drift** (`database_migrations.dart`) : test qui part d'une base d'une ancienne version (quelques
-  paliers clés) et vérifie la montée jusqu'à la version courante, y compris `_createGlobalIdentityIndexes` et les
-  déclencheurs de cascade. Protège les bases des utilisateurs existants.
+- [x] **Migrations Drift** : app pas sortie, donc étapes v2→v55 et `migration_test.dart` supprimés, la v56 est la base
+  ([0056](docs/decisions/0056-schema-v56-base-des-migrations.md)). `schema_test.dart` couvre base neuve, index et
+  catalogue de tags. *Dès la première sortie : chaque changement de schéma ajoute étape + test de palier.*
 - [ ] **`GoogleDriveClient`** : classification `_guardRetry` (idempotent) / `_guard` (sans réessai) de chaque appel.
-- [ ] **`LogRedactor`** : jetons et e-mails jamais écrits dans le journal fichier (garde-fou de confidentialité).
-- [ ] **Pack d'auto-tag** (`auto_tag_pack*.dart`) : contrôle SHA-256, `.part` puis renommage, reprise après échec.
+- [x] **`LogRedactor`** : jetons et e-mails jamais écrits dans le journal fichier — couvert par `log_sink_test.dart` (message, erreur, stack trace).
+- [x] **Pack d'auto-tag** (`auto_tag_pack*.dart`) : contrôle SHA-256, `.part` puis renommage, échec sans perte du pack installé — couvert par `auto_tag_pack_installer_test.dart`.
 
 ### Structure du code
 

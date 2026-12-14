@@ -12,14 +12,14 @@ Checklist pour ajouter une migration de schéma Drift sans casser les bases exis
 int get schemaVersion => N; // était N-1
 ```
 
-**3. Ajouter le cas de migration** dans `MigrationStrategy.onUpgrade` :
+**3. Ajouter le cas de migration** dans `_upgrade` (`lib/core/database/database_migrations.dart`, N ≥ 57 ; la v56 est la base, décision 0056) :
 ```dart
-onUpgrade: (m, from, to) async {
+Future<void> _upgrade(Migrator m, int from, int to) async {
   if (from < N) {
     await m.addColumn(sounds, sounds.newColumn);
     // ou : await m.createTable(newTable);
   }
-},
+}
 ```
 
 **4. Régénérer le code** :
@@ -36,7 +36,7 @@ flutter test
 ## Checklist avant commit
 
 - [ ] `schemaVersion` incrémentée
-- [ ] Cas `onUpgrade` ajouté pour la nouvelle version
+- [ ] Étape `_upgrade` ajoutée pour la nouvelle version, avec son test de palier dans `test/core/database/schema_test.dart`
 - [ ] `onCreate` toujours cohérent avec le schéma final
 - [ ] build_runner relancé, `*.g.dart` à jour
 - [ ] `dart analyze` sans erreurs

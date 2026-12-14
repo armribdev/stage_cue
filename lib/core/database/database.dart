@@ -5,7 +5,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import '../logging/app_log.dart';
-import '../sync/library_sound_paths.dart';
 import 'sounds.dart';
 
 part 'database.g.dart';
@@ -56,12 +55,6 @@ class AppDatabase extends _$AppDatabase {
         _logSlowOpen();
         await _createCascadeTriggers();
         await reconcileTagCatalog();
-
-        // Filet de sécurité pour les bases antérieures à v9 qui n'auraient pas
-        // encore migré — sans effet sur les bases v10+ (table inexistante).
-        if (details.versionBefore != null && details.versionBefore! < 9) {
-          await _ensureBoardSoundSettingsTableExists();
-        }
       },
     );
   }
@@ -140,35 +133,6 @@ class AppDatabase extends _$AppDatabase {
       'UPDATE saved_multipads SET library_id = NULL WHERE library_id = OLD.id; '
       'END',
     );
-  }
-
-  /// Supprime les lignes dont le parent n'existe plus (et détache les scènes
-  /// d'une bibliothèque disparue), du haut vers le bas.
-  Future<void> _purgeOrphans() async {
-    const orphans = [
-      'UPDATE sound_boards SET library_id = NULL '
-          'WHERE library_id NOT IN (SELECT id FROM libraries)',
-      'DELETE FROM library_folders '
-          'WHERE library_id NOT IN (SELECT id FROM libraries)',
-      'DELETE FROM folder_memberships '
-          'WHERE library_id NOT IN (SELECT id FROM libraries) '
-          'OR folder_id NOT IN (SELECT id FROM library_folders)',
-      'DELETE FROM pads WHERE board_id NOT IN (SELECT id FROM sound_boards)',
-      'DELETE FROM pad_sounds WHERE pad_id NOT IN (SELECT id FROM pads) '
-          'OR sound_id NOT IN (SELECT id FROM sounds)',
-      'DELETE FROM saved_multipad_sounds '
-          'WHERE multipad_id NOT IN (SELECT id FROM saved_multipads) '
-          'OR sound_id NOT IN (SELECT id FROM sounds)',
-      'DELETE FROM sound_tags WHERE sound_id NOT IN (SELECT id FROM sounds) '
-          'OR tag_id NOT IN (SELECT id FROM tags)',
-      'DELETE FROM sound_auto_tags '
-          'WHERE sound_id NOT IN (SELECT id FROM sounds) '
-          'OR tag_id NOT IN (SELECT id FROM tags)',
-      'DELETE FROM tag_aliases WHERE tag_id NOT IN (SELECT id FROM tags)',
-    ];
-    for (final sql in orphans) {
-      await customStatement(sql);
-    }
   }
 
   /// Réglages de journalisation, appliqués à chaque ouverture.

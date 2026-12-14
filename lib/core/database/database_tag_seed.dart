@@ -432,17 +432,6 @@ const List<(String, String)> prunedTags = [
   ('ACTION', 'Frotter'),
 ];
 
-/// Tags d'instrumentation posés par la v41 puis retirés en v42 (nom normalisé).
-/// Seuls ceux qu'aucun son n'utilise sont supprimés.
-const List<String> _withdrawnInstrumentTags = [
-  'piano',
-  'orchestral',
-  'cordes',
-  'electro',
-  'drone',
-  'guitare',
-];
-
 /// Tags par défaut posés à la création de la base et complétés ensuite
 /// (`docs/tags.md`) : tous idempotents, rejoués sans risque à chaque besoin.
 extension _AppDatabaseTagSeed on AppDatabase {
@@ -615,81 +604,6 @@ extension _AppDatabaseTagSeed on AppDatabase {
     });
   }
 
-  /// Catégorie MUSIQUE + tag « Musique d'ambiance » (migration v32). Historique :
-  /// la catégorie est dissoute en v48 ([_dissolveRetiredTagCategories]), un
-  /// seed neuf ne la crée plus.
-  Future<void> _ensureMusicCategoryTags() async {
-    const categoryName = 'MUSIQUE';
-    const tagName = 'Musique d\'ambiance';
-    const tagDescription =
-        'Musique de fond pour installer une atmosphère, souvent sans paroles.';
-
-    await transaction(() async {
-      var categoryRow = await customSelect(
-        'SELECT id FROM tag_categories WHERE name = ? LIMIT 1',
-        variables: [Variable<String>(categoryName)],
-      ).getSingleOrNull();
-
-      if (categoryRow == null) {
-        await customStatement(
-          'INSERT INTO tag_categories (name, color, sort_order, description) '
-          'VALUES (?, ?, ?, ?)',
-          [
-            categoryName,
-            0xFF00BCD4,
-            6,
-            'Rôle ou fonction de la musique dans la scène.',
-          ],
-        );
-        categoryRow = await customSelect(
-          'SELECT id FROM tag_categories WHERE name = ? LIMIT 1',
-          variables: [Variable<String>(categoryName)],
-        ).getSingle();
-      }
-
-      final categoryId = categoryRow.read<int>('id');
-      final normalizedTag = _normalize(tagName);
-      var tagRow = await customSelect(
-        'SELECT id FROM tags WHERE category_id = ? AND normalized_name = ? LIMIT 1',
-        variables: [Variable<int>(categoryId), Variable<String>(normalizedTag)],
-      ).getSingleOrNull();
-
-      if (tagRow == null) {
-        await customStatement(
-          'INSERT INTO tags (category_id, name, normalized_name, description) '
-          'VALUES (?, ?, ?, ?)',
-          [categoryId, tagName, normalizedTag, tagDescription],
-        );
-        tagRow = await customSelect(
-          'SELECT id FROM tags WHERE category_id = ? AND normalized_name = ? LIMIT 1',
-          variables: [
-            Variable<int>(categoryId),
-            Variable<String>(normalizedTag),
-          ],
-        ).getSingle();
-      }
-
-      final tagId = tagRow.read<int>('id');
-      Future<void> ensureAlias(String alias) async {
-        final normalizedAlias = _normalize(alias);
-        final existing = await customSelect(
-          'SELECT id FROM tag_aliases WHERE tag_id = ? AND normalized_alias = ? LIMIT 1',
-          variables: [Variable<int>(tagId), Variable<String>(normalizedAlias)],
-        ).getSingleOrNull();
-        if (existing != null) return;
-        await customStatement(
-          'INSERT INTO tag_aliases (tag_id, alias, normalized_alias) VALUES (?, ?, ?)',
-          [tagId, alias, normalizedAlias],
-        );
-      }
-
-      await ensureAlias('fond musical');
-      await ensureAlias('musique de fond');
-      await ensureAlias('ambiance musicale');
-      await ensureAlias('instrumental');
-    });
-  }
-
   /// Complète le catalogue de tags avec [_extraTagCatalog], sans créer de
   /// catégorie.
   ///
@@ -836,44 +750,6 @@ extension _AppDatabaseTagSeed on AppDatabase {
     );
     await customStatement('DELETE FROM tag_aliases WHERE tag_id = ?', [from]);
     await customStatement('DELETE FROM tags WHERE id = ?', [from]);
-  }
-
-  /// Retire les tags d'instrumentation de la v41 ([_withdrawnInstrumentTags])
-  /// qu'aucun son n'utilise, avec leurs alias. Ceux déjà posés sur un son sont
-  /// conservés : les supprimer effacerait un tagging fait par l'utilisateur.
-  ///
-  /// Les clés étrangères ne sont pas activées (cf. `database.md`) : le
-  /// `ON DELETE CASCADE` ne joue pas, les alias sont donc supprimés à la main.
-  Future<void> _removeUnusedInstrumentTags() async {
-    final placeholders = List.filled(
-      _withdrawnInstrumentTags.length,
-      '?',
-    ).join(',');
-    // Tags MUSIQUE retirés et non utilisés, réutilisé pour les alias puis les tags.
-    final unused =
-        'SELECT id FROM tags WHERE normalized_name IN ($placeholders) '
-        "AND category_id = (SELECT id FROM tag_categories WHERE name = 'MUSIQUE') "
-        'AND id NOT IN (SELECT tag_id FROM sound_tags)';
-    final args = [
-      for (final n in _withdrawnInstrumentTags) Variable<String>(n),
-    ];
-
-    await transaction(() async {
-      await customUpdate(
-        'DELETE FROM tag_aliases WHERE tag_id IN ($unused)',
-        variables: args,
-        updates: {tagAliases},
-      );
-      final removed = await customUpdate(
-        'DELETE FROM tags WHERE id IN ($unused)',
-        variables: args,
-        updates: {tagItems},
-      );
-      AppLog.info(
-        "Tags d'instrumentation retirés : $removed "
-        '(ceux déjà posés sur un son sont conservés).',
-      );
-    });
   }
 
   /// Identifiant du tag [tag] de la catégorie [category], ou null.

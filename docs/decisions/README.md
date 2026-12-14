@@ -77,5 +77,6 @@ Fichier `NNNN-titre-court.md`, numéroté séquentiellement. Voir [template.md](
 | [0053](0053-pas-de-mise-a-jour-en-mode-spectacle.md) | Pas de mise à jour proposée en Mode Spectacle (contrôle de lancement et clic sur le toast) | acceptée (amende 0052) |
 | [0054](0054-vues-d-une-scene-donnee-du-board-et-touches-en-base.md) | Les vues d'une scène sont une donnée du board (v55) ; les touches des pads vivent en base et voyagent avec le board | acceptée (amende 0050) |
 | [0055](0055-vue-libre-grille-a-cellules-et-reserve.md) | Vue « Libre » : grille à cellules (taille choisie) où chaque pad se pose où l'on veut, réserve des pads non posés, réduction refusée (v56) | acceptée (amende 0054) |
+| [0056](0056-schema-v56-base-des-migrations.md) | La v56 est la base des migrations : étapes v2→v55 et leurs tests supprimés (app pas encore sortie), base plus ancienne refusée | acceptée |
 
 Les entrées 0001 à 0006 consignent rétroactivement des décisions **antérieures**, confirmées par un audit du système de synchronisation (juillet 2026) ; les entrées 0007 à 0012 découlent des correctifs issus de ce même audit.

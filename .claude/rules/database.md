@@ -8,7 +8,7 @@ Toute modification de schéma (ajout de colonne, nouvelle table, renommage) exig
 2. Ajouter le cas correspondant dans `MigrationStrategy.onUpgrade`
 3. Relancer le codegen : `flutter pub run build_runner build --delete-conflicting-outputs`
 
-Ne jamais sauter d'étape. La DB des utilisateurs existants sera corrompue sinon.
+La v56 est la base (`kBaselineSchemaVersion`, [0056](../../docs/decisions/0056-schema-v56-base-des-migrations.md)) : `onCreate` crée directement ce schéma, l'étape va dans `database_migrations.dart` (`if (from < N)`, N ≥ 57) avec son test de palier dans `test/core/database/schema_test.dart`. Ne jamais sauter d'étape. La DB des utilisateurs existants sera corrompue sinon.
 
 ## Codegen
 
