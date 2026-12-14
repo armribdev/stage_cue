@@ -9,3 +9,8 @@ check:
 # Interactive dev: Windows desktop (audio routing is Windows-only). Trace flags: `just dev --dart-define=STAGE_CUE_SYNC_TRACE=true`.
 dev *args:
     flutter run -d windows {{ args }}
+
+# Coverage report (lib/, generated files excluded). Not part of `check`.
+coverage:
+    flutter test --coverage
+    node tool/coverage_summary.mjs

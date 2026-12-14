@@ -29,8 +29,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 ### Tests
 
-- [ ] **Établir une vraie mesure de couverture** (`flutter test --coverage`) : l'heuristique « un `<nom>_test.dart`
-  par fichier » n'est pas fiable. Décider ensuite quoi combler.
+- [x] **Établir une vraie mesure de couverture** : `just coverage` (`flutter test --coverage` + `tool/coverage_summary.mjs`).
+  Mesure du 2026-12-14 : **59,0 %** des lignes (262 fichiers de `lib/`, hors générés) — `core` 68 %, `sampler/data` 66 %,
+  `domain` 74 %, `presentation` 54 %. Limite : seuls les fichiers chargés par un test sont comptés.
+  Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
+  `google_drive_desktop_auth` (19 %), `google_drive_client` (45 %), `audio_player_service` (4 %), `ambiance_controller` (22 %),
+  `sampler_pad_downloads` (2 %) ; l'écran Réglages (`settings/*`) et `pad_details_screen` sont à 0 %.
 - [x] **Migrations Drift** : app pas sortie, donc étapes v2→v55 et `migration_test.dart` supprimés, la v56 est la base
   ([0056](docs/decisions/0056-schema-v56-base-des-migrations.md)). `schema_test.dart` couvre base neuve, index et
   catalogue de tags. *Dès la première sortie : chaque changement de schéma ajoute étape + test de palier.*
