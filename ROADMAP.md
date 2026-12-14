@@ -52,7 +52,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 - [ ] **Découper les plus gros fichiers**, par ordre de rentabilité — partiel. Fait : `library_snapshot_store.dart`
   (~1060 → 4 fichiers `part`), `start_offset_editor.dart` (1110 → 828 + `start_offset_editor_paint.dart`, peintre et
   petits widgets ; analyse et tests verts, pas revu à l'écran), `google_drive_client.dart` (928 → 752 + `google_drive_authenticator.dart`, les
-  authentificateurs ; analyse et tests de `core/sync` verts). Reste : `settings_indexed_folders_section.dart` (~900). `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
+  authentificateurs ; analyse et tests de `core/sync` verts), `settings_indexed_folders_section.dart` (898 → 298 +
+  `settings_indexed_folders_rows.dart`, lignes de la liste en `extension` ; analyse et test du widget verts, pas revu à l'écran).
+  Reste : rien de prioritaire. `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
 
 ### Dépendances
 
