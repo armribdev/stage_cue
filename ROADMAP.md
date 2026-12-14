@@ -10,9 +10,8 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 ### Qualité & CI
 
-- [ ] **Aligner la CI sur `just check`.** `ci.yml` lance `dart analyze --no-fatal-warnings`, `just check` lance
-  `flutter analyze` (qui échoue sur les warnings). Le commentaire de la CI invoque du « dead-code WIP » qui n'existe
-  plus (analyse à 0 issue). Retirer `--no-fatal-warnings`. *Petit, sans risque.*
+- [x] **Aligner la CI sur `just check`.** `ci.yml` lance désormais `flutter analyze`, comme `just check` (analyse à
+  0 issue en local). Pas encore vu passer sur GitHub Actions.
 - [ ] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Contraire à la règle « un point de
   décision n'est jamais muet » (`sync.md`) : journaliser via `AppLog`, rester non bloquant. Les trois autres
   (`main.dart:149`, `log_sink.dart:311`, `log_session.dart:37`) touchent à la journalisation elle-même : se taire y

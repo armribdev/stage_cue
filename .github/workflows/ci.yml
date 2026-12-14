@@ -41,9 +41,9 @@ jobs:
       - name: Codegen (Drift / build_runner)
         run: dart run build_runner build --delete-conflicting-outputs
 
-      # Échoue sur les erreurs, pas sur les warnings (du dead-code WIP existe).
+      # Même commande que `just check` : échoue sur tout diagnostic, warnings et infos compris.
       - name: Analyse statique
-        run: dart analyze --no-fatal-warnings
+        run: flutter analyze
 
       - name: Tests
         run: flutter test
