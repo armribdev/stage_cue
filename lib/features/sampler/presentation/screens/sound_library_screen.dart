@@ -7,7 +7,6 @@ import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/utils/layout_utils.dart';
 import '../../../../core/utils/sound_display_paths.dart';
 import '../../../../core/utils/string_utils.dart';
-import '../../data/datasources/local_library_datasource.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/sound_repository.dart';
 import '../../domain/entities/library.dart';
@@ -127,9 +126,8 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
 
     try {
       await widget.libraryRepository?.refreshLibraryOwnerEmails();
-      final libraries = await LocalLibraryDataSource(
-        widget.database,
-      ).getAllLibraries();
+      final libraries =
+          await widget.libraryRepository?.getLibraries() ?? const [];
       final allSounds = await _repository.getAllSounds();
       // Sons déjà présents dans un pad de la board (indicatif uniquement)
       final inBoard = await _repository.getSoundIdsInBoard(widget.boardId);

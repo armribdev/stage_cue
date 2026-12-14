@@ -22,10 +22,10 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   règles valent d'être ajoutées (non évaluées).
 - [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites** — partiel. Fait (`test/architecture_test.dart`) :
   `Icons.*`, `showDialog` / `ScaffoldMessenger` / `showSnackBar` directs, `debugPrint` / `print` hors journaux,
-  imports Flutter dans `domain/`. Reste : imports `data/` depuis `presentation/` — **non tenable aujourd'hui** (~30 fichiers
-  de `presentation/` importent `data/`, surtout `SoundRepository`). Limitée aux datasources, elle est encore violée par
-  7 fichiers de `presentation/` (`local_autotag_`, `local_tag_editing_`, `local_library_datasource`) : à corriger avant
-  d'écrire la règle, ou à abandonner.
+  imports Flutter dans `domain/`. Fait aussi : règle « `presentation/` n'importe aucune datasource » en **ratchet** (5 fichiers en exception explicite,
+  qui construisent ou typent une datasource sans repository : la liste ne doit que rétrécir). Reste : faire passer ces 5
+  fichiers par un repository, puis vider la liste. Les imports de `data/repositories/` (~30 fichiers) ne sont pas visés :
+  règle non tenable en l'état.
 
 ### Tests
 
