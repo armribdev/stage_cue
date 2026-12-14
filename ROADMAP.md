@@ -20,9 +20,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   `prefer_const_constructors` et `prefer_const_literals_to_create_immutables` sont déjà dans `flutter_lints`.
   `cancel_subscriptions` écarté : faux positif sur un champ annulé dans un fichier `part`. Reste : décider si d'autres
   règles valent d'être ajoutées (non évaluées).
-- [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites.** Interdire `Icons.*`, `showDialog` /
-  `ScaffoldMessenger.showSnackBar` directs, `debugPrint` hors `SyncLog` / `AudioLoadLog`, imports Flutter dans
-  `domain/`, imports `data/` depuis `presentation/`. *Moyen.*
+- [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites** — partiel. Fait (`test/architecture_test.dart`) :
+  `Icons.*`, `showDialog` / `ScaffoldMessenger` / `showSnackBar` directs, `debugPrint` / `print` hors journaux,
+  imports Flutter dans `domain/`. Reste : imports `data/` depuis `presentation/` — **non tenable aujourd'hui** (~30 fichiers
+  de `presentation/` importent `data/`, surtout `SoundRepository`). Limitée aux datasources, elle est encore violée par
+  7 fichiers de `presentation/` (`local_autotag_`, `local_tag_editing_`, `local_library_datasource`) : à corriger avant
+  d'écrire la règle, ou à abandonner.
 
 ### Tests
 
