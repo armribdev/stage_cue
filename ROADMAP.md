@@ -53,8 +53,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   résoluble — `flutter pub outdated`) : `flutter_soloud`, `flutter_onnxruntime`, `media_kit`,
   `google_sign_in_all_platforms`. *Chaque montée audio demande un essai à l'oreille — reste à valider par toi.*
   Les transitifs peuvent suivre un `flutter pub upgrade` simple.
-- [ ] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés** ; retirer celui
-  qui ne l'est plus (non vérifié à ce jour).
+- [x] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés.** Oui, aucun
+  n'est à retirer : `google_sign_in` sert l'authentificateur mobile/macOS (`google_drive_client.dart`),
+  `google_sign_in_all_platforms` celui de Windows/Linux (`google_drive_desktop_auth.dart`).
 
 ### Hygiène du dépôt
 
