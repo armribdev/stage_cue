@@ -4,26 +4,7 @@ import '../../../../core/autotag/mood_tagging.dart';
 import '../../../../core/database/database.dart' as db;
 import '../../../../core/utils/string_utils.dart';
 import '../../domain/entities/tag_catalog_change.dart';
-import '../../domain/entities/tag_category.dart';
-import '../../domain/entities/tag_item.dart';
 import 'local_tag_datasource.dart';
-
-/// Un alias de tag avec son identifiant (pour le retirer).
-typedef TagAliasEntry = ({int id, String alias});
-
-/// Un tag du catalogue avec ce que l'éditeur en affiche.
-typedef TagEditorEntry = ({
-  TagItem tag,
-
-  /// Nombre de sons qui portent ce tag (`sound_tags`).
-  int usage,
-  List<TagAliasEntry> aliases,
-});
-
-typedef TagEditorCategory = ({
-  TagCategory category,
-  List<TagEditorEntry> entries,
-});
 
 /// Écritures de l'éditeur de catalogue de développement (décision 0047).
 ///

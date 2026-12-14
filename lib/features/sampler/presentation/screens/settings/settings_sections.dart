@@ -335,7 +335,7 @@ extension _SettingsSections on _SettingsScreenState {
         onPressed: () => unawaited(
           TagCatalogEditorScreen.open(
             context,
-            editor: LocalTagEditingDataSource(widget.database),
+            editor: TagCatalogEditorRepository(widget.database),
           ),
         ),
       ),
@@ -358,7 +358,7 @@ extension _SettingsSections on _SettingsScreenState {
             context,
             controller: MaintenanceRecomputeController(
               repository: widget.libraryRepository,
-              autoTagData: LocalAutoTagDataSource(widget.database),
+              autoTagData: AutoTagMaintenanceRepository(widget.database),
               coordinator: widget.autoSyncCoordinator,
               syncController: widget.syncController,
             ),

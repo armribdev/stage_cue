@@ -100,21 +100,14 @@ void main() {
   });
 
   test('presentation/ n\'importe aucune datasource (ratchet)', () {
-    // Dette connue : ces fichiers construisent ou typent une datasource sans
-    // passer par un repository. La liste ne doit que rétrécir ; une nouvelle
-    // entrée est une décision à justifier. Les imports de repositories
+    // La liste d'exceptions est vide : une nouvelle entrée est une décision à
+    // justifier, pas une facilité. Les imports de repositories
     // (`data/repositories/`) ne sont pas visés : ~30 fichiers en dépendent.
     expectNone(
       violations(
         RegExp(r'''import\s+['"][^'"]*data/datasources/'''),
         onlyIf: (path) => path.contains('/presentation/'),
-        allowed: const {
-          'lib/features/sampler/presentation/providers/maintenance_recompute_controller.dart',
-          'lib/features/sampler/presentation/providers/tag_catalog_editor_controller.dart',
-          'lib/features/sampler/presentation/screens/settings_screen.dart',
-          'lib/features/sampler/presentation/screens/tag_catalog_editor_screen.dart',
-          'lib/features/sampler/presentation/widgets/tag_catalog_edit_dialog.dart',
-        },
+        allowed: const {},
       ),
       'presentation/ ne doit pas importer data/datasources/ : passer par un '
       'repository (CLAUDE.md, architecture Clean).',

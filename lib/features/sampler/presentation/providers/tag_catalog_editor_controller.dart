@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/logging/app_log.dart';
-import '../../data/datasources/local_tag_editing_datasource.dart';
+import '../../data/repositories/tag_catalog_editor_repository.dart';
 import '../../domain/entities/tag_catalog_change.dart';
 import '../utils/tag_catalog_snippet.dart';
 
@@ -13,7 +13,7 @@ import '../utils/tag_catalog_snippet.dart';
 /// événement) : fermer l'éditeur sans avoir copié le code les perd de vue, d'où
 /// [hasUncopiedChanges].
 class TagCatalogEditorController extends ChangeNotifier {
-  final LocalTagEditingDataSource _editor;
+  final TagCatalogEditorRepository _editor;
 
   TagCatalogEditorController(this._editor);
 

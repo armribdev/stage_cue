@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/sync/auto_sync_coordinator.dart';
-import '../../data/datasources/local_autotag_datasource.dart';
+import '../../data/repositories/auto_tag_maintenance_repository.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../domain/entities/sound.dart';
 import 'sync_controller.dart';
@@ -53,13 +53,13 @@ class RecomputePlan {
 /// annuler ne perd rien de ce qui est déjà recalculé.
 class MaintenanceRecomputeController extends ChangeNotifier {
   final LibraryRepository _repository;
-  final LocalAutoTagDataSource _autoTagData;
+  final AutoTagMaintenanceRepository _autoTagData;
   final AutoSyncCoordinator _coordinator;
   final SyncController _syncController;
 
   MaintenanceRecomputeController({
     required LibraryRepository repository,
-    required LocalAutoTagDataSource autoTagData,
+    required AutoTagMaintenanceRepository autoTagData,
     required AutoSyncCoordinator coordinator,
     required SyncController syncController,
   }) : _repository = repository,

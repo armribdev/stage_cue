@@ -1,3 +1,23 @@
+import 'tag_category.dart';
+import 'tag_item.dart';
+
+/// Un alias de tag avec son identifiant (pour le retirer).
+typedef TagAliasEntry = ({int id, String alias});
+
+/// Un tag du catalogue avec ce que l'éditeur en affiche.
+typedef TagEditorEntry = ({
+  TagItem tag,
+
+  /// Nombre de sons qui portent ce tag (`sound_tags`).
+  int usage,
+  List<TagAliasEntry> aliases,
+});
+
+typedef TagEditorCategory = ({
+  TagCategory category,
+  List<TagEditorEntry> entries,
+});
+
 /// Modification du catalogue de tags faite depuis l'éditeur de développement
 /// (décision 0047). Les noms de catégorie et de tag (pas leurs identifiants)
 /// suffisent à écrire la déclaration correspondante dans le catalogue du code.

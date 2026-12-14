@@ -2,7 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/database/database.dart' as db;
-import 'package:stage_cue/features/sampler/data/datasources/local_tag_editing_datasource.dart';
+import 'package:stage_cue/features/sampler/data/repositories/tag_catalog_editor_repository.dart';
 import 'package:stage_cue/features/sampler/presentation/screens/tag_catalog_editor_screen.dart';
 
 /// Parcours de l'éditeur de catalogue de développement (décision 0047) : liste,
@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: TagCatalogEditorScreen(
-          editor: LocalTagEditingDataSource(database),
+          editor: TagCatalogEditorRepository(database),
         ),
       ),
     );

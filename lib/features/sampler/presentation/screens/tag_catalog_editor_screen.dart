@@ -6,7 +6,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/stroke_icon.dart';
 import '../../../../core/utils/app_snackbar.dart';
 import '../../../../core/utils/string_utils.dart';
-import '../../data/datasources/local_tag_editing_datasource.dart';
+import '../../data/repositories/tag_catalog_editor_repository.dart';
 import '../../domain/entities/tag_catalog_change.dart';
 import '../providers/tag_catalog_editor_controller.dart';
 import '../widgets/app_form_dialog.dart';
@@ -23,7 +23,7 @@ import '../widgets/tag_catalog_edit_dialog.dart';
 /// du code reste la seule source de vérité (0046), sans quoi la base se réaligne
 /// dessus au lancement suivant et les utilisateurs ne voient rien.
 class TagCatalogEditorScreen extends StatefulWidget {
-  final LocalTagEditingDataSource editor;
+  final TagCatalogEditorRepository editor;
   final bool isModal;
 
   const TagCatalogEditorScreen({
@@ -34,7 +34,7 @@ class TagCatalogEditorScreen extends StatefulWidget {
 
   static Future<void> open(
     BuildContext context, {
-    required LocalTagEditingDataSource editor,
+    required TagCatalogEditorRepository editor,
   }) {
     return openAdaptiveScreen(
       context: context,

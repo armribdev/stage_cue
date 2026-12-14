@@ -20,12 +20,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   `prefer_const_constructors` et `prefer_const_literals_to_create_immutables` sont déjà dans `flutter_lints`.
   `cancel_subscriptions` écarté : faux positif sur un champ annulé dans un fichier `part`. Reste : décider si d'autres
   règles valent d'être ajoutées (non évaluées).
-- [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites** — partiel. Fait (`test/architecture_test.dart`) :
+- [x] **Tests d'architecture pour les règles aujourd'hui seulement écrites** (`test/architecture_test.dart`) :
   `Icons.*`, `showDialog` / `ScaffoldMessenger` / `showSnackBar` directs, `debugPrint` / `print` hors journaux,
-  imports Flutter dans `domain/`. Fait aussi : règle « `presentation/` n'importe aucune datasource » en **ratchet** (5 fichiers en exception explicite,
-  qui construisent ou typent une datasource sans repository : la liste ne doit que rétrécir). Reste : faire passer ces 5
-  fichiers par un repository, puis vider la liste. Les imports de `data/repositories/` (~30 fichiers) ne sont pas visés :
-  règle non tenable en l'état.
+  imports Flutter dans `domain/`, et « `presentation/` n'importe aucune datasource » (liste d'exceptions désormais vide :
+  l'éditeur de catalogue et le recalcul de maintenance passent par `TagCatalogEditorRepository` et
+  `AutoTagMaintenanceRepository`). Les imports de `data/repositories/` (~30 fichiers) ne sont pas visés : règle non
+  tenable en l'état.
 
 ### Tests
 
