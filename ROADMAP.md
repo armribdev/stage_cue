@@ -49,8 +49,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 - [ ] **Supprimer les 23 `ignore_for_file: invalid_use_of_protected_member`** autour de `SamplerNotifier` : le découpage
   en fichiers contourne `@protected` au lieu d'exprimer une API interne. À faire seulement si cela gêne ; décider avant
   (ADR si cela change la convention de découpage).
-- [ ] **Découper les plus gros fichiers**, par ordre de rentabilité : `library_snapshot_store.dart` (~1060 lignes,
-  logique de synchro, tests plus ciblés), `start_offset_editor.dart` (~1110), `google_drive_client.dart` (~930),
+- [ ] **Découper les plus gros fichiers**, par ordre de rentabilité — partiel. Fait : `library_snapshot_store.dart`
+  (~1060 → 4 fichiers `part`), `start_offset_editor.dart` (1110 → 828 + `start_offset_editor_paint.dart`, peintre et
+  petits widgets ; analyse et tests verts, pas revu à l'écran). Reste : `google_drive_client.dart` (~930),
   `settings_indexed_folders_section.dart` (~900). `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
 
 ### Dépendances
