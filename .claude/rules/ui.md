@@ -123,8 +123,7 @@ jamais d'une valeur codée en dur qui existe déjà comme token.
 - Les champs de saisie sont **denses** (`isDense: true`, padding resserré,
   radius `AppRadius.md`) globalement — ne pas ajouter de `border:`/`contentPadding`
   local sur un `TextField` sauf besoin réel : ça écrase silencieusement le
-  thème (et a déjà produit un champ sans distinction focus/repos, cf.
-  incident corrigé dans `pad_details_screen.dart`).
+  thème (champ sans distinction focus/repos).
 
 ## Polices et assets
 
@@ -139,5 +138,4 @@ Lancer l'app réellement (pas seulement `dart analyze`) et comparer à l'œil :
 fond quasi noir, pas d'ombre/elevation visible, pas de ripple au clic, pas de
 carte imbriquée dans un dialogue/formulaire, texte dense sur desktop. Un
 screenshot de l'écran réel vaut mieux qu'une relecture du code — plusieurs
-régressions de cette direction (case à cocher fantôme, boutons invisibles,
-carte encore visible) n'étaient détectables qu'à l'écran.
+régressions de cette direction ne sont détectables qu'à l'écran.

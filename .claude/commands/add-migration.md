@@ -9,13 +9,13 @@ Checklist pour ajouter une migration de schéma Drift sans casser les bases exis
 **2. Incrémenter la version** dans `AppDatabase` :
 ```dart
 @override
-int get schemaVersion => 10; // était 9
+int get schemaVersion => N; // était N-1
 ```
 
 **3. Ajouter le cas de migration** dans `MigrationStrategy.onUpgrade` :
 ```dart
 onUpgrade: (m, from, to) async {
-  if (from < 10) {
+  if (from < N) {
     await m.addColumn(sounds, sounds.newColumn);
     // ou : await m.createTable(newTable);
   }
@@ -45,7 +45,7 @@ flutter test
 ## Pattern pour nouvelles tables
 
 ```dart
-if (from < 10) {
+if (from < N) {
   await m.createTable(newTable);
 }
 ```
