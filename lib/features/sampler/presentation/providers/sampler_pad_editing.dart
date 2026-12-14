@@ -213,7 +213,9 @@ extension SamplerPadEditing on SamplerNotifier {
     if (padItem.isPlaying) {
       try {
         await padItem.currentPlayer?.stop();
-      } catch (_) {}
+      } catch (e) {
+        AppLog.warn('Arrêt du pad retiré échoué (retrait poursuivi) : $e');
+      }
     }
     padItem.dispose();
 

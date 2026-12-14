@@ -146,7 +146,11 @@ Future<String> _cacheVolumePath(AppServices services) async {
     for (final library in libraries) {
       if (library.localRootPath.isNotEmpty) return library.localRootPath;
     }
-  } catch (_) {}
+  } catch (e) {
+    AppLog.warn(
+      'Racine de cache introuvable, repli sur le dossier de support : $e',
+    );
+  }
   return (await getApplicationSupportDirectory()).path;
 }
 

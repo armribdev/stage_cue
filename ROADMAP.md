@@ -12,10 +12,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 - [x] **Aligner la CI sur `just check`.** `ci.yml` lance désormais `flutter analyze`, comme `just check` (analyse à
   0 issue en local). Pas encore vu passer sur GitHub Actions.
-- [ ] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Contraire à la règle « un point de
-  décision n'est jamais muet » (`sync.md`) : journaliser via `AppLog`, rester non bloquant. Les trois autres
-  (`main.dart:149`, `log_sink.dart:311`, `log_session.dart:37`) touchent à la journalisation elle-même : se taire y
-  est légitime, à confirmer en relisant. *Petit.*
+- [x] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Journalisé via `AppLog.warn`, toujours
+  non bloquant. `main.dart:149` (repli sur le dossier de support) l'est aussi désormais. `log_sink.dart:311` (test seul)
+  et `log_session.dart:37` (suppression du marqueur de sortie) restent muets : ils touchent à la journalisation elle-même.
 - [ ] **Durcir `analysis_options.yaml`** (aujourd'hui `flutter_lints` seul). Candidats : `use_build_context_synchronously`
   en erreur, `prefer_const_constructors`, `prefer_const_literals_to_create_immutables`, `avoid_print`,
   `unawaited_futures`, `cancel_subscriptions`. Activer règle par règle et corriger ce qui sort ; pas tout d'un coup.
