@@ -1,0 +1,78 @@
+# Roadmap — Stage Cue
+
+Ordre recommandé : de haut en bas dans « Prochaines étapes ». Les items cochés `[x]` sont livrés ;
+une réserve (« pas testé sur appareil »…) reste écrite tant qu'elle n'est pas levée.
+
+Origine : revue du projet du 2026-12-14 (analyse statique propre, domaine en Dart pur, aucune
+dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restant).
+
+## Prochaines étapes
+
+### Qualité & CI
+
+- [ ] **Aligner la CI sur `just check`.** `ci.yml` lance `dart analyze --no-fatal-warnings`, `just check` lance
+  `flutter analyze` (qui échoue sur les warnings). Le commentaire de la CI invoque du « dead-code WIP » qui n'existe
+  plus (analyse à 0 issue). Retirer `--no-fatal-warnings`. *Petit, sans risque.*
+- [ ] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Contraire à la règle « un point de
+  décision n'est jamais muet » (`sync.md`) : journaliser via `AppLog`, rester non bloquant. Les trois autres
+  (`main.dart:149`, `log_sink.dart:311`, `log_session.dart:37`) touchent à la journalisation elle-même : se taire y
+  est légitime, à confirmer en relisant. *Petit.*
+- [ ] **Durcir `analysis_options.yaml`** (aujourd'hui `flutter_lints` seul). Candidats : `use_build_context_synchronously`
+  en erreur, `prefer_const_constructors`, `prefer_const_literals_to_create_immutables`, `avoid_print`,
+  `unawaited_futures`, `cancel_subscriptions`. Activer règle par règle et corriger ce qui sort ; pas tout d'un coup.
+- [ ] **Tests d'architecture pour les règles aujourd'hui seulement écrites.** Interdire `Icons.*`, `showDialog` /
+  `ScaffoldMessenger.showSnackBar` directs, `debugPrint` hors `SyncLog` / `AudioLoadLog`, imports Flutter dans
+  `domain/`, imports `data/` depuis `presentation/`. *Moyen.*
+
+### Tests
+
+- [ ] **Établir une vraie mesure de couverture** (`flutter test --coverage`) : l'heuristique « un `<nom>_test.dart`
+  par fichier » n'est pas fiable. Décider ensuite quoi combler.
+- [ ] **Migrations Drift** (`database_migrations.dart`) : test qui part d'une base d'une ancienne version (quelques
+  paliers clés) et vérifie la montée jusqu'à la version courante, y compris `_createGlobalIdentityIndexes` et les
+  déclencheurs de cascade. Protège les bases des utilisateurs existants.
+- [ ] **`GoogleDriveClient`** : classification `_guardRetry` (idempotent) / `_guard` (sans réessai) de chaque appel.
+- [ ] **`LogRedactor`** : jetons et e-mails jamais écrits dans le journal fichier (garde-fou de confidentialité).
+- [ ] **Pack d'auto-tag** (`auto_tag_pack*.dart`) : contrôle SHA-256, `.part` puis renommage, reprise après échec.
+
+### Structure du code
+
+- [ ] **Supprimer les 23 `ignore_for_file: invalid_use_of_protected_member`** autour de `SamplerNotifier` : le découpage
+  en fichiers contourne `@protected` au lieu d'exprimer une API interne. À faire seulement si cela gêne ; décider avant
+  (ADR si cela change la convention de découpage).
+- [ ] **Découper les plus gros fichiers**, par ordre de rentabilité : `library_snapshot_store.dart` (~1060 lignes,
+  logique de synchro, tests plus ciblés), `start_offset_editor.dart` (~1110), `google_drive_client.dart` (~930),
+  `settings_indexed_folders_section.dart` (~900). `database_tag_seed.dart` (~970) est de la donnée : non prioritaire.
+
+### Dépendances
+
+- [ ] **Passer en revue les paquets directs en retard** (47 verrous anciens, 23 contraintes plus anciennes qu'une version
+  résoluble — `flutter pub outdated`) : `flutter_soloud`, `flutter_onnxruntime`, `media_kit`,
+  `google_sign_in_all_platforms`. *Chaque montée audio demande un essai à l'oreille — reste à valider par toi.*
+  Les transitifs peuvent suivre un `flutter pub upgrade` simple.
+- [ ] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés** ; retirer celui
+  qui ne l'est plus (non vérifié à ce jour).
+
+### Hygiène du dépôt
+
+- [ ] **Supprimer `$buildDir/`** (reste d'un build CMake de juillet, déjà gitignoré).
+- [ ] **Déplacer ou supprimer `tasks.json`** à la racine : tâche `adb connect` avec IP en dur, jamais lue par VS Code
+  (attendu : `.vscode/tasks.json`, format `{ "version", "tasks": [] }`).
+
+## En cours de validation
+
+- [ ] **Multipads enregistrés** (ADR 0051) : version locale (v52) et synchro Drive (v53) livrées et committées, non
+  poussées. *Reste à valider par toi : comportement à l'écran, synchro entre deux appareils.*
+- [ ] **Analyse automatique des tags** (ADR 0029–0031) : pipeline implémenté (2026-11-04). *Reste à faire de ton côté :
+  voir `autotag-initiative` dans la mémoire du projet.*
+
+## Livré (récent)
+
+- [x] Vue « Libre » d'une scène : grille à cellules, réserve de pads non placés, pad déplacé qui se transforme
+  (ADR 0055, v56).
+- [x] Sons au format audio non décodable : signalés et masqués.
+
+## Hors périmètre / non planifié
+
+- Aucun item pour l'instant. Rien de ce qui précède n'est une décision d'architecture : un changement de
+  convention (ex. découpage du notifier) passe par `docs/decisions/` avant d'être fait.
