@@ -161,7 +161,7 @@ class _BoardReadinessDialogState extends State<BoardReadinessDialog> {
             ),
             if (canDownload)
               TextButton(
-                onPressed: () => notifier.prepareBoardForOffline(),
+                onPressed: notifier.prepareBoardForOffline,
                 child: const Text('Tout télécharger'),
               ),
             FilledButton(

@@ -55,9 +55,7 @@ extension _SoundPickerParts on _SoundPickerOverlayState {
           (
             label: buildHighlightedSpan(
               tag.name,
-              _highlightTokens
-                  .where((t) => tag.normalizedName.contains(t))
-                  .toList(),
+              _highlightTokens.where(tag.normalizedName.contains).toList(),
             ),
             color: _categoryColor(tag.categoryId),
           ),

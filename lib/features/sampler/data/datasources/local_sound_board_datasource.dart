@@ -15,7 +15,7 @@ class LocalSoundBoardDataSource {
     final boards = await (_database.select(
       _database.soundBoards,
     )..orderBy([(b) => OrderingTerm(expression: b.createdAt)])).get();
-    return boards.map((b) => SoundBoardModel.toEntity(b)).toList();
+    return boards.map(SoundBoardModel.toEntity).toList();
   }
 
   /// Crée une soundboard. Génère une identité portable ([boardKey]) et un
@@ -29,7 +29,7 @@ class LocalSoundBoardDataSource {
     int freeRows = kFreeGridDefaultRows,
   }) async {
     final now = DateTime.now();
-    return await _database
+    return _database
         .into(_database.soundBoards)
         .insert(
           db.SoundBoardsCompanion.insert(

@@ -82,7 +82,7 @@ String renderTagCatalogSnippet(List<TagCatalogChange> changes) {
         final orphans = merged
             .where((m) => m.$3 == change.category && m.$4 == change.tag)
             .toList();
-        merged.removeWhere((m) => orphans.contains(m));
+        merged.removeWhere(orphans.contains);
         pruned.addAll([for (final m in orphans) (m.$1, m.$2)]);
         if (!created.remove((change.category, change.tag))) {
           pruned.add((change.category, change.tag));

@@ -43,7 +43,8 @@ extension LibraryRepositoryDownloads on LibraryRepository {
     }
 
     bool cancelled() =>
-        isCancelled?.call() == true || _cancelledDownloads.contains(library.id);
+        (isCancelled?.call() ?? false) ||
+        _cancelledDownloads.contains(library.id);
 
     try {
       // Le contrat [DriveClient] suffit ici (seul `ensureCached` est appelé) :

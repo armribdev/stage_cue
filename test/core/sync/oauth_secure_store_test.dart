@@ -14,9 +14,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  tearDown(() {
-    GoogleOAuthConfig.debugResetRuntime();
-  });
+  tearDown(GoogleOAuthConfig.debugResetRuntime);
 
   group('GoogleOAuthConfig runtime credentials', () {
     test('saveRuntimeCredentials rend isConfigured vrai', () async {

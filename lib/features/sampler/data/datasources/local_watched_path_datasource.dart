@@ -15,11 +15,11 @@ class LocalWatchedPathDataSource {
 
   Future<List<domain.WatchedPath>> getAllWatchedPaths() async {
     final paths = await _database.select(_database.watchedPaths).get();
-    return paths.map((p) => WatchedPathModel.toEntity(p)).toList();
+    return paths.map(WatchedPathModel.toEntity).toList();
   }
 
   Future<int> insertWatchedPath(domain.WatchedPath watchedPath) async {
-    return await _database
+    return _database
         .into(_database.watchedPaths)
         .insert(WatchedPathModel.toCompanion(watchedPath));
   }

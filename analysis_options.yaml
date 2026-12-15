@@ -23,6 +23,11 @@ linter:
   rules:
     # Un Future ignoré masque une erreur : `await` ou `unawaited(...)` explicite.
     unawaited_futures: true
+    unnecessary_await_in_return: true
+    unnecessary_lambdas: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+    avoid_dynamic_calls: true
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 

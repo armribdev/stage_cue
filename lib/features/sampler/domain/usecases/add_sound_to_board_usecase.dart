@@ -7,6 +7,6 @@ class AddSoundToBoardUseCase {
   AddSoundToBoardUseCase(this._repository);
 
   Future<int> call(int boardId, int soundId) async {
-    return await _repository.createPad(boardId, soundId);
+    return _repository.createPad(boardId, soundId);
   }
 }

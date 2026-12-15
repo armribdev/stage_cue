@@ -5,7 +5,7 @@ part of 'sampler_provider.dart';
 
 extension SamplerLibraryQueries on SamplerNotifier {
   Future<List<Sound>> getAllSounds() async {
-    return await _repository.getAllSounds();
+    return _repository.getAllSounds();
   }
 
   Future<Set<int>> findSoundIdsByTagQuery(String query) {
@@ -142,11 +142,11 @@ extension SamplerLibraryQueries on SamplerNotifier {
   // ── Tags ──────────────────────────────────────────────────────────────────
 
   Future<List<TagCategoryWithTags>> loadTagCatalog() async {
-    return await _repository.getTagCatalog();
+    return _repository.getTagCatalog();
   }
 
   Future<List<TagItem>> getTagsForSound(int soundId) async {
-    return await _repository.getTagsForSound(soundId);
+    return _repository.getTagsForSound(soundId);
   }
 
   /// Noms et alias des tags, pour en déduire des tags d'un titre (décision 0041).

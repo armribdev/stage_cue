@@ -158,10 +158,10 @@ void main() {
         for (final s in suggestions) {
           expect(s.score, inExclusiveRange(0, 1));
         }
-        final sorted = [for (final s in suggestions) s.score];
+        final sorted = <double>[for (final s in suggestions) s.score];
         expect(
           sorted,
-          orderedEquals([...sorted]..sort((a, b) => b.compareTo(a))),
+          orderedEquals(<double>[...sorted]..sort((a, b) => b.compareTo(a))),
         );
         // La plus marquée domine la répartition du son.
         expect(sorted.first, greaterThan(sorted.last));

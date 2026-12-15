@@ -5,7 +5,7 @@ part of 'local_sound_datasource.dart';
 extension LocalSoundCrud on LocalSoundDataSource {
   Future<List<domain.Sound>> getAllSounds() async {
     final sounds = await _database.select(_database.sounds).get();
-    return sounds.map((s) => SoundModel.toEntity(s)).toList();
+    return sounds.map(SoundModel.toEntity).toList();
   }
 
   Future<domain.Sound?> getSoundById(int id) async {
@@ -16,7 +16,7 @@ extension LocalSoundCrud on LocalSoundDataSource {
   }
 
   Future<int> insertSound(domain.Sound sound) async {
-    return await _database
+    return _database
         .into(_database.sounds)
         .insert(SoundModel.toCompanion(sound));
   }

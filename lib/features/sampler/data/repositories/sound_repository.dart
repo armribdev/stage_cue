@@ -54,17 +54,17 @@ class SoundRepository {
   // ── Sons ──────────────────────────────────────────────────────────────────
 
   Future<List<Sound>> getAllSounds() async {
-    return await _soundDataSource.getAllSounds();
+    return _soundDataSource.getAllSounds();
   }
 
   Future<Sound?> getSoundById(int id) async {
-    return await _soundDataSource.getSoundById(id);
+    return _soundDataSource.getSoundById(id);
   }
 
   /// Ids des sons visibles par une bibliothèque (VUE PARTAGÉE) — pour scoper le
   /// picker d'un board Drive aux sons de ses dossiers, recouvrements compris.
   Future<Set<int>> getSoundIdsVisibleToLibrary(int libraryId) async {
-    return await _soundDataSource.getSoundIdsVisibleToLibrary(libraryId);
+    return _soundDataSource.getSoundIdsVisibleToLibrary(libraryId);
   }
 
   Future<void> indexAudioFile(File file) async {
@@ -75,14 +75,11 @@ class SoundRepository {
     Directory directory, {
     void Function(IndexingProgress)? onProgress,
   }) async {
-    return await _soundDataSource.indexDirectory(
-      directory,
-      onProgress: onProgress,
-    );
+    return _soundDataSource.indexDirectory(directory, onProgress: onProgress);
   }
 
   Future<int> scanAllWatchedPaths() async {
-    return await _watchedPathDataSource.scanAllWatchedPaths(_soundDataSource);
+    return _watchedPathDataSource.scanAllWatchedPaths(_soundDataSource);
   }
 
   Future<void> deleteSound(int id) async {
@@ -147,7 +144,7 @@ class SoundRepository {
   // ── Chemins surveillés ────────────────────────────────────────────────────
 
   Future<List<WatchedPath>> getAllWatchedPaths() async {
-    return await _watchedPathDataSource.getAllWatchedPaths();
+    return _watchedPathDataSource.getAllWatchedPaths();
   }
 
   Future<({int id, int newSoundCount})> addWatchedPath(
@@ -215,7 +212,7 @@ class SoundRepository {
   // ── Boards ────────────────────────────────────────────────────────────────
 
   Future<List<SoundBoard>> getSoundBoards() async {
-    return await _soundBoardDataSource.getAllBoards();
+    return _soundBoardDataSource.getAllBoards();
   }
 
   Future<int> createSoundBoard(
@@ -226,7 +223,7 @@ class SoundRepository {
     int freeCols = kFreeGridDefaultCols,
     int freeRows = kFreeGridDefaultRows,
   }) async {
-    return await _soundBoardDataSource.createBoard(
+    return _soundBoardDataSource.createBoard(
       name,
       color: color,
       libraryId: libraryId,
@@ -253,11 +250,11 @@ class SoundRepository {
   // ── Pads ──────────────────────────────────────────────────────────────────
 
   Future<List<Pad>> getBoardPads(int boardId) async {
-    return await _padDataSource.getBoardPads(boardId);
+    return _padDataSource.getBoardPads(boardId);
   }
 
   Future<int> createPad(int boardId, int soundId) async {
-    return await _padDataSource.createPad(boardId, soundId);
+    return _padDataSource.createPad(boardId, soundId);
   }
 
   /// Crée un pad avec réglages complets (utilisé pour l'annulation de suppression).
@@ -270,7 +267,7 @@ class SoundRepository {
     int? sortOrder,
     int rowIndex = 0,
   }) async {
-    return await _padDataSource.createPadWithSettings(
+    return _padDataSource.createPadWithSettings(
       boardId: boardId,
       soundIds: soundIds,
       name: name,
@@ -390,31 +387,31 @@ class SoundRepository {
       _savedMultipadDataSource.markPlayed(id);
 
   Future<Set<int>> getSoundIdsInBoard(int boardId) async {
-    return await _padDataSource.getSoundIdsInBoard(boardId);
+    return _padDataSource.getSoundIdsInBoard(boardId);
   }
 
   Future<Map<int, int>> getSoundIdToFirstPadIdInBoard(int boardId) async {
-    return await _padDataSource.getSoundIdToFirstPadIdInBoard(boardId);
+    return _padDataSource.getSoundIdToFirstPadIdInBoard(boardId);
   }
 
   // ── Tags ──────────────────────────────────────────────────────────────────
 
   Future<List<TagCategoryWithTags>> getTagCatalog() async {
-    return await _tagDataSource.getCatalog();
+    return _tagDataSource.getCatalog();
   }
 
   Future<List<TagItem>> getTagsForSound(int soundId) async {
-    return await _tagDataSource.getTagsForSound(soundId);
+    return _tagDataSource.getTagsForSound(soundId);
   }
 
   /// Suggestions de l'IA pour un son, de la plus à la moins confiante.
   Future<List<SoundAutoTag>> getAutoTagsForSound(int soundId) async {
-    return await _tagDataSource.getAutoTagsForSound(soundId);
+    return _tagDataSource.getAutoTagsForSound(soundId);
   }
 
   /// Tags de tous les sons en une requête (index de recherche).
   Future<Map<int, List<TagItem>>> getTagsForAllSounds() async {
-    return await _tagDataSource.getTagsForAllSounds();
+    return _tagDataSource.getTagsForAllSounds();
   }
 
   Future<void> setTagsForSound(int soundId, List<int> tagIds) async {
@@ -423,17 +420,17 @@ class SoundRepository {
 
   /// Noms et alias de chaque tag, pour déduire des tags d'un titre.
   Future<List<TagVocabularyEntry>> getTagVocabulary() async {
-    return await _tagDataSource.getTagVocabulary();
+    return _tagDataSource.getTagVocabulary();
   }
 
   /// Ajout (jamais un remplacement) de tags à des sons non traités.
   Future<({int sounds, int tags})> addTagsToUnprocessedSounds(
     Map<int, Set<int>> tagIdsBySound,
   ) async {
-    return await _tagDataSource.addTagsToUnprocessedSounds(tagIdsBySound);
+    return _tagDataSource.addTagsToUnprocessedSounds(tagIdsBySound);
   }
 
   Future<Set<int>> findSoundIdsByTagQuery(String query) async {
-    return await _tagDataSource.findSoundIdsByTagQuery(query);
+    return _tagDataSource.findSoundIdsByTagQuery(query);
   }
 }

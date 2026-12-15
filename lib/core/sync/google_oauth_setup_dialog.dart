@@ -25,7 +25,7 @@ Future<bool> ensureGoogleOAuthConfigured(BuildContext context) async {
     builder: (dialogContext) => const _GoogleOAuthCredentialsDialog(),
   );
 
-  return saved == true && GoogleOAuthConfig.isConfigured;
+  return (saved ?? false) && GoogleOAuthConfig.isConfigured;
 }
 
 class _GoogleOAuthCredentialsDialog extends StatefulWidget {

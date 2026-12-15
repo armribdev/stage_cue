@@ -49,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
         await _seedDefaultTagsIfEmpty();
         await _ensureExtraTags();
       },
-      onUpgrade: _withUpgradeLogging((m, from, to) => _upgrade(m, from, to)),
+      onUpgrade: _withUpgradeLogging(_upgrade),
       beforeOpen: (details) async {
         await _applyJournalPragmas();
         _logSlowOpen();

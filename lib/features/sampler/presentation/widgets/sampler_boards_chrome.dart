@@ -108,7 +108,7 @@ class BoardsList extends StatelessWidget {
               ListTile(
                 leading: const StrokeIcon(AppIcons.add),
                 title: const Text('Nouvelle scène'),
-                onTap: () => onCreateBoard(),
+                onTap: onCreateBoard,
               ),
             ],
           ),
@@ -124,7 +124,7 @@ class BoardsList extends StatelessWidget {
         ListTile(
           leading: const StrokeIcon(AppIcons.settings),
           title: const Text('Paramètres'),
-          onTap: () => onOpenSettings(),
+          onTap: onOpenSettings,
         ),
       ],
     );

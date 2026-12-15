@@ -15,11 +15,13 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 - [x] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Journalisé via `AppLog.warn`, toujours
   non bloquant. `main.dart:149` (repli sur le dossier de support) l'est aussi désormais. `log_sink.dart:311` (test seul)
   et `log_session.dart:37` (suppression du marqueur de sortie) restent muets : ils touchent à la journalisation elle-même.
-- [ ] **Durcir `analysis_options.yaml`** — partiel. Fait : `unawaited_futures` activé (8 sorties corrigées : 2 `await`
-  en `lib/`, 1 `ignore_for_file` dans `download_queue_test.dart`). `use_build_context_synchronously`, `avoid_print`,
-  `prefer_const_constructors` et `prefer_const_literals_to_create_immutables` sont déjà dans `flutter_lints`.
-  `cancel_subscriptions` écarté : faux positif sur un champ annulé dans un fichier `part`. Reste : décider si d'autres
-  règles valent d'être ajoutées (non évaluées).
+- [x] **Durcir `analysis_options.yaml`.** `unawaited_futures` (8 sorties corrigées), puis `unnecessary_await_in_return`,
+  `unnecessary_lambdas`, `prefer_final_locals`, `prefer_final_in_for_each`, `avoid_dynamic_calls` (66 corrections
+  `dart fix` + 3 à la main ; analyse à 0 issue, suite de tests verte). Mesurées et écartées : `prefer_expression_function_bodies`
+  (259, style), `avoid_catches_without_on_clauses` (167, catch best-effort voulus), `avoid_redundant_argument_values` (155),
+  `avoid_slow_async_io` (105, app desktop), `directives_ordering` (92), `discarded_futures` (80, bruit), `prefer_foreach`,
+  `only_throw_errors`. `use_build_context_synchronously`, `avoid_print`, `prefer_const_constructors` sont déjà dans
+  `flutter_lints` ; `cancel_subscriptions` écarté (faux positif sur un champ annulé dans un `part`).
 - [x] **Tests d'architecture pour les règles aujourd'hui seulement écrites** (`test/architecture_test.dart`) :
   `Icons.*`, `showDialog` / `ScaffoldMessenger` / `showSnackBar` directs, `debugPrint` / `print` hors journaux,
   imports Flutter dans `domain/`, et « `presentation/` n'importe aucune datasource » (liste d'exceptions désormais vide :

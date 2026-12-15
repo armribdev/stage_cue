@@ -94,15 +94,15 @@ Future<List<File>> scanDirectoryForAudioFiles(Directory directory) async {
 
     // Utiliser listSync() qui fonctionne mieux sur Android
     try {
-      List<FileSystemEntity> entities = directory.listSync(
+      final List<FileSystemEntity> entities = directory.listSync(
         recursive: true,
         followLinks: false,
       );
 
-      List<File> allFiles = entities.whereType<File>().toList();
+      final List<File> allFiles = entities.whereType<File>().toList();
 
       // Parcourir les fichiers et trouver les fichiers audio
-      for (var file in allFiles) {
+      for (final file in allFiles) {
         try {
           if (isAudioFile(file.path)) {
             audioFiles.add(file);
@@ -138,7 +138,9 @@ Future<void> _scanDirectoryRecursive(
       return;
     }
 
-    await for (FileSystemEntity entity in directory.list(followLinks: false)) {
+    await for (final FileSystemEntity entity in directory.list(
+      followLinks: false,
+    )) {
       try {
         if (entity is File) {
           if (isAudioFile(entity.path)) {

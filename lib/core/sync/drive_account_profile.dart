@@ -41,10 +41,10 @@ class DriveAccountProfile {
   int get hashCode => Object.hash(email, displayName, photoUrl);
 
   String get label =>
-      displayName?.trim().isNotEmpty == true ? displayName!.trim() : email;
+      displayName?.trim().isNotEmpty ?? false ? displayName!.trim() : email;
 
   String get initials {
-    final source = displayName?.trim().isNotEmpty == true
+    final source = displayName?.trim().isNotEmpty ?? false
         ? displayName!.trim()
         : email;
     final parts = source.split(RegExp(r'\s+'));

@@ -17,7 +17,7 @@ class IndexedFolderLabels {
     String? safDisplayPath,
   }) {
     if (SafDirectoryBridge.isSafTreeUri(path)) {
-      final name = safDisplayName?.trim().isNotEmpty == true
+      final name = safDisplayName?.trim().isNotEmpty ?? false
           ? safDisplayName!.trim()
           : 'Dossier cloud';
       final drivePath = safDisplayPath?.trim() ?? '';
@@ -41,7 +41,7 @@ class IndexedFolderLabels {
     String? ownerEmail,
   }) {
     final resolvedPath = drivePath?.trim() ?? '';
-    final resolvedOwner = ownerEmail?.trim().isNotEmpty == true
+    final resolvedOwner = ownerEmail?.trim().isNotEmpty ?? false
         ? ownerEmail!.trim()
         : null;
 

@@ -360,7 +360,7 @@ void main() {
       final repo = MockSoundRepository();
       final useCase = MockLoadSoundsUseCase();
       when(() => repo.getSoundById(any())).thenAnswer((_) async => null);
-      when(() => repo.getSoundBoards()).thenAnswer(
+      when(repo.getSoundBoards).thenAnswer(
         (_) async => [SoundBoard(id: 1, name: 'A', createdAt: DateTime(2026))],
       );
       when(

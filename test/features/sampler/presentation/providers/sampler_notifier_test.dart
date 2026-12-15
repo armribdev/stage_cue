@@ -68,7 +68,7 @@ void main() {
       final useCase = MockLoadSoundsUseCase();
       final boards = [_board(1, name: 'Scène 1'), _board(2, name: 'Scène 2')];
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => boards);
+      when(repo.getSoundBoards).thenAnswer((_) async => boards);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final n = SamplerNotifier(repo, useCase);
@@ -85,7 +85,7 @@ void main() {
       final useCase = MockLoadSoundsUseCase();
       final boards = [_board(1), _board(2), _board(3)];
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => boards);
+      when(repo.getSoundBoards).thenAnswer((_) async => boards);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final n = SamplerNotifier(repo, useCase);
@@ -100,7 +100,7 @@ void main() {
       final createdBoard = _board(1, name: 'Scène 1');
 
       var boardsCallCount = 0;
-      when(() => repo.getSoundBoards()).thenAnswer((_) async {
+      when(repo.getSoundBoards).thenAnswer((_) async {
         boardsCallCount++;
         return boardsCallCount == 1 ? [] : [createdBoard];
       });
@@ -129,7 +129,7 @@ void main() {
       final repo = MockSoundRepository();
       final useCase = MockLoadSoundsUseCase();
 
-      when(() => repo.getSoundBoards()).thenThrow(Exception('DB error'));
+      when(repo.getSoundBoards).thenThrow(Exception('DB error'));
 
       final n = SamplerNotifier(repo, useCase);
       await n.loadBoards();
@@ -142,7 +142,7 @@ void main() {
       final repo = MockSoundRepository();
       final useCase = MockLoadSoundsUseCase();
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => [_board(1)]);
+      when(repo.getSoundBoards).thenAnswer((_) async => [_board(1)]);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final n = SamplerNotifier(repo, useCase);
@@ -163,7 +163,7 @@ void main() {
       final useCase = MockLoadSoundsUseCase();
       final boards = [_board(1), _board(2)];
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => boards);
+      when(repo.getSoundBoards).thenAnswer((_) async => boards);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final n = SamplerNotifier(repo, useCase);
@@ -179,7 +179,7 @@ void main() {
       final useCase = MockLoadSoundsUseCase();
       final boards = [_board(1)];
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => boards);
+      when(repo.getSoundBoards).thenAnswer((_) async => boards);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final n = SamplerNotifier(repo, useCase);
@@ -200,7 +200,7 @@ void main() {
       final useCase = MockLoadSoundsUseCase();
       final pads = [_pad(10), _pad(11)];
 
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => [_board(1)]);
+      when(repo.getSoundBoards).thenAnswer((_) async => [_board(1)]);
       when(() => useCase.call(any())).thenAnswer((_) async => pads);
 
       final n = SamplerNotifier(repo, useCase);
@@ -239,7 +239,7 @@ void main() {
     SamplerNotifier notifierWith(ConnectivityMode mode) {
       final repo = MockSoundRepository();
       final useCase = MockLoadSoundsUseCase();
-      when(() => repo.getSoundBoards()).thenAnswer((_) async => [_board(1)]);
+      when(repo.getSoundBoards).thenAnswer((_) async => [_board(1)]);
       when(() => useCase.call(any())).thenAnswer((_) async => []);
 
       final prefs = AppPreferences()..debugSetConnectivityMode(mode);

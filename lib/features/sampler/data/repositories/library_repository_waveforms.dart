@@ -85,7 +85,7 @@ extension LibraryRepositoryWaveforms on LibraryRepository {
     var cancelled = false;
     final total = sounds.length;
     for (var i = 0; i < total; i++) {
-      if (isCancelled?.call() == true) {
+      if (isCancelled?.call() ?? false) {
         cancelled = true;
         break;
       }

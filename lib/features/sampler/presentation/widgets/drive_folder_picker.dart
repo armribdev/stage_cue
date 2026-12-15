@@ -169,7 +169,7 @@ class _DriveFolderPickerState extends State<DriveFolderPicker> {
           _homeEntries = [
             _PickerEntry.myDrive(),
             ...sharedDrives.map(_PickerEntry.sharedDrive),
-            ...sharedWithMe.map((folder) => _PickerEntry.folder(folder)),
+            ...sharedWithMe.map(_PickerEntry.folder),
           ];
           _folders = [];
           _isLoading = false;
@@ -248,9 +248,7 @@ class _DriveFolderPickerState extends State<DriveFolderPicker> {
     if (_breadcrumb.length <= 1) {
       return;
     }
-    setState(() {
-      _breadcrumb.removeLast();
-    });
+    setState(_breadcrumb.removeLast);
     _loadContent();
   }
 

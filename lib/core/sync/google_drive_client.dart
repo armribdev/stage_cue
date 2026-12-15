@@ -441,7 +441,9 @@ class GoogleDriveClient implements DriveClient {
         // Corbeille et retrait de droits comptent comme une disparition : du
         // point de vue de la bibliothèque, le fichier n'est plus là.
         final removed =
-            change.removed == true || file == null || file.trashed == true;
+            (change.removed ?? false) ||
+            file == null ||
+            (file.trashed ?? false);
 
         changes.add(
           DriveChange(

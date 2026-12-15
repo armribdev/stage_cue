@@ -243,7 +243,8 @@ extension _SamplerScreenGrid on _SamplerScreenState {
             });
           }
 
-          void Function(DragUpdateDetails)? onDragUpdate = newRowIndex == null
+          final void Function(DragUpdateDetails)? onDragUpdate =
+              newRowIndex == null
               ? null
               : (details) {
                   _lastDragGlobalOffset = details.globalPosition;
@@ -331,7 +332,7 @@ extension _SamplerScreenGrid on _SamplerScreenState {
         // « Ajouter un pad » restent visibles pendant le déplacement.
         List<Widget> previewRowCells(int rowIndex) {
           return [
-            for (final pad in visualRowMap[rowIndex] ?? [])
+            for (final pad in visualRowMap[rowIndex] ?? const <PadItem>[])
               SizedBox(
                 key: ValueKey('pad_prev_${pad.pad.id}'),
                 width: cellWidth,

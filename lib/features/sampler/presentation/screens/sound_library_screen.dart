@@ -215,9 +215,7 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
 
   Future<void> _loadTagsForSounds(List<Sound> sounds) async {
     if (sounds.isEmpty) {
-      setState(() {
-        _soundTags.clear();
-      });
+      setState(_soundTags.clear);
       return;
     }
     final entries = await Future.wait(

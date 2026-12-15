@@ -62,7 +62,7 @@ extension _SettingsSections on _SettingsScreenState {
           tooltip: 'Rafraîchir la liste des périphériques',
           framed: false,
           compact: true,
-          onPressed: _isLoadingCueDevices ? null : () => _loadCueDevices(),
+          onPressed: _isLoadingCueDevices ? null : _loadCueDevices,
           child: _isLoadingCueDevices
               ? const SizedBox(
                   width: 16,
