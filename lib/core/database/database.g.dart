@@ -8032,10 +8032,7 @@ final class $$LibrariesTableReferences
   static MultiTypedResultKey<$LibraryFoldersTable, List<LibraryFolder>>
   _libraryFoldersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.libraryFolders,
-    aliasName: $_aliasNameGenerator(
-      db.libraries.id,
-      db.libraryFolders.libraryId,
-    ),
+    aliasName: 'libraries__id__library_folders__library_id',
   );
 
   $$LibraryFoldersTableProcessedTableManager get libraryFoldersRefs {
@@ -8054,10 +8051,7 @@ final class $$LibrariesTableReferences
   _folderMembershipsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.folderMemberships,
-        aliasName: $_aliasNameGenerator(
-          db.libraries.id,
-          db.folderMemberships.libraryId,
-        ),
+        aliasName: 'libraries__id__folder_memberships__library_id',
       );
 
   $$FolderMembershipsTableProcessedTableManager get folderMembershipsRefs {
@@ -8078,7 +8072,7 @@ final class $$LibrariesTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.sounds,
-    aliasName: $_aliasNameGenerator(db.libraries.id, db.sounds.libraryId),
+    aliasName: 'libraries__id__sounds__library_id',
   );
 
   $$SoundsTableProcessedTableManager get soundsRefs {
@@ -8096,7 +8090,7 @@ final class $$LibrariesTableReferences
   static MultiTypedResultKey<$SoundBoardsTable, List<SoundBoard>>
   _soundBoardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.soundBoards,
-    aliasName: $_aliasNameGenerator(db.libraries.id, db.soundBoards.libraryId),
+    aliasName: 'libraries__id__sound_boards__library_id',
   );
 
   $$SoundBoardsTableProcessedTableManager get soundBoardsRefs {
@@ -8114,10 +8108,7 @@ final class $$LibrariesTableReferences
   static MultiTypedResultKey<$SavedMultipadsTable, List<SavedMultipad>>
   _savedMultipadsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.savedMultipads,
-    aliasName: $_aliasNameGenerator(
-      db.libraries.id,
-      db.savedMultipads.libraryId,
-    ),
+    aliasName: 'libraries__id__saved_multipads__library_id',
   );
 
   $$SavedMultipadsTableProcessedTableManager get savedMultipadsRefs {
@@ -8139,10 +8130,7 @@ final class $$LibrariesTableReferences
   _savedMultipadTombstonesRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.savedMultipadTombstones,
-        aliasName: $_aliasNameGenerator(
-          db.libraries.id,
-          db.savedMultipadTombstones.libraryId,
-        ),
+        aliasName: 'libraries__id__saved_multipad_tombstones__library_id',
       );
 
   $$SavedMultipadTombstonesTableProcessedTableManager
@@ -8992,9 +8980,7 @@ final class $$LibraryFoldersTableReferences
   );
 
   static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
-      db.libraries.createAlias(
-        $_aliasNameGenerator(db.libraryFolders.libraryId, db.libraries.id),
-      );
+      db.libraries.createAlias('library_folders__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager get libraryId {
     final $_column = $_itemColumn<int>('library_id')!;
@@ -9014,10 +9000,7 @@ final class $$LibraryFoldersTableReferences
   _folderMembershipsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.folderMemberships,
-        aliasName: $_aliasNameGenerator(
-          db.libraryFolders.id,
-          db.folderMemberships.folderId,
-        ),
+        aliasName: 'library_folders__id__folder_memberships__folder_id',
       );
 
   $$FolderMembershipsTableProcessedTableManager get folderMembershipsRefs {
@@ -9038,7 +9021,7 @@ final class $$LibraryFoldersTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.sounds,
-    aliasName: $_aliasNameGenerator(db.libraryFolders.id, db.sounds.folderId),
+    aliasName: 'library_folders__id__sounds__folder_id',
   );
 
   $$SoundsTableProcessedTableManager get soundsRefs {
@@ -9580,9 +9563,7 @@ final class $$FolderMembershipsTableReferences
   );
 
   static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
-      db.libraries.createAlias(
-        $_aliasNameGenerator(db.folderMemberships.libraryId, db.libraries.id),
-      );
+      db.libraries.createAlias('folder_memberships__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager get libraryId {
     final $_column = $_itemColumn<int>('library_id')!;
@@ -9598,13 +9579,9 @@ final class $$FolderMembershipsTableReferences
     );
   }
 
-  static $LibraryFoldersTable _folderIdTable(_$AppDatabase db) =>
-      db.libraryFolders.createAlias(
-        $_aliasNameGenerator(
-          db.folderMemberships.folderId,
-          db.libraryFolders.id,
-        ),
-      );
+  static $LibraryFoldersTable _folderIdTable(_$AppDatabase db) => db
+      .libraryFolders
+      .createAlias('folder_memberships__folder_id__library_folders__id');
 
   $$LibraryFoldersTableProcessedTableManager get folderId {
     final $_column = $_itemColumn<int>('folder_id')!;
@@ -9998,8 +9975,8 @@ final class $$SoundsTableReferences
     extends BaseReferences<_$AppDatabase, $SoundsTable, Sound> {
   $$SoundsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $LibrariesTable _libraryIdTable(_$AppDatabase db) => db.libraries
-      .createAlias($_aliasNameGenerator(db.sounds.libraryId, db.libraries.id));
+  static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
+      db.libraries.createAlias('sounds__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager? get libraryId {
     final $_column = $_itemColumn<int>('library_id');
@@ -10016,9 +9993,7 @@ final class $$SoundsTableReferences
   }
 
   static $LibraryFoldersTable _folderIdTable(_$AppDatabase db) =>
-      db.libraryFolders.createAlias(
-        $_aliasNameGenerator(db.sounds.folderId, db.libraryFolders.id),
-      );
+      db.libraryFolders.createAlias('sounds__folder_id__library_folders__id');
 
   $$LibraryFoldersTableProcessedTableManager? get folderId {
     final $_column = $_itemColumn<int>('folder_id');
@@ -10037,7 +10012,7 @@ final class $$SoundsTableReferences
   static MultiTypedResultKey<$PadSoundsTable, List<PadSound>>
   _padSoundsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.padSounds,
-    aliasName: $_aliasNameGenerator(db.sounds.id, db.padSounds.soundId),
+    aliasName: 'sounds__id__pad_sounds__sound_id',
   );
 
   $$PadSoundsTableProcessedTableManager get padSoundsRefs {
@@ -10059,10 +10034,7 @@ final class $$SoundsTableReferences
   _savedMultipadSoundsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.savedMultipadSounds,
-        aliasName: $_aliasNameGenerator(
-          db.sounds.id,
-          db.savedMultipadSounds.soundId,
-        ),
+        aliasName: 'sounds__id__saved_multipad_sounds__sound_id',
       );
 
   $$SavedMultipadSoundsTableProcessedTableManager get savedMultipadSoundsRefs {
@@ -10082,7 +10054,7 @@ final class $$SoundsTableReferences
   static MultiTypedResultKey<$SoundTagsTable, List<SoundTag>>
   _soundTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.soundTags,
-    aliasName: $_aliasNameGenerator(db.sounds.id, db.soundTags.soundId),
+    aliasName: 'sounds__id__sound_tags__sound_id',
   );
 
   $$SoundTagsTableProcessedTableManager get soundTagsRefs {
@@ -10100,7 +10072,7 @@ final class $$SoundsTableReferences
   static MultiTypedResultKey<$SoundAutoTagsTable, List<SoundAutoTag>>
   _soundAutoTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.soundAutoTags,
-    aliasName: $_aliasNameGenerator(db.sounds.id, db.soundAutoTags.soundId),
+    aliasName: 'sounds__id__sound_auto_tags__sound_id',
   );
 
   $$SoundAutoTagsTableProcessedTableManager get soundAutoTagsRefs {
@@ -11133,9 +11105,7 @@ final class $$SoundBoardsTableReferences
   $$SoundBoardsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
-      db.libraries.createAlias(
-        $_aliasNameGenerator(db.soundBoards.libraryId, db.libraries.id),
-      );
+      db.libraries.createAlias('sound_boards__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager? get libraryId {
     final $_column = $_itemColumn<int>('library_id');
@@ -11155,7 +11125,7 @@ final class $$SoundBoardsTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.pads,
-    aliasName: $_aliasNameGenerator(db.soundBoards.id, db.pads.boardId),
+    aliasName: 'sound_boards__id__pads__board_id',
   );
 
   $$PadsTableProcessedTableManager get padsRefs {
@@ -11863,8 +11833,8 @@ final class $$PadsTableReferences
     extends BaseReferences<_$AppDatabase, $PadsTable, Pad> {
   $$PadsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $SoundBoardsTable _boardIdTable(_$AppDatabase db) => db.soundBoards
-      .createAlias($_aliasNameGenerator(db.pads.boardId, db.soundBoards.id));
+  static $SoundBoardsTable _boardIdTable(_$AppDatabase db) =>
+      db.soundBoards.createAlias('pads__board_id__sound_boards__id');
 
   $$SoundBoardsTableProcessedTableManager get boardId {
     final $_column = $_itemColumn<int>('board_id')!;
@@ -11883,7 +11853,7 @@ final class $$PadsTableReferences
   static MultiTypedResultKey<$PadSoundsTable, List<PadSound>>
   _padSoundsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.padSounds,
-    aliasName: $_aliasNameGenerator(db.pads.id, db.padSounds.padId),
+    aliasName: 'pads__id__pad_sounds__pad_id',
   );
 
   $$PadSoundsTableProcessedTableManager get padSoundsRefs {
@@ -12354,7 +12324,7 @@ final class $$PadSoundsTableReferences
   $$PadSoundsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $PadsTable _padIdTable(_$AppDatabase db) =>
-      db.pads.createAlias($_aliasNameGenerator(db.padSounds.padId, db.pads.id));
+      db.pads.createAlias('pad_sounds__pad_id__pads__id');
 
   $$PadsTableProcessedTableManager get padId {
     final $_column = $_itemColumn<int>('pad_id')!;
@@ -12370,9 +12340,8 @@ final class $$PadSoundsTableReferences
     );
   }
 
-  static $SoundsTable _soundIdTable(_$AppDatabase db) => db.sounds.createAlias(
-    $_aliasNameGenerator(db.padSounds.soundId, db.sounds.id),
-  );
+  static $SoundsTable _soundIdTable(_$AppDatabase db) =>
+      db.sounds.createAlias('pad_sounds__sound_id__sounds__id');
 
   $$SoundsTableProcessedTableManager get soundId {
     final $_column = $_itemColumn<int>('sound_id')!;
@@ -12751,9 +12720,7 @@ final class $$SavedMultipadsTableReferences
   );
 
   static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
-      db.libraries.createAlias(
-        $_aliasNameGenerator(db.savedMultipads.libraryId, db.libraries.id),
-      );
+      db.libraries.createAlias('saved_multipads__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager? get libraryId {
     final $_column = $_itemColumn<int>('library_id');
@@ -12776,10 +12743,7 @@ final class $$SavedMultipadsTableReferences
   _savedMultipadSoundsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.savedMultipadSounds,
-        aliasName: $_aliasNameGenerator(
-          db.savedMultipads.id,
-          db.savedMultipadSounds.multipadId,
-        ),
+        aliasName: 'saved_multipads__id__saved_multipad_sounds__multipad_id',
       );
 
   $$SavedMultipadSoundsTableProcessedTableManager get savedMultipadSoundsRefs {
@@ -13250,13 +13214,9 @@ final class $$SavedMultipadSoundsTableReferences
     super.$_typedResult,
   );
 
-  static $SavedMultipadsTable _multipadIdTable(_$AppDatabase db) =>
-      db.savedMultipads.createAlias(
-        $_aliasNameGenerator(
-          db.savedMultipadSounds.multipadId,
-          db.savedMultipads.id,
-        ),
-      );
+  static $SavedMultipadsTable _multipadIdTable(_$AppDatabase db) => db
+      .savedMultipads
+      .createAlias('saved_multipad_sounds__multipad_id__saved_multipads__id');
 
   $$SavedMultipadsTableProcessedTableManager get multipadId {
     final $_column = $_itemColumn<int>('multipad_id')!;
@@ -13272,9 +13232,8 @@ final class $$SavedMultipadSoundsTableReferences
     );
   }
 
-  static $SoundsTable _soundIdTable(_$AppDatabase db) => db.sounds.createAlias(
-    $_aliasNameGenerator(db.savedMultipadSounds.soundId, db.sounds.id),
-  );
+  static $SoundsTable _soundIdTable(_$AppDatabase db) =>
+      db.sounds.createAlias('saved_multipad_sounds__sound_id__sounds__id');
 
   $$SoundsTableProcessedTableManager get soundId {
     final $_column = $_itemColumn<int>('sound_id')!;
@@ -13642,13 +13601,8 @@ final class $$SavedMultipadTombstonesTableReferences
     super.$_typedResult,
   );
 
-  static $LibrariesTable _libraryIdTable(_$AppDatabase db) =>
-      db.libraries.createAlias(
-        $_aliasNameGenerator(
-          db.savedMultipadTombstones.libraryId,
-          db.libraries.id,
-        ),
-      );
+  static $LibrariesTable _libraryIdTable(_$AppDatabase db) => db.libraries
+      .createAlias('saved_multipad_tombstones__library_id__libraries__id');
 
   $$LibrariesTableProcessedTableManager get libraryId {
     final $_column = $_itemColumn<int>('library_id')!;
@@ -13951,10 +13905,7 @@ final class $$TagCategoriesTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.tagItems,
-    aliasName: $_aliasNameGenerator(
-      db.tagCategories.id,
-      db.tagItems.categoryId,
-    ),
+    aliasName: 'tag_categories__id__tags__category_id',
   );
 
   $$TagItemsTableProcessedTableManager get tagItemsRefs {
@@ -14249,9 +14200,7 @@ final class $$TagItemsTableReferences
   $$TagItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $TagCategoriesTable _categoryIdTable(_$AppDatabase db) =>
-      db.tagCategories.createAlias(
-        $_aliasNameGenerator(db.tagItems.categoryId, db.tagCategories.id),
-      );
+      db.tagCategories.createAlias('tags__category_id__tag_categories__id');
 
   $$TagCategoriesTableProcessedTableManager get categoryId {
     final $_column = $_itemColumn<int>('category_id')!;
@@ -14270,7 +14219,7 @@ final class $$TagItemsTableReferences
   static MultiTypedResultKey<$SoundTagsTable, List<SoundTag>>
   _soundTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.soundTags,
-    aliasName: $_aliasNameGenerator(db.tagItems.id, db.soundTags.tagId),
+    aliasName: 'tags__id__sound_tags__tag_id',
   );
 
   $$SoundTagsTableProcessedTableManager get soundTagsRefs {
@@ -14288,7 +14237,7 @@ final class $$TagItemsTableReferences
   static MultiTypedResultKey<$SoundAutoTagsTable, List<SoundAutoTag>>
   _soundAutoTagsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.soundAutoTags,
-    aliasName: $_aliasNameGenerator(db.tagItems.id, db.soundAutoTags.tagId),
+    aliasName: 'tags__id__sound_auto_tags__tag_id',
   );
 
   $$SoundAutoTagsTableProcessedTableManager get soundAutoTagsRefs {
@@ -14306,7 +14255,7 @@ final class $$TagItemsTableReferences
   static MultiTypedResultKey<$TagAliasesTable, List<TagAliase>>
   _tagAliasesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.tagAliases,
-    aliasName: $_aliasNameGenerator(db.tagItems.id, db.tagAliases.tagId),
+    aliasName: 'tags__id__tag_aliases__tag_id',
   );
 
   $$TagAliasesTableProcessedTableManager get tagAliasesRefs {
@@ -14851,9 +14800,8 @@ final class $$SoundTagsTableReferences
     extends BaseReferences<_$AppDatabase, $SoundTagsTable, SoundTag> {
   $$SoundTagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $SoundsTable _soundIdTable(_$AppDatabase db) => db.sounds.createAlias(
-    $_aliasNameGenerator(db.soundTags.soundId, db.sounds.id),
-  );
+  static $SoundsTable _soundIdTable(_$AppDatabase db) =>
+      db.sounds.createAlias('sound_tags__sound_id__sounds__id');
 
   $$SoundsTableProcessedTableManager get soundId {
     final $_column = $_itemColumn<int>('sound_id')!;
@@ -14869,8 +14817,8 @@ final class $$SoundTagsTableReferences
     );
   }
 
-  static $TagItemsTable _tagIdTable(_$AppDatabase db) => db.tagItems
-      .createAlias($_aliasNameGenerator(db.soundTags.tagId, db.tagItems.id));
+  static $TagItemsTable _tagIdTable(_$AppDatabase db) =>
+      db.tagItems.createAlias('sound_tags__tag_id__tags__id');
 
   $$TagItemsTableProcessedTableManager get tagId {
     final $_column = $_itemColumn<int>('tag_id')!;
@@ -15223,9 +15171,8 @@ final class $$SoundAutoTagsTableReferences
     super.$_typedResult,
   );
 
-  static $SoundsTable _soundIdTable(_$AppDatabase db) => db.sounds.createAlias(
-    $_aliasNameGenerator(db.soundAutoTags.soundId, db.sounds.id),
-  );
+  static $SoundsTable _soundIdTable(_$AppDatabase db) =>
+      db.sounds.createAlias('sound_auto_tags__sound_id__sounds__id');
 
   $$SoundsTableProcessedTableManager get soundId {
     final $_column = $_itemColumn<int>('sound_id')!;
@@ -15242,9 +15189,7 @@ final class $$SoundAutoTagsTableReferences
   }
 
   static $TagItemsTable _tagIdTable(_$AppDatabase db) =>
-      db.tagItems.createAlias(
-        $_aliasNameGenerator(db.soundAutoTags.tagId, db.tagItems.id),
-      );
+      db.tagItems.createAlias('sound_auto_tags__tag_id__tags__id');
 
   $$TagItemsTableProcessedTableManager get tagId {
     final $_column = $_itemColumn<int>('tag_id')!;
@@ -15608,8 +15553,8 @@ final class $$TagAliasesTableReferences
     extends BaseReferences<_$AppDatabase, $TagAliasesTable, TagAliase> {
   $$TagAliasesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $TagItemsTable _tagIdTable(_$AppDatabase db) => db.tagItems
-      .createAlias($_aliasNameGenerator(db.tagAliases.tagId, db.tagItems.id));
+  static $TagItemsTable _tagIdTable(_$AppDatabase db) =>
+      db.tagItems.createAlias('tag_aliases__tag_id__tags__id');
 
   $$TagItemsTableProcessedTableManager get tagId {
     final $_column = $_itemColumn<int>('tag_id')!;
