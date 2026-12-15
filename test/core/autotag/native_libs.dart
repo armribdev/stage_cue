@@ -15,14 +15,12 @@ String? soloudNativeSkipReason() {
   final dir = _builtPluginDir();
   if (Platform.isWindows && dir != null) {
     // Les dépendances (ogg.dll, vorbis.dll…) se résolvent par le PATH du processus.
-    final name = 'PATH'.toNativeUtf16();
-    final value = '$dir;${Platform.environment['PATH'] ?? ''}'.toNativeUtf16();
-    try {
-      win32.SetEnvironmentVariable(name, value);
-    } finally {
-      calloc.free(name);
-      calloc.free(value);
-    }
+    using((arena) {
+      win32.SetEnvironmentVariable(
+        arena.pcwstr('PATH'),
+        arena.pcwstr('$dir;${Platform.environment['PATH'] ?? ''}'),
+      );
+    });
   }
   try {
     if (Platform.isWindows) {

@@ -68,7 +68,19 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   Fait le 2026-12-15 : montées sans risque (crypto, drift/drift_dev 2.34, http, path_provider, shared_preferences,
   unorm_dart, uuid) ; `database.g.dart` régénéré, analyse à 0 issue, tests verts. Reste : audio (`flutter_soloud` 4.0→4.1.7
   dans la contrainte, `flutter_onnxruntime` 1.10, `media_kit`) et les sauts majeurs (`google_sign_in*`, `file_picker`,
-  `flutter_secure_storage`, `permission_handler`, `package_info_plus`, `googleapis`).
+  `flutter_secure_storage`, `googleapis`).
+  Fait le 2026-12-15 : `permission_handler` 13 (*pas essayé sur Android*) et la chaîne `package_info_plus` 10 /
+  `win32` 6 / `file_picker` 13 (montent ensemble). Code adapté : `win32` typé (`HWND`, `PCWSTR`, `Win32Result`) dans
+  `app.dart`, `disk_space.dart`, `native_libs.dart` ; `FilePicker` statique, `saveFile` rend une `Uri`, extensions via
+  `*Options.saveExtensions`. Analyse à 0 issue, tests verts. *Reste à valider par toi, sous Windows : plein écran
+  (Mode Spectacle : barre des tâches masquée puis rétablie), export des logs (enregistrer sous), choix d'un dossier
+  local ; le test d'espace disque n'est pas couvert.* `getDirectoryPath` est déprécié mais gardé (renvoie un chemin,
+  `pickDirectory` une `Uri` `content://` sur Android).
+  Fait le 2026-12-15 : `flutter_secure_storage` 11 (options par défaut seules, aucun paramètre retiré utilisé ;
+  *pas essayé sur appareil : relire les jetons Drive après mise à jour*), `flutter_onnxruntime` 1.10, drift 2.36 et
+  `flutter pub upgrade` (`database.g.dart` régénéré). Analyse à 0 issue, tests verts. *Reste à valider par toi : analyse
+  auto des tags à l'oreille/à l'écran.* Reste : `google_sign_in*` + `googleapis` (montée en bloc, `google_drive_authenticator.dart` à réécrire pour l'API 7, essai sur appareil requis) ; `media_kit` est à jour.
+
 - [x] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés.** Oui, aucun
   n'est à retirer : `google_sign_in` sert l'authentificateur mobile/macOS (`google_drive_client.dart`),
   `google_sign_in_all_platforms` celui de Windows/Linux (`google_drive_desktop_auth.dart`).

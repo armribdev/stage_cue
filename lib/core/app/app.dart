@@ -364,7 +364,7 @@ class _SoundboardAppState extends State<SoundboardApp>
     // d'où le trou à la hauteur de la barre. On retire ces styles avant
     // de redimensionner, comme le fait le SetFullScreen natif du plugin.
     if (hwnd != null) {
-      final style = win32.GetWindowLongPtr(hwnd, win32.GWL_STYLE);
+      final style = win32.GetWindowLongPtr(hwnd, win32.GWL_STYLE).value;
       _windowStyleBeforeFullScreen = style;
       win32.SetWindowLongPtr(
         hwnd,
@@ -396,23 +396,23 @@ class _SoundboardAppState extends State<SoundboardApp>
     await windowManager.setTitleBarStyle(TitleBarStyle.normal);
   }
 
-  int? _mainWindowHandle() {
-    final classNamePtr = 'FLUTTER_RUNNER_WIN32_WINDOW'.toNativeUtf16();
-    try {
-      final hwnd = win32.FindWindow(classNamePtr, nullptr);
-      return hwnd == 0 ? null : hwnd;
-    } finally {
-      calloc.free(classNamePtr);
-    }
+  win32.HWND? _mainWindowHandle() {
+    return using((arena) {
+      final hwnd = win32.FindWindow(
+        arena.pcwstr('FLUTTER_RUNNER_WIN32_WINDOW'),
+        null,
+      ).value;
+      return hwnd.address == 0 ? null : hwnd;
+    });
   }
 
   /// Recalcule la zone non cliente après un changement de style (`GWL_STYLE`)
   /// sans déplacer/redimensionner la fenêtre — requis par Win32 pour que le
   /// nouveau style prenne effet visuellement.
-  void _forceFrameRefresh(int hwnd) {
+  void _forceFrameRefresh(win32.HWND hwnd) {
     win32.SetWindowPos(
       hwnd,
-      0,
+      null,
       0,
       0,
       0,
@@ -456,15 +456,12 @@ class _SoundboardAppState extends State<SoundboardApp>
   // (`setSkipTaskbar` ne fait que retirer l'icône de la barre, pas la barre) —
   // appel Win32 direct sur la fenêtre `Shell_TrayWnd` de l'explorateur.
   void _setWindowsTaskbarVisible(bool visible) {
-    final classNamePtr = 'Shell_TrayWnd'.toNativeUtf16();
-    try {
-      final hwnd = win32.FindWindow(classNamePtr, nullptr);
-      if (hwnd != 0) {
+    using((arena) {
+      final hwnd = win32.FindWindow(arena.pcwstr('Shell_TrayWnd'), null).value;
+      if (hwnd.address != 0) {
         win32.ShowWindow(hwnd, visible ? win32.SW_SHOW : win32.SW_HIDE);
       }
-    } finally {
-      calloc.free(classNamePtr);
-    }
+    });
   }
 
   @override

@@ -18,21 +18,17 @@ Future<int?> availableDiskBytes(String path) async {
 }
 
 int? _availableDiskBytesWindows(String path) {
-  final pathPtr = path.toNativeUtf16();
-  final freeBytesAvailable = calloc<Uint64>();
-  try {
+  return using((arena) {
+    final freeBytesAvailable = arena<Uint64>();
     final ok = win32.GetDiskFreeSpaceEx(
-      pathPtr,
+      arena.pcwstr(path),
       freeBytesAvailable,
-      nullptr,
-      nullptr,
-    );
-    if (ok == 0) return null;
+      null,
+      null,
+    ).value;
+    if (!ok) return null;
     return freeBytesAvailable.value;
-  } finally {
-    calloc.free(pathPtr);
-    calloc.free(freeBytesAvailable);
-  }
+  });
 }
 
 Future<int?> _availableDiskBytesPosix(String path) async {

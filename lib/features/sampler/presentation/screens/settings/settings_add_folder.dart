@@ -260,7 +260,10 @@ extension _SettingsAddFolder on _SettingsScreenState {
   }
 
   Future<void> _addLocalDirectory() async {
-    final selectedDirectory = await FilePicker.platform.getDirectoryPath(
+    // `getDirectoryPath` (déprécié) rend un chemin ; `pickDirectory` rend une Uri
+    // `content://` sur Android, que l'indexation locale ne sait pas lire.
+    // ignore: deprecated_member_use
+    final selectedDirectory = await FilePicker.getDirectoryPath(
       dialogTitle: 'Choisir un dossier local',
     );
     if (selectedDirectory != null) {

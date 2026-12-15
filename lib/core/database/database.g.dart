@@ -8766,7 +8766,7 @@ class $$LibrariesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LibrariesTable, Library>(table),
                   $$LibrariesTableReferences(db, table, e),
                 ),
               )
@@ -8794,10 +8794,11 @@ class $$LibrariesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (libraryFoldersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          LibraryFolder
+                          LibraryFolder,
+                          $LibraryFoldersTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8808,17 +8809,16 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).libraryFoldersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                       if (folderMembershipsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          FolderMembership
+                          FolderMembership,
+                          $FolderMembershipsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8829,17 +8829,16 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).folderMembershipsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                       if (soundsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          Sound
+                          Sound,
+                          $SoundsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8850,17 +8849,16 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).soundsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                       if (soundBoardsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          SoundBoard
+                          SoundBoard,
+                          $SoundBoardsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8871,17 +8869,16 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).soundBoardsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                       if (savedMultipadsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          SavedMultipad
+                          SavedMultipad,
+                          $SavedMultipadsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8892,17 +8889,16 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).savedMultipadsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                       if (savedMultipadTombstonesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Library,
                           $LibrariesTable,
-                          SavedMultipadTombstone
+                          SavedMultipadTombstone,
+                          $SavedMultipadTombstonesTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibrariesTableReferences
@@ -8913,10 +8909,8 @@ class $$LibrariesTableTableManager
                                 table,
                                 p0,
                               ).savedMultipadTombstonesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.libraryId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'library_id',
                           typedResults: items,
                         ),
                     ];
@@ -9413,7 +9407,7 @@ class $$LibraryFoldersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$LibraryFoldersTable, LibraryFolder>(table),
                   $$LibraryFoldersTableReferences(db, table, e),
                 ),
               )
@@ -9467,10 +9461,11 @@ class $$LibraryFoldersTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (folderMembershipsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           LibraryFolder,
                           $LibraryFoldersTable,
-                          FolderMembership
+                          FolderMembership,
+                          $FolderMembershipsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibraryFoldersTableReferences
@@ -9481,17 +9476,16 @@ class $$LibraryFoldersTableTableManager
                                 table,
                                 p0,
                               ).folderMembershipsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.folderId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'folder_id',
                           typedResults: items,
                         ),
                       if (soundsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           LibraryFolder,
                           $LibraryFoldersTable,
-                          Sound
+                          Sound,
+                          $SoundsTable
                         >(
                           currentTable: table,
                           referencedTable: $$LibraryFoldersTableReferences
@@ -9502,10 +9496,8 @@ class $$LibraryFoldersTableTableManager
                                 table,
                                 p0,
                               ).soundsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.folderId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'folder_id',
                           typedResults: items,
                         ),
                     ];
@@ -9837,7 +9829,7 @@ class $$FolderMembershipsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$FolderMembershipsTable, FolderMembership>(table),
                   $$FolderMembershipsTableReferences(db, table, e),
                 ),
               )
@@ -10890,8 +10882,10 @@ class $$SoundsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$SoundsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$SoundsTable, Sound>(table),
+                  $$SoundsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback:
@@ -10959,10 +10953,11 @@ class $$SoundsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (padSoundsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Sound,
                           $SoundsTable,
-                          PadSound
+                          PadSound,
+                          $PadSoundsTable
                         >(
                           currentTable: table,
                           referencedTable: $$SoundsTableReferences
@@ -10973,17 +10968,16 @@ class $$SoundsTableTableManager
                                 table,
                                 p0,
                               ).padSoundsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.soundId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'sound_id',
                           typedResults: items,
                         ),
                       if (savedMultipadSoundsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Sound,
                           $SoundsTable,
-                          SavedMultipadSound
+                          SavedMultipadSound,
+                          $SavedMultipadSoundsTable
                         >(
                           currentTable: table,
                           referencedTable: $$SoundsTableReferences
@@ -10994,17 +10988,16 @@ class $$SoundsTableTableManager
                                 table,
                                 p0,
                               ).savedMultipadSoundsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.soundId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'sound_id',
                           typedResults: items,
                         ),
                       if (soundTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Sound,
                           $SoundsTable,
-                          SoundTag
+                          SoundTag,
+                          $SoundTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$SoundsTableReferences
@@ -11015,17 +11008,16 @@ class $$SoundsTableTableManager
                                 table,
                                 p0,
                               ).soundTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.soundId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'sound_id',
                           typedResults: items,
                         ),
                       if (soundAutoTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Sound,
                           $SoundsTable,
-                          SoundAutoTag
+                          SoundAutoTag,
+                          $SoundAutoTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$SoundsTableReferences
@@ -11036,10 +11028,8 @@ class $$SoundsTableTableManager
                                 table,
                                 p0,
                               ).soundAutoTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.soundId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'sound_id',
                           typedResults: items,
                         ),
                     ];
@@ -11501,7 +11491,7 @@ class $$SoundBoardsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SoundBoardsTable, SoundBoard>(table),
                   $$SoundBoardsTableReferences(db, table, e),
                 ),
               )
@@ -11545,18 +11535,19 @@ class $$SoundBoardsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (padsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       SoundBoard,
                       $SoundBoardsTable,
-                      Pad
+                      Pad,
+                      $PadsTable
                     >(
                       currentTable: table,
                       referencedTable: $$SoundBoardsTableReferences
                           ._padsRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$SoundBoardsTableReferences(db, table, p0).padsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.boardId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'board_id',
                       typedResults: items,
                     ),
                 ];
@@ -11776,7 +11767,16 @@ class $$WatchedPathsTableTableManager
                 addedAt: addedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$WatchedPathsTable, WatchedPath>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WatchedPathsTable,
+                    WatchedPath
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -12227,8 +12227,10 @@ class $$PadsTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) =>
-                    (e.readTable(table), $$PadsTableReferences(db, table, e)),
+                (e) => (
+                  e.readTable<$PadsTable, Pad>(table),
+                  $$PadsTableReferences(db, table, e),
+                ),
               )
               .toList(),
           prefetchHooksCallback: ({boardId = false, padSoundsRefs = false}) {
@@ -12270,14 +12272,19 @@ class $$PadsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (padSoundsRefs)
-                    await $_getPrefetchedData<Pad, $PadsTable, PadSound>(
+                    await $_getPrefetchedDataByColumns<
+                      Pad,
+                      $PadsTable,
+                      PadSound,
+                      $PadSoundsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$PadsTableReferences
                           ._padSoundsRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$PadsTableReferences(db, table, p0).padSoundsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.padId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'pad_id',
                       typedResults: items,
                     ),
                 ];
@@ -12609,7 +12616,7 @@ class $$PadSoundsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$PadSoundsTable, PadSound>(table),
                   $$PadSoundsTableReferences(db, table, e),
                 ),
               )
@@ -13095,7 +13102,7 @@ class $$SavedMultipadsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SavedMultipadsTable, SavedMultipad>(table),
                   $$SavedMultipadsTableReferences(db, table, e),
                 ),
               )
@@ -13144,10 +13151,11 @@ class $$SavedMultipadsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (savedMultipadSoundsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           SavedMultipad,
                           $SavedMultipadsTable,
-                          SavedMultipadSound
+                          SavedMultipadSound,
+                          $SavedMultipadSoundsTable
                         >(
                           currentTable: table,
                           referencedTable: $$SavedMultipadsTableReferences
@@ -13158,10 +13166,8 @@ class $$SavedMultipadsTableTableManager
                                 table,
                                 p0,
                               ).savedMultipadSoundsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.multipadId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'multipad_id',
                           typedResults: items,
                         ),
                     ];
@@ -13492,7 +13498,9 @@ class $$SavedMultipadSoundsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SavedMultipadSoundsTable, SavedMultipadSound>(
+                    table,
+                  ),
                   $$SavedMultipadSoundsTableReferences(db, table, e),
                 ),
               )
@@ -13810,7 +13818,10 @@ class $$SavedMultipadTombstonesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<
+                    $SavedMultipadTombstonesTable,
+                    SavedMultipadTombstone
+                  >(table),
                   $$SavedMultipadTombstonesTableReferences(db, table, e),
                 ),
               )
@@ -14125,7 +14136,7 @@ class $$TagCategoriesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TagCategoriesTable, TagCategory>(table),
                   $$TagCategoriesTableReferences(db, table, e),
                 ),
               )
@@ -14138,10 +14149,11 @@ class $$TagCategoriesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (tagItemsRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       TagCategory,
                       $TagCategoriesTable,
-                      TagItem
+                      TagItem,
+                      $TagItemsTable
                     >(
                       currentTable: table,
                       referencedTable: $$TagCategoriesTableReferences
@@ -14152,8 +14164,8 @@ class $$TagCategoriesTableTableManager
                             table,
                             p0,
                           ).tagItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.categoryId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'category_id',
                       typedResults: items,
                     ),
                 ];
@@ -14638,7 +14650,7 @@ class $$TagItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TagItemsTable, TagItem>(table),
                   $$TagItemsTableReferences(db, table, e),
                 ),
               )
@@ -14692,10 +14704,11 @@ class $$TagItemsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (soundTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TagItem,
                           $TagItemsTable,
-                          SoundTag
+                          SoundTag,
+                          $SoundTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$TagItemsTableReferences
@@ -14706,17 +14719,16 @@ class $$TagItemsTableTableManager
                                 table,
                                 p0,
                               ).soundTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.tagId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'tag_id',
                           typedResults: items,
                         ),
                       if (soundAutoTagsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TagItem,
                           $TagItemsTable,
-                          SoundAutoTag
+                          SoundAutoTag,
+                          $SoundAutoTagsTable
                         >(
                           currentTable: table,
                           referencedTable: $$TagItemsTableReferences
@@ -14727,17 +14739,16 @@ class $$TagItemsTableTableManager
                                 table,
                                 p0,
                               ).soundAutoTagsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.tagId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'tag_id',
                           typedResults: items,
                         ),
                       if (tagAliasesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TagItem,
                           $TagItemsTable,
-                          TagAliase
+                          TagAliase,
+                          $TagAliasesTable
                         >(
                           currentTable: table,
                           referencedTable: $$TagItemsTableReferences
@@ -14748,10 +14759,8 @@ class $$TagItemsTableTableManager
                                 table,
                                 p0,
                               ).tagAliasesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.tagId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'tag_id',
                           typedResults: items,
                         ),
                     ];
@@ -15069,7 +15078,7 @@ class $$SoundTagsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SoundTagsTable, SoundTag>(table),
                   $$SoundTagsTableReferences(db, table, e),
                 ),
               )
@@ -15457,7 +15466,7 @@ class $$SoundAutoTagsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$SoundAutoTagsTable, SoundAutoTag>(table),
                   $$SoundAutoTagsTableReferences(db, table, e),
                 ),
               )
@@ -15764,7 +15773,7 @@ class $$TagAliasesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$TagAliasesTable, TagAliase>(table),
                   $$TagAliasesTableReferences(db, table, e),
                 ),
               )

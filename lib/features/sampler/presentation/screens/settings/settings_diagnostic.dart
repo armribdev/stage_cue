@@ -141,21 +141,22 @@ extension _SettingsDiagnostic on _SettingsScreenState {
         return;
       }
       final bytes = Uint8List.fromList(utf8.encode(content));
-      final savedPath = await FilePicker.platform.saveFile(
+      final savedUri = await FilePicker.saveFile(
         dialogTitle: 'Exporter les logs',
         fileName: LogExport.suggestedFileName(DateTime.now()),
-        type: FileType.custom,
-        allowedExtensions: const ['txt'],
+        windowsOptions: const WindowsOptions(saveExtensions: ['txt']),
+        linuxOptions: const LinuxOptions(saveExtensions: ['txt']),
+        darwinOptions: const DarwinOptions(saveExtensions: ['txt']),
         bytes: bytes,
       );
       if (!mounted) return;
-      if (savedPath == null) return; // Sélecteur fermé par l'utilisateur.
+      if (savedUri == null) return; // Sélecteur fermé par l'utilisateur.
 
       // Le plugin écrit les octets lui-même sur Windows ; on ne se fie pas à
       // cette promesse pour les autres bureaux : un export « réussi » mais
       // vide serait pire qu'un échec annoncé.
       if (_isDesktopPlatform) {
-        final file = File(savedPath);
+        final file = File.fromUri(savedUri);
         if (!await file.exists() || await file.length() == 0) {
           await file.writeAsBytes(bytes);
         }
