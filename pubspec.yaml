@@ -40,12 +40,12 @@ dependencies:
   sqlite3_flutter_libs: ^0.5.41
   permission_handler: ^13.1.1
   # Synchronisation Google Drive (bibliothèque portable)
-  google_sign_in: ^6.2.2
-  googleapis: ^13.2.0
-  googleapis_auth: ^1.6.0
-  extension_google_sign_in_as_googleapis_auth: ^2.0.12
+  google_sign_in: ^7.2.0
+  googleapis: ^14.0.0
+  googleapis_auth: ^2.4.0
+  extension_google_sign_in_as_googleapis_auth: ^3.0.0
   http: ^1.2.2
-  google_sign_in_all_platforms: ^1.2.1
+  google_sign_in_all_platforms: ^2.0.3
   shared_preferences: ^2.5.3
   unorm_dart: ^0.3.2
   media_kit: ^1.2.6

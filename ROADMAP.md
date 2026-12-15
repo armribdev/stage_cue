@@ -79,7 +79,7 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   Fait le 2026-12-15 : `flutter_secure_storage` 11 (options par défaut seules, aucun paramètre retiré utilisé ;
   *pas essayé sur appareil : relire les jetons Drive après mise à jour*), `flutter_onnxruntime` 1.10, drift 2.36 et
   `flutter pub upgrade` (`database.g.dart` régénéré). Analyse à 0 issue, tests verts. *Reste à valider par toi : analyse
-  auto des tags à l'oreille/à l'écran.* Reste : `google_sign_in*` + `googleapis` (montée en bloc, `google_drive_authenticator.dart` à réécrire pour l'API 7, essai sur appareil requis) ; `media_kit` est à jour.
+  auto des tags à l'oreille/à l'écran.* Fait le 2026-12-15 : `google_sign_in` 7, `google_sign_in_all_platforms` 2, `googleapis` 14, `googleapis_auth` 2, `extension_google_sign_in_as_googleapis_auth` 3. `_MobileGoogleDriveAuthenticator` réécrit pour l'API 7 (singleton `initialize`, `authenticate` + `authorizationClient`, `clearAuthorizationToken` à la reconnexion silencieuse) ; côté Windows/Linux, `signInOffline` (déprécié) remplacé par `lightweightSignIn`. Analyse à 0 issue, tests verts, build Windows non lancé. *Reste à valider par toi : connexion et reconnexion silencieuse Drive sous Windows, puis sur Android/iOS. Android 7 exige probablement un `serverClientId` (client web) que le projet ne configure pas : à vérifier avant tout build mobile ; `googleapis` 14 → 19 non tenté.* `media_kit` est à jour.
 
 - [x] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés.** Oui, aucun
   n'est à retirer : `google_sign_in` sert l'authentificateur mobile/macOS (`google_drive_client.dart`),

@@ -146,7 +146,7 @@ class GoogleDriveDesktopAuthenticator implements DriveAuthenticator {
 
   @override
   Future<void> refreshAccountProfile() async {
-    await _signIn.signInOffline();
+    await _signIn.lightweightSignIn();
     final stored = await _loadStoredCredentials();
     if (stored == null) {
       _cachedProfile = null;
@@ -407,7 +407,7 @@ class GoogleDriveDesktopAuthenticator implements DriveAuthenticator {
 
   @override
   Future<DriveClient?> connectSilently() async {
-    await _signIn.signInOffline();
+    await _signIn.lightweightSignIn();
     final stored = await _loadStoredCredentials();
     if (stored == null) {
       return null;

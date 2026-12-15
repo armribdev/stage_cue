@@ -102,27 +102,37 @@ class GoogleDriveAuthenticator implements DriveAuthenticator {
   }
 }
 
-/// OAuth via le plugin `google_sign_in` (Android, iOS, macOS).
+/// OAuth via le plugin `google_sign_in` 7 (Android, iOS, macOS).
+///
+/// L'API 7 sépare l'authentification (qui est l'utilisateur) de l'autorisation
+/// (jeton OAuth pour des scopes) : on garde donc nous-mêmes le compte courant,
+/// et le jeton passe par `authorizationClient`.
 class _MobileGoogleDriveAuthenticator implements DriveAuthenticator {
   _MobileGoogleDriveAuthenticator({gsi.GoogleSignIn? googleSignIn})
-    : _googleSignIn =
-          googleSignIn ??
-          gsi.GoogleSignIn(
-            scopes: const [
-              drive.DriveApi.driveScope,
-              drive.DriveApi.driveFileScope,
-              drive.DriveApi.driveReadonlyScope,
-            ],
-          );
+    : _googleSignIn = googleSignIn ?? gsi.GoogleSignIn.instance;
+
+  static const _scopes = [
+    drive.DriveApi.driveScope,
+    drive.DriveApi.driveFileScope,
+    drive.DriveApi.driveReadonlyScope,
+  ];
 
   final gsi.GoogleSignIn _googleSignIn;
+
+  /// `initialize` ne doit être appelé qu'une fois par processus.
+  Future<void>? _initialized;
+
+  gsi.GoogleSignInAccount? _currentUser;
+
+  Future<void> _ensureInitialized() =>
+      _initialized ??= _googleSignIn.initialize();
 
   @override
   String? get accountEmail => accountProfile?.email;
 
   @override
   DriveAccountProfile? get accountProfile {
-    final user = _googleSignIn.currentUser;
+    final user = _currentUser;
     if (user == null) {
       return null;
     }
@@ -133,35 +143,58 @@ class _MobileGoogleDriveAuthenticator implements DriveAuthenticator {
     );
   }
 
-  Future<DriveClient?> _clientForCurrentUser() async {
-    final authClient = await _googleSignIn.authenticatedClient();
-    if (authClient == null) {
-      return null;
-    }
+  DriveClient _clientFor(gsi.GoogleSignInClientAuthorization authorization) {
+    final authClient = authorization.authClient(scopes: _scopes);
     return GoogleDriveClient(drive.DriveApi(authClient), authClient);
   }
 
   @override
   Future<DriveClient?> connect() async {
-    final account = await _googleSignIn.signIn();
-    if (account == null) {
-      return null;
+    await _ensureInitialized();
+    final gsi.GoogleSignInAccount account;
+    try {
+      account = await _googleSignIn.authenticate(scopeHint: _scopes);
+    } on gsi.GoogleSignInException catch (e) {
+      // Annulation par l'utilisateur : pas une erreur.
+      if (e.code == gsi.GoogleSignInExceptionCode.canceled) {
+        return null;
+      }
+      rethrow;
     }
-    return _clientForCurrentUser();
+    _currentUser = account;
+    final authorization = await account.authorizationClient.authorizeScopes(
+      _scopes,
+    );
+    return _clientFor(authorization);
   }
 
   @override
   Future<DriveClient?> connectSilently() async {
-    final account = await _googleSignIn.signInSilently();
+    await _ensureInitialized();
+    final account = await _googleSignIn.attemptLightweightAuthentication();
     if (account == null) {
       return null;
     }
-    // google_sign_in met en cache l'access token OAuth (~1 h) et ne le
-    // renouvelle pas de lui-même : sans purge, authenticatedClient() ré-emballe
-    // le token périmé et le premier appel Drive échoue en 401 (« Access was
-    // denied »). clearAuthCache() force l'émission silencieuse d'un token frais.
-    await account.clearAuthCache();
-    return _clientForCurrentUser();
+    _currentUser = account;
+    final authorizationClient = account.authorizationClient;
+    var authorization = await authorizationClient.authorizationForScopes(
+      _scopes,
+    );
+    if (authorization == null) {
+      // Il faudrait une interaction de l'utilisateur : pas de reconnexion
+      // silencieuse possible.
+      return null;
+    }
+    // Le jeton mis en cache (~1 h) n'est pas renouvelé de lui-même : sans purge,
+    // le premier appel Drive échoue en 401 (« Access was denied »). On l'écarte
+    // pour forcer l'émission silencieuse d'un jeton frais.
+    await authorizationClient.clearAuthorizationToken(
+      accessToken: authorization.accessToken,
+    );
+    authorization =
+        await authorizationClient.authorizationForScopes(_scopes) ??
+        authorization;
+    return _clientFor(authorization);
   }
 
   @override
@@ -171,9 +204,15 @@ class _MobileGoogleDriveAuthenticator implements DriveAuthenticator {
 
   @override
   Future<void> refreshAccountProfile() async {
-    await _googleSignIn.signInSilently();
+    await _ensureInitialized();
+    _currentUser =
+        await _googleSignIn.attemptLightweightAuthentication() ?? _currentUser;
   }
 
   @override
-  Future<void> signOut() => _googleSignIn.signOut();
+  Future<void> signOut() async {
+    await _ensureInitialized();
+    await _googleSignIn.signOut();
+    _currentUser = null;
+  }
 }
