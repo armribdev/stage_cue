@@ -124,8 +124,19 @@ class _MobileGoogleDriveAuthenticator implements DriveAuthenticator {
 
   gsi.GoogleSignInAccount? _currentUser;
 
+  /// Client OAuth « Web » exigé par `google_sign_in` 7 sur Android (le projet
+  /// n'a pas de `google-services.json`). Fourni par
+  /// `--dart-define=GOOGLE_SERVER_CLIENT_ID=…` ; ignoré hors Android.
+  static const _serverClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
+
   Future<void> _ensureInitialized() =>
-      _initialized ??= _googleSignIn.initialize();
+      _initialized ??= _googleSignIn.initialize(
+        serverClientId: Platform.isAndroid && _serverClientId.isNotEmpty
+            ? _serverClientId
+            : null,
+      );
 
   @override
   String? get accountEmail => accountProfile?.email;
