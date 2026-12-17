@@ -16,6 +16,11 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+  errors:
+    # Flutter 3.50 déprécie `package:flutter/material.dart` au profit de
+    # `material_ui`. Migration reportée : retirer cette ligne en la faisant
+    # (elle masque aussi les autres dépréciations).
+    deprecated_member_use: ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:
