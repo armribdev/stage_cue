@@ -18,7 +18,7 @@ on:
 
 # Version de Flutter partagée par tous les jobs (alignée sur le dev local).
 env:
-  FLUTTER_VERSION: '3.44.1'
+  FLUTTER_VERSION: '3.50.3'
   FLUTTER_CHANNEL: 'stable'
 
 permissions:
