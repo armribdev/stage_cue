@@ -102,7 +102,7 @@ Future<bool> _startFileLog() async {
     // En debug, un hot restart relance `main` sans fermeture propre : le
     // marqueur y produirait un faux positif à chaque itération.
     if (kDebugMode) return false;
-    return LogSession.markStarted(directory);
+    return await LogSession.markStarted(directory);
   } catch (e) {
     AppLog.warn('Journal fichier indisponible : $e');
     return false;
