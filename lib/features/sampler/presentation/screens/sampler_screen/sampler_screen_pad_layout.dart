@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -14,7 +13,7 @@ extension _SamplerScreenPadLayout on _SamplerScreenState {
     }
     _dropTarget = (rowIndex: rowIndex, position: position);
     if (_editDragUiReady) {
-      setState(() {});
+      _rebuild(() {});
     }
   }
 
@@ -157,7 +156,7 @@ extension _SamplerScreenPadLayout on _SamplerScreenState {
       excludePadId: padId,
     );
 
-    setState(() {
+    _rebuild(() {
       _draggingPadId = null;
       _dropTarget = null;
       _lastDragGlobalOffset = null;
@@ -308,7 +307,7 @@ extension _SamplerScreenPadLayout on _SamplerScreenState {
   }
 
   void _applyPerformanceMode() {
-    setState(() {
+    _rebuild(() {
       _isPerformanceMode = !_isPerformanceMode;
       // Une bascule pendant un drag laisserait un état de glisser orphelin.
       if (_isPerformanceMode) {
@@ -334,7 +333,7 @@ extension _SamplerScreenPadLayout on _SamplerScreenState {
     );
     if (!onStage) return;
 
-    setState(() => _highlightedPadId = padId);
+    _rebuild(() => _highlightedPadId = padId);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _highlightedPadId != padId) return;
@@ -348,7 +347,7 @@ extension _SamplerScreenPadLayout on _SamplerScreenState {
     unawaited(
       Future<void>.delayed(_padEmphasisDuration, () {
         if (!mounted || _highlightedPadId != padId) return;
-        setState(() => _highlightedPadId = null);
+        _rebuild(() => _highlightedPadId = null);
       }),
     );
   }

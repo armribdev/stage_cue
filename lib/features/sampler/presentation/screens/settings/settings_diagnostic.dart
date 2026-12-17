@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -124,7 +123,7 @@ extension _SettingsDiagnostic on _SettingsScreenState {
         // Ignoré : voir ci-dessus.
       }
     }
-    if (mounted) setState(() => _logDiskBytes = total);
+    if (mounted) _rebuild(() => _logDiskBytes = total);
   }
 
   /// Concatène les fichiers de journal en un seul `.txt` daté et le sauvegarde
@@ -132,7 +131,7 @@ extension _SettingsDiagnostic on _SettingsScreenState {
   /// erreur : aucun message.
   Future<void> _exportLogs() async {
     if (_isDiagnosticBusy) return;
-    setState(() => _isDiagnosticBusy = true);
+    _rebuild(() => _isDiagnosticBusy = true);
     try {
       final content = await LogExport.buildFullExport();
       if (!mounted) return;
@@ -172,13 +171,13 @@ extension _SettingsDiagnostic on _SettingsScreenState {
         copyable: true,
       );
     } finally {
-      if (mounted) setState(() => _isDiagnosticBusy = false);
+      if (mounted) _rebuild(() => _isDiagnosticBusy = false);
     }
   }
 
   Future<void> _copyLogsToClipboard() async {
     if (_isDiagnosticBusy) return;
-    setState(() => _isDiagnosticBusy = true);
+    _rebuild(() => _isDiagnosticBusy = true);
     try {
       final text = await LogExport.tail(lineCount: _kClipboardLineCount);
       if (!mounted) return;
@@ -198,7 +197,7 @@ extension _SettingsDiagnostic on _SettingsScreenState {
         copyable: true,
       );
     } finally {
-      if (mounted) setState(() => _isDiagnosticBusy = false);
+      if (mounted) _rebuild(() => _isDiagnosticBusy = false);
     }
   }
 

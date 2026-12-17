@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -29,12 +28,12 @@ extension _SoundPickerNavigation on _SoundPickerOverlayState {
         duration: Duration.zero,
         alignmentPolicy: policy,
       );
-      setState(() => _selectedIndex = next);
+      _rebuild(() => _selectedIndex = next);
       return;
     }
 
     _preScrollToIndex(next, delta);
-    setState(() => _selectedIndex = next);
+    _rebuild(() => _selectedIndex = next);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final lateCtx = _itemKey(next).currentContext;
       if (lateCtx == null) return;

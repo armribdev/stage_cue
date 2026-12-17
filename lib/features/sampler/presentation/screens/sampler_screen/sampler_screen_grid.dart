@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -239,7 +238,7 @@ extension _SamplerScreenGrid on _SamplerScreenState {
               if (!mounted || _draggingPadId != padItem.pad.id) {
                 return;
               }
-              setState(() => _editDragUiReady = true);
+              _rebuild(() => _editDragUiReady = true);
             });
           }
 

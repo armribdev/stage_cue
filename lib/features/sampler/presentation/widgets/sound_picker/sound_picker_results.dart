@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -157,7 +156,7 @@ extension _SoundPickerResults on _SoundPickerOverlayState {
           canRequestFocus: false,
           hoverColor: _hoverMovesSelection ? Colors.transparent : null,
           onTap: () {
-            setState(() => _selectedIndex = index);
+            _rebuild(() => _selectedIndex = index);
             switch (widget.mode) {
               case QuickSearchMode():
                 // Mode Spectacle : un clic ne fait que sélectionner (un clic de
@@ -279,7 +278,7 @@ extension _SoundPickerResults on _SoundPickerOverlayState {
     if (!_hoverMovesSelection) return child;
     return MouseRegion(
       onHover: (_) {
-        if (_selectedIndex != index) setState(() => _selectedIndex = index);
+        if (_selectedIndex != index) _rebuild(() => _selectedIndex = index);
       },
       child: child,
     );
@@ -315,7 +314,7 @@ extension _SoundPickerResults on _SoundPickerOverlayState {
           canRequestFocus: false,
           hoverColor: _hoverMovesSelection ? Colors.transparent : null,
           onTap: () {
-            setState(() => _selectedIndex = index);
+            _rebuild(() => _selectedIndex = index);
             if (_isQuickSearch && widget.notifier.isLiveSessionActive) return;
             unawaited(_activateSavedMultipad(saved));
           },

@@ -249,6 +249,10 @@ const _overlayMaxWidth = 720.0;
 const _maxVisibleTags = 3;
 
 class _SoundPickerOverlayState extends State<SoundPickerOverlay> {
+  /// Relais de [setState] pour les extensions des fichiers `part` : l'appel direct
+  /// d'une extension lève invalid_use_of_protected_member.
+  void _rebuild(VoidCallback change) => setState(change);
+
   final _controller = TextEditingController();
   late final FocusNode _focusNode;
   final _scrollController = ScrollController();

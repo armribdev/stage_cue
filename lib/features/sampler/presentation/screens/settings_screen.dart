@@ -123,6 +123,10 @@ const _kExportLogsAction = 'export-logs';
 const _kCopyLogsAction = 'copy-logs';
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  /// Relais de [setState] pour les extensions des fichiers `part` : l'appel direct
+  /// d'une extension lève invalid_use_of_protected_member.
+  void _rebuild(VoidCallback change) => setState(change);
+
   List<db.WatchedPath> _watchedPaths = [];
   List<domain.Library> _libraries = [];
   List<db.Sound> _sounds = [];

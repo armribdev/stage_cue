@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -17,7 +16,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 120), () {
       if (!mounted) return;
-      setState(() {
+      _rebuild(() {
         _query = value;
         _selectedIndex = 0;
       });
@@ -30,7 +29,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
   void _clearQuery() {
     _searchDebounce?.cancel();
     _controller.clear();
-    setState(() {
+    _rebuild(() {
       _query = '';
       _selectedIndex = 0;
     });
@@ -60,7 +59,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
     final norm = normalizeForSearch(value);
     _tagToken = norm;
     if (norm.isEmpty) {
-      if (mounted) setState(() => _tagMatchSetsPerToken = const []);
+      if (mounted) _rebuild(() => _tagMatchSetsPerToken = const []);
       return;
     }
     final tokens = value
@@ -74,7 +73,7 @@ extension _SoundPickerSearch on _SoundPickerOverlayState {
       queries.map((t) => widget.notifier.findSoundIdsByTagQuery(t)),
     );
     if (!mounted || _tagToken != norm) return;
-    setState(() => _tagMatchSetsPerToken = sets);
+    _rebuild(() => _tagMatchSetsPerToken = sets);
   }
 
   // ── Résultats ─────────────────────────────────────────────────────────────

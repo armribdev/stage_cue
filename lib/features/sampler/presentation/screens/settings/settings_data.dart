@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -10,13 +9,13 @@ extension _SettingsData on _SettingsScreenState {
   Future<void> _loadAppVersion() async {
     final packageInfo = await PackageInfo.fromPlatform();
     if (!mounted) return;
-    setState(() => _appVersion = packageInfo.version);
+    _rebuild(() => _appVersion = packageInfo.version);
   }
 
   /// Énumère les périphériques de sortie de pré-écoute (cue).
   Future<void> _loadCueDevices() async {
     if (!CueAudioService.isSupported) return;
-    setState(() => _isLoadingCueDevices = true);
+    _rebuild(() => _isLoadingCueDevices = true);
     var devices = CueAudioService.instance.cachedDevices;
     try {
       devices = await CueAudioService.instance.refreshDevices();
@@ -24,7 +23,7 @@ extension _SettingsData on _SettingsScreenState {
       AudioLoadLog.cueDevicesEnumerationFailed(e);
     }
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _cueDevices = devices;
       _cueDevicesLoaded = true;
       _isLoadingCueDevices = false;
@@ -85,7 +84,7 @@ extension _SettingsData on _SettingsScreenState {
         .get();
 
     if (mounted) {
-      setState(() {
+      _rebuild(() {
         _watchedPaths = watchedPaths;
       });
     }
@@ -95,7 +94,7 @@ extension _SettingsData on _SettingsScreenState {
     if (!mounted) return;
     final showSkeleton = _isInitialLoad;
     if (showSkeleton) {
-      setState(() {
+      _rebuild(() {
         _isLoading = true;
       });
     }
@@ -125,7 +124,7 @@ extension _SettingsData on _SettingsScreenState {
       }
 
       if (!mounted) return;
-      setState(() {
+      _rebuild(() {
         _watchedPaths = watchedPaths;
         _libraries = libraries;
         _sounds = sounds;
@@ -139,7 +138,7 @@ extension _SettingsData on _SettingsScreenState {
       unawaited(_loadOfflineCounts());
     } catch (e) {
       if (!mounted) return;
-      setState(() {
+      _rebuild(() {
         _isLoading = false;
         _isInitialLoad = false;
       });
@@ -161,7 +160,7 @@ extension _SettingsData on _SettingsScreenState {
     }
 
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _sounds = sounds;
       _dbSize = dbSize;
     });

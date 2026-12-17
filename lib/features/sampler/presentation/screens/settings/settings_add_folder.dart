@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -20,7 +19,7 @@ extension _SettingsAddFolder on _SettingsScreenState {
     try {
       final pickResult = await SafDirectoryBridge.pickDirectory();
       if (pickResult != null) {
-        setState(() {
+        _rebuild(() {
           _safFolderInfo[pickResult.uri] = pickResult.treeInfo;
         });
 
@@ -117,7 +116,7 @@ extension _SettingsAddFolder on _SettingsScreenState {
       return;
     }
 
-    setState(() {
+    _rebuild(() {
       _safFolderInfo.addAll(infoByUri);
     });
   }
@@ -163,7 +162,7 @@ extension _SettingsAddFolder on _SettingsScreenState {
         library,
       );
       if (!mounted) return;
-      setState(() => _offlineCounts[library.id] = counts);
+      _rebuild(() => _offlineCounts[library.id] = counts);
     } catch (_) {
       // Indicateur best-effort : on ignore les erreurs (dossier illisible…).
     }

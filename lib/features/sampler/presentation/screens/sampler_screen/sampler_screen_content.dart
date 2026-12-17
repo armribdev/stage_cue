@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -266,7 +265,7 @@ extension _SamplerScreenContent on _SamplerScreenState {
       isAdvanced: _isMusicRegieAdvanced,
       isDesktop: context.prefersDesktopUi,
       onAdvancedChanged: (isAdvanced) =>
-          setState(() => _isMusicRegieAdvanced = isAdvanced),
+          _rebuild(() => _isMusicRegieAdvanced = isAdvanced),
       onChooseMusic: () => unawaited(_openMusicPicker()),
       onChooseMusicToPlay: () => unawaited(_openMusicPickerToPlay()),
       onTogglePlayPause: () =>
@@ -289,7 +288,7 @@ extension _SamplerScreenContent on _SamplerScreenState {
           ? null
           : (height) {
               if ((height - _musicRegieOccupiedHeight).abs() < 0.5) return;
-              setState(() => _musicRegieOccupiedHeight = height);
+              _rebuild(() => _musicRegieOccupiedHeight = height);
             },
     );
   }

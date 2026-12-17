@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -36,7 +35,7 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
         key: ValueKey('multipad-${multipad.id}'),
         notifier: widget.notifier,
         saved: multipad,
-        onDirtyChanged: (dirty) => setState(() => _editDirty = dirty),
+        onDirtyChanged: (dirty) => _rebuild(() => _editDirty = dirty),
         onSaved: () => unawaited(_afterMultipadSave()),
         onDeleted: () => unawaited(_afterMultipadDelete()),
       );
@@ -92,13 +91,13 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
         onSkip: _unprocessedOnly && shown.length > 1
             ? () => _skipToNext(shown)
             : null,
-        onDirtyChanged: (dirty) => setState(() => _editDirty = dirty),
+        onDirtyChanged: (dirty) => _rebuild(() => _editDirty = dirty),
         onMarkedUnprocessed: () => unawaited(_adoptRefreshedSnapshot()),
         // Le favori est déjà en base et dans l'instantané en mémoire : on met à
         // jour le son édité (sinon une recréation du formulaire relirait
         // l'ancien état) et la liste (filtre « favoris », tri).
         onFavoriteChanged: (isFavorite) {
-          setState(
+          _rebuild(
             () => _editingSound = edited.copyWith(isFavorite: isFavorite),
           );
           unawaited(_adoptRefreshedSnapshot(refresh: false));
@@ -223,7 +222,7 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
       return InkWell(
         canRequestFocus: false,
         onTap: () {
-          setState(() {
+          _rebuild(() {
             _typeFilter = type;
             _selectedIndex = 0;
           });
@@ -299,7 +298,7 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
           active: _favoritesOnly,
           flat: true,
           onPressed: () {
-            setState(() {
+            _rebuild(() {
               _favoritesOnly = !_favoritesOnly;
               _selectedIndex = 0;
             });
@@ -314,7 +313,7 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
           active: _effectiveLocalOnly,
           flat: true,
           onPressed: () {
-            setState(() {
+            _rebuild(() {
               _localOnly = !_localOnly;
               _selectedIndex = 0;
             });
@@ -392,7 +391,7 @@ extension _SoundPickerLayout on _SoundPickerOverlayState {
         tooltip: 'Filtrer par dossier source',
         position: PopupMenuPosition.under,
         onSelected: (choice) {
-          setState(() {
+          _rebuild(() {
             _sourceFolderFilter = choice.folder;
             _selectedIndex = 0;
           });

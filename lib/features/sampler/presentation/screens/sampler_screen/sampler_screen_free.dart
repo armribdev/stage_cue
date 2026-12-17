@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // Méthodes d'une extension du State dans le même `part` : l'avertissement ne
 // vise pas un vrai mauvais usage.
 

@@ -75,6 +75,10 @@ const double _padScrollAlignment = 0.28;
 const Duration _addSlotTransitionDuration = Duration(milliseconds: 240);
 
 class _SamplerScreenState extends State<SamplerScreen> {
+  /// Relais de [setState] pour les extensions des fichiers `part` : l'appel direct
+  /// d'une extension lève invalid_use_of_protected_member.
+  void _rebuild(VoidCallback change) => setState(change);
+
   late final SamplerNotifier _notifier;
   late final db.AppDatabase _database;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();

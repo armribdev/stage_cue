@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -171,7 +170,7 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
     if (_editingMultipad?.id == saved.id) return;
     if (_editDirty && !await _confirmDiscardEdits()) return;
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _editingMultipad = saved;
       _editingSound = null;
       _editDirty = false;
@@ -185,7 +184,7 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
   /// Après la suppression du multipad ouvert dans le volet : le formulaire n'a
   /// plus d'objet, on le vide et on borne la sélection à la liste raccourcie.
   Future<void> _afterMultipadDelete() async {
-    setState(() {
+    _rebuild(() {
       _editingMultipad = null;
       _editDirty = false;
     });
@@ -193,7 +192,7 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
     if (!mounted) return;
     final count = _rowCount(_shownResults(_results));
     if (_selectedIndex >= count) {
-      setState(() => _selectedIndex = count == 0 ? 0 : count - 1);
+      _rebuild(() => _selectedIndex = count == 0 ? 0 : count - 1);
     }
   }
 
@@ -271,13 +270,13 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
       draftIds.add(sound.id);
       await _commitSelection(mode, draftIds);
       if (!mounted) return;
-      setState(_syncPadSoundIds);
+      _rebuild(_syncPadSoundIds);
       return;
     }
-    setState(() => _addingSoundIds.add(sound.id));
+    _rebuild(() => _addingSoundIds.add(sound.id));
     await widget.notifier.addSoundToPad(mode.padId!, sound.id);
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _addingSoundIds.remove(sound.id);
       _syncPadSoundIds();
     });
@@ -302,14 +301,14 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
       draftIds.remove(sound.id);
       await _commitSelection(mode, draftIds);
       if (!mounted) return;
-      setState(_syncPadSoundIds);
+      _rebuild(_syncPadSoundIds);
       return;
     }
     if (_padSoundIds.length <= 1) return;
-    setState(() => _removingSoundIds.add(sound.id));
+    _rebuild(() => _removingSoundIds.add(sound.id));
     await widget.notifier.removeSoundFromPad(mode.padId!, sound.id);
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _removingSoundIds.remove(sound.id);
       _syncPadSoundIds();
     });
@@ -352,7 +351,7 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
     if (_editingSound?.id == sound.id) return;
     if (_editDirty && !await _confirmDiscardEdits()) return;
     if (!mounted) return;
-    setState(() {
+    _rebuild(() {
       _editingSound = sound;
       _editingMultipad = null;
       _editDirty = false;
@@ -372,7 +371,7 @@ extension _SoundPickerActions on _SoundPickerOverlayState {
   /// Fermeture de l'écran avec des modifications en cours (retour, Échap).
   Future<void> _confirmDiscardAndClose() async {
     if (!await _confirmDiscardEdits() || !mounted) return;
-    setState(() => _editDirty = false);
+    _rebuild(() => _editDirty = false);
     Navigator.of(context).pop();
   }
 }

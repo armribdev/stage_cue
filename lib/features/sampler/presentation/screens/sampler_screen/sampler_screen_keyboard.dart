@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -49,7 +48,7 @@ extension _SamplerScreenKeyboard on _SamplerScreenState {
     if (next == _boardView) return;
     // `setBoardView` met à jour la valeur en mémoire avant son premier `await`.
     unawaited(widget.services.appPreferences.setBoardView(next));
-    setState(() {
+    _rebuild(() {
       // Un glisser en cours ne survit pas au démontage de la grille.
       _draggingPadId = null;
       _dropTarget = null;

@@ -49,9 +49,11 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 ### Structure du code
 
-- [ ] **Supprimer les 23 `ignore_for_file: invalid_use_of_protected_member`** autour de `SamplerNotifier` : le découpage
-  en fichiers contourne `@protected` au lieu d'exprimer une API interne. À faire seulement si cela gêne ; décider avant
-  (ADR si cela change la convention de découpage).
+- [x] **Supprimer les 23 `ignore_for_file: invalid_use_of_protected_member`.** Ils portaient sur les extensions `part`
+  de `_SamplerScreenState`, `_SettingsScreenState` et `_SoundPickerOverlayState` (appels à `setState`), pas sur
+  `SamplerNotifier`. Chaque `State` expose désormais `_rebuild`, relais de `setState` ; les 23 `ignore` sont retirés.
+  Aucune nouvelle issue d'analyse (restent 100 `deprecated_member_use` de `material.dart`, venus du passage à Flutter 3.50),
+  tests de `presentation/` et d'architecture verts ; pas revu à l'écran.
 - [ ] **Découper les plus gros fichiers**, par ordre de rentabilité — partiel. Fait : `library_snapshot_store.dart`
   (~1060 → 4 fichiers `part`), `start_offset_editor.dart` (1110 → 828 + `start_offset_editor_paint.dart`, peintre et
   petits widgets ; analyse et tests verts, pas revu à l'écran), `google_drive_client.dart` (928 → 752 + `google_drive_authenticator.dart`, les

@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -46,7 +45,7 @@ extension _SettingsIndexing on _SettingsScreenState {
         );
 
         final normalizedPath = _normalizeWatchedPath(selectedDirectory);
-        setState(() {
+        _rebuild(() {
           _watchedPaths = [
             ..._watchedPaths,
             db.WatchedPath(
@@ -75,7 +74,7 @@ extension _SettingsIndexing on _SettingsScreenState {
           },
           onProgress: (progress) {
             if (mounted) {
-              setState(() {
+              _rebuild(() {
                 _indexingProgress[_normalizeWatchedPath(progress.path)] =
                     progress;
               });
@@ -93,7 +92,7 @@ extension _SettingsIndexing on _SettingsScreenState {
         if (isSafTree && safInfo == null) {
           final info = await SafDirectoryBridge.getTreeInfo(selectedDirectory);
           if (info != null && mounted) {
-            setState(() {
+            _rebuild(() {
               _safFolderInfo[selectedDirectory] = info;
             });
           }
@@ -174,7 +173,7 @@ extension _SettingsIndexing on _SettingsScreenState {
 
     final pendingKey = _driveProgressKey(-1, folderName);
     final now = DateTime.now();
-    setState(() {
+    _rebuild(() {
       _libraries = [
         ..._libraries,
         domain.Library(
@@ -197,7 +196,7 @@ extension _SettingsIndexing on _SettingsScreenState {
     try {
       if (!await widget.libraryRepository.ensureDriveConnected()) {
         if (mounted) {
-          setState(() {
+          _rebuild(() {
             _libraries = _libraries
                 .where((item) => item.name != folderName || item.id != -1)
                 .toList();
@@ -220,7 +219,7 @@ extension _SettingsIndexing on _SettingsScreenState {
       }
 
       final progressKey = _driveProgressKey(library.id);
-      setState(() {
+      _rebuild(() {
         _libraries = [
           for (final item in _libraries)
             if (item.id == -1 && item.name == folderName) library else item,
@@ -235,7 +234,7 @@ extension _SettingsIndexing on _SettingsScreenState {
         library: library,
         onProgress: (progress) {
           if (mounted) {
-            setState(() {
+            _rebuild(() {
               _indexingProgress[progressKey] = progress;
             });
           }
@@ -289,7 +288,7 @@ extension _SettingsIndexing on _SettingsScreenState {
       await _loadDatabaseInfo();
     } on GoogleOAuthNotConfiguredException catch (e) {
       if (mounted) {
-        setState(() {
+        _rebuild(() {
           _libraries = _libraries
               .where((item) => item.name != folderName || item.id != -1)
               .toList();
@@ -303,7 +302,7 @@ extension _SettingsIndexing on _SettingsScreenState {
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
+        _rebuild(() {
           _libraries = _libraries
               .where((item) => item.name != folderName || item.id != -1)
               .toList();

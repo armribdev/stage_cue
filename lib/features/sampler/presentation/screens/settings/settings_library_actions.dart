@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -88,7 +87,7 @@ extension _SettingsLibraryActions on _SettingsScreenState {
     }
 
     _passOutcomesTimer?.cancel();
-    setState(() {
+    _rebuild(() {
       _refreshingLibraryIds = targets;
       // Seuls les bilans des bibliothèques visées sont remplacés : l'échec d'une
       // autre, resté affiché pour être lu, ne disparaît pas.
@@ -103,11 +102,11 @@ extension _SettingsLibraryActions on _SettingsScreenState {
         only: only,
         onStage: (library, stage) {
           if (!mounted) return;
-          setState(() => _passStages[library.id] = stage);
+          _rebuild(() => _passStages[library.id] = stage);
         },
         onIndexProgress: (library, progress) {
           if (!mounted) return;
-          setState(() {
+          _rebuild(() {
             _indexingProgress[_driveProgressKey(library.id)] = progress;
           });
         },
@@ -125,7 +124,7 @@ extension _SettingsLibraryActions on _SettingsScreenState {
       }
     } finally {
       if (mounted) {
-        setState(() {
+        _rebuild(() {
           _refreshingLibraryIds = const {};
           _passStages.clear();
         });
@@ -138,11 +137,11 @@ extension _SettingsLibraryActions on _SettingsScreenState {
   /// à… ») ; un échec reste jusqu'à la passe suivante, sans quoi il
   /// disparaîtrait avant d'avoir été lu.
   void _showPassOutcomes(SyncPassReport report) {
-    setState(() => _passOutcomes = {..._passOutcomes, ...report.libraries});
+    _rebuild(() => _passOutcomes = {..._passOutcomes, ...report.libraries});
     _passOutcomesTimer?.cancel();
     _passOutcomesTimer = Timer(const Duration(seconds: 8), () {
       if (!mounted) return;
-      setState(() {
+      _rebuild(() {
         _passOutcomes = {
           for (final entry in _passOutcomes.entries)
             if (entry.value.failed) entry.key: entry.value,

@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -18,7 +17,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
     // dossier, lui, n'existe qu'en file.
     _searchDebounce?.cancel();
     _controller.clear();
-    setState(() {
+    _rebuild(() {
       _unprocessedOnly = next;
       _selectedIndex = 0;
       _query = '';
@@ -56,7 +55,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
       // Plus rien dans la file (ou le son n'en faisait pas partie) : le volet
       // affiche lui-même « Tous les sons sont traités ».
       if (_unprocessedCount == 0) {
-        setState(() {
+        _rebuild(() {
           _editingSound = null;
           _editDirty = false;
         });
@@ -64,7 +63,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
       return;
     }
     final index = _shownResults(_results).indexWhere((s) => s.id == next.id);
-    setState(() {
+    _rebuild(() {
       _editingSound = next;
       _editDirty = false;
       _selectedIndex = index < 0 ? 0 : index;
@@ -77,7 +76,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
   /// ensuite sur le voisin (comme après un enregistrement) ; sinon on borne la
   /// sélection à la liste raccourcie.
   Future<void> _afterPaneDelete(Sound deleted) async {
-    setState(() {
+    _rebuild(() {
       _editingSound = null;
       _editDirty = false;
     });
@@ -85,7 +84,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
     if (!mounted) return;
     final count = _shownResults(_results).length;
     if (_selectedIndex >= count) {
-      setState(() => _selectedIndex = count == 0 ? 0 : count - 1);
+      _rebuild(() => _selectedIndex = count == 0 ? 0 : count - 1);
     }
   }
 
@@ -105,7 +104,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
         ? -1
         : shown.indexWhere((s) => s.id == current.id);
     final index = (i + 1) % shown.length;
-    setState(() => _selectedIndex = index);
+    _rebuild(() => _selectedIndex = index);
     _scrollToSelected();
     unawaited(_editInPane(shown[index]));
   }
@@ -213,7 +212,7 @@ extension _SoundPickerQueue on _SoundPickerOverlayState {
                 flat: true,
                 // Désactiver coupe l'aperçu en cours : l'éditeur du volet le
                 // fait lui-même en voyant `autoPlayEntryPoint` retomber.
-                onPressed: () => setState(() => _autoPreview = !_autoPreview),
+                onPressed: () => _rebuild(() => _autoPreview = !_autoPreview),
               ),
             ),
           // Avant de trier : tags déduits des titres, en masse (décision 0041).

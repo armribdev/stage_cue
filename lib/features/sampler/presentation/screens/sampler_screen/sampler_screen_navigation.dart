@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -64,7 +63,7 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
     if (!await ensureGoogleOAuthConfigured(context)) return;
     if (!mounted) return;
 
-    setState(() => _driveReconnectInFlight = true);
+    _rebuild(() => _driveReconnectInFlight = true);
     try {
       final connected = await repo.ensureDriveConnected();
       if (!mounted) return;
@@ -94,7 +93,7 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
         );
       }
     } finally {
-      if (mounted) setState(() => _driveReconnectInFlight = false);
+      if (mounted) _rebuild(() => _driveReconnectInFlight = false);
     }
   }
 
@@ -130,14 +129,14 @@ extension _SamplerScreenNavigation on _SamplerScreenState {
     if (!isNativeDesktopPlatform() || !mounted) return;
     final restoredSoundId = await _notifier.undoLastRemoval();
     if (!mounted || restoredSoundId == null) return;
-    setState(() {
+    _rebuild(() {
       _recentlyRestoredSoundId = restoredSoundId;
     });
     _scrollPadIntoView(restoredSoundId);
     unawaited(
       Future<void>.delayed(_padEmphasisDuration, () {
         if (!mounted || _recentlyRestoredSoundId != restoredSoundId) return;
-        setState(() {
+        _rebuild(() {
           _recentlyRestoredSoundId = null;
         });
       }),

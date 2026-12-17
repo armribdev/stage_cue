@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_use_of_protected_member
 // `setState` est appelé depuis une extension du State (mêmes appels qu'avant le
 // découpage en `part`) : l'avertissement ne vise pas un vrai mauvais usage.
 
@@ -15,7 +14,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
       return;
     }
 
-    setState(() => _isDriveAuthBusy = true);
+    _rebuild(() => _isDriveAuthBusy = true);
     try {
       final connected = await widget.libraryRepository.ensureDriveConnected();
       if (!mounted) {
@@ -39,7 +38,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
         showCopyableSnackBar(context, 'Erreur de connexion Google : $e');
       }
     } finally {
-      if (mounted) setState(() => _isDriveAuthBusy = false);
+      if (mounted) _rebuild(() => _isDriveAuthBusy = false);
     }
   }
 
@@ -54,7 +53,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
       return;
     }
 
-    setState(() => _isDriveAuthBusy = true);
+    _rebuild(() => _isDriveAuthBusy = true);
     var reconnected = false;
     try {
       reconnected = await widget.libraryRepository.reconnectSilently();
@@ -67,7 +66,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
       // Le silencieux a échoué : on retombe sur l'interactif ci-dessous.
       reconnected = false;
     } finally {
-      if (mounted) setState(() => _isDriveAuthBusy = false);
+      if (mounted) _rebuild(() => _isDriveAuthBusy = false);
     }
 
     if (!reconnected && mounted) {
@@ -113,7 +112,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
       return;
     }
 
-    setState(() => _isDriveAuthBusy = true);
+    _rebuild(() => _isDriveAuthBusy = true);
     try {
       // Pas de confirmation : la carte du compte passe à l'état déconnecté.
       await widget.libraryRepository.disconnect();
@@ -122,7 +121,7 @@ extension _SettingsDriveAccount on _SettingsScreenState {
         showCopyableSnackBar(context, 'Erreur lors de la déconnexion : $e');
       }
     } finally {
-      if (mounted) setState(() => _isDriveAuthBusy = false);
+      if (mounted) _rebuild(() => _isDriveAuthBusy = false);
     }
   }
 
