@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/autotag/auto_tag_analysis.dart';
 import '../../../../core/settings/app_preferences.dart';
 import '../../../../core/audio/audio_load_log.dart';

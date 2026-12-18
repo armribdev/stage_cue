@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../features/sampler/domain/entities/sound.dart';
 
 /// Couleur déterministe basée sur un seed numérique (typiquement l'id du son).

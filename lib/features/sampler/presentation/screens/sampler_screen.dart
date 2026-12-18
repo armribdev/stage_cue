@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' show max;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/stroke_icon.dart';

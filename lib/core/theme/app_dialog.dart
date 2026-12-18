@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Entrée des dialogues et modales : fondu + remontée de [_rise] px, courte et
 /// sans rebond. Le `showDialog` Material se contente d'un fondu de 150 ms, ce

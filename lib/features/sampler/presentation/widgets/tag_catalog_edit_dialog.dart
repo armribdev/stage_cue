@@ -1,6 +1,6 @@
 import 'dart:math' show min;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/autotag/mood_tagging.dart';
 import '../../../../core/theme/app_dialog.dart';

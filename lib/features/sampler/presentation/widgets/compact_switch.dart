@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Interrupteur Material 3 réduit pour les listes denses (paramètres, etc.).
 class CompactSwitch extends StatelessWidget {

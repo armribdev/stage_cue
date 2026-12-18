@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/string_utils.dart';
 import '../../domain/entities/tag_category_with_tags.dart';

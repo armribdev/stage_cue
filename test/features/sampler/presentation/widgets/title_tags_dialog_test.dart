@@ -1,7 +1,7 @@
 // Aperçu de l'action groupée « Tags des titres » (décision 0041) : rien n'est
 // retenu sans confirmation, et chaque tag se retire d'un toucher.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/utils/title_tag_matcher.dart';
 import 'package:stage_cue/features/sampler/domain/entities/sound.dart';

@@ -1,6 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/database/database.dart' as db;
 import 'package:stage_cue/core/theme/app_theme.dart';
@@ -241,61 +241,57 @@ void main() {
     expect(find.byTooltip('Retirer'), findsNothing, reason: 'un son reste');
   });
 
-  testWidgets(
-    'modifier : glisser un son réordonne la liste sans erreur',
-    (tester) async {
-      await seed(
-        tester,
-        'Porte qui grince très longuement dans la nuit noire de la maison hantée',
-        [1, 2, 3],
-      );
-      await openScreen(tester);
-      tester.view.physicalSize = const Size(2400, 500);
-      await tester.pump();
+  testWidgets('modifier : glisser un son réordonne la liste sans erreur', (
+    tester,
+  ) async {
+    await seed(
+      tester,
+      'Porte qui grince très longuement dans la nuit noire de la maison hantée',
+      [1, 2, 3],
+    );
+    await openScreen(tester);
+    tester.view.physicalSize = const Size(2400, 500);
+    await tester.pump();
 
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      addTearDown(mouse.removePointer);
-      await mouse.moveTo(
-        tester.getCenter(find.textContaining('Porte qui grince')),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      await mouse.down(
-        tester.getCenter(find.textContaining('Porte qui grince')),
-      );
-      await mouse.up();
-      await flush(tester);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(
+      tester.getCenter(find.textContaining('Porte qui grince')),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await mouse.down(tester.getCenter(find.textContaining('Porte qui grince')));
+    await mouse.up();
+    await flush(tester);
 
-      // Desktop : la ligne entière se glisse, sans appui long.
-      final row = find.descendant(
-        of: find.byType(SavedMultipadEditForm),
-        matching: find.text('grincement A'),
-      );
-      await mouse.moveTo(tester.getCenter(row));
-      await tester.pump(const Duration(milliseconds: 100));
-      await mouse.down(tester.getCenter(row));
-      await tester.pump(const Duration(milliseconds: 100));
-      for (var i = 0; i < 12; i++) {
-        await mouse.moveBy(const Offset(0, 30));
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      await mouse.up();
-      // Pas de `pumpAndSettle` : le nom long de la ligne survolée défile en
-      // boucle.
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
+    // Desktop : la ligne entière se glisse, sans appui long.
+    final row = find.descendant(
+      of: find.byType(SavedMultipadEditForm),
+      matching: find.text('grincement A'),
+    );
+    await mouse.moveTo(tester.getCenter(row));
+    await tester.pump(const Duration(milliseconds: 100));
+    await mouse.down(tester.getCenter(row));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 12; i++) {
+      await mouse.moveBy(const Offset(0, 30));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await mouse.up();
+    // Pas de `pumpAndSettle` : le nom long de la ligne survolée défile en
+    // boucle.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
 
-      await tester.tap(find.text('Enregistrer'));
-      await flush(tester);
-      final saved = (await tester.runAsync(
-        () => repository.getSavedMultipads(),
-      ))!.single;
-      expect(saved.sounds.map((s) => s.displayName).toList(), [
-        'grincement B',
-        'grincement C',
-        'grincement A',
-      ]);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.windows),
-  );
+    await tester.tap(find.text('Enregistrer'));
+    await flush(tester);
+    final saved = (await tester.runAsync(
+      () => repository.getSavedMultipads(),
+    ))!.single;
+    expect(saved.sounds.map((s) => s.displayName).toList(), [
+      'grincement B',
+      'grincement C',
+      'grincement A',
+    ]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 }

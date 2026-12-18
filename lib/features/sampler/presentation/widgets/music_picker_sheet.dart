@@ -1,5 +1,5 @@
 // Wrapper de rétrocompatibilité — délègue à SoundPickerOverlay.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../data/repositories/sound_repository.dart';
 import '../providers/sampler_provider.dart';
 import 'sound_picker_overlay.dart';

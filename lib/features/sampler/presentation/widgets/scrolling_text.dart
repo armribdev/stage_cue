@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Texte sur une ligne : ellipse si tronqué, défilement horizontal si [animate].
 class ScrollingTextSpan extends StatelessWidget {

@@ -1012,11 +1012,10 @@ void main() {
         dbB.soundBoards,
       )..where((b) => b.libraryId.equals(libB))).get();
       final names = boards.map((b) => b.name).toSet();
-      expect(
-        names,
-        {'Forêt', 'Ville'},
-        reason: 'la scène locale « Ville » n\'est pas écrasée par la fusion',
-      );
+      expect(names, {
+        'Forêt',
+        'Ville',
+      }, reason: 'la scène locale « Ville » n\'est pas écrasée par la fusion');
       await dbB.close();
     });
 

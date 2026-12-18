@@ -221,11 +221,9 @@ void main() {
         final visibleToChild = await dataSource.getSoundIdsVisibleToLibrary(
           childLib,
         );
-        expect(
-          visibleToChild,
-          {ownedByParent.single.id},
-          reason: 'la biblio invitée voit le son partagé (sans doublon)',
-        );
+        expect(visibleToChild, {
+          ownedByParent.single.id,
+        }, reason: 'la biblio invitée voit le son partagé (sans doublon)');
         expect(
           await database.select(database.sounds).get(),
           hasLength(1),
@@ -700,23 +698,19 @@ void main() {
             ),
           );
 
-      test(
-        'par défaut : le gain auto est mesuré et marqué',
-        () async {
-          final id = await insertMusic();
+      test('par défaut : le gain auto est mesuré et marqué', () async {
+        final id = await insertMusic();
 
-          await dataSource.persistWaveformProbe(
-            id,
-            WaveformProbe.success(Uint8List.fromList([9, 8, 7])),
-            file: file,
-          );
+        await dataSource.persistWaveformProbe(
+          id,
+          WaveformProbe.success(Uint8List.fromList([9, 8, 7])),
+          file: file,
+        );
 
-          final sound = await reload(id);
-          expect(sound.gain, isNot(1.0));
-          expect(sound.gainMeasureGeneration, isNotNull);
-        },
-        skip: soloudNativeSkipReason(),
-      );
+        final sound = await reload(id);
+        expect(sound.gain, isNot(1.0));
+        expect(sound.gainMeasureGeneration, isNotNull);
+      }, skip: soloudNativeSkipReason());
 
       test('measureGain: false : une passe en masse n\'écrit aucun gain '
           '(décision 0048)', () async {

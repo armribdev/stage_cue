@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pastille ronde pleine : repère de couleur (scène, tag, état) posé devant un
 /// libellé.

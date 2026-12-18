@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Zone cliquable sans fond ni ripple : le contenu se teinte lui-même via
 /// l'état de survol fourni à [builder] (direction "Console Linear", cf.

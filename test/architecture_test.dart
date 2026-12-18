@@ -91,7 +91,7 @@ void main() {
     expectNone(
       violations(
         RegExp(
-          r'''import\s+['"](package:flutter/|package:flutter_[a-z_]+/|dart:ui)''',
+          r'''import\s+['"](package:flutter/|package:flutter_[a-z_]+/|package:(material|cupertino)_ui/|dart:ui)''',
         ),
         onlyIf: (path) => path.contains('/domain/'),
       ),

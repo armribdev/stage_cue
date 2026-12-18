@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/app/audio_engine_unavailable_screen.dart';
 import 'package:stage_cue/core/theme/app_theme.dart';

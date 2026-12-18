@@ -29,10 +29,11 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   `AutoTagMaintenanceRepository`). Les imports de `data/repositories/` (~30 fichiers) ne sont pas visés : règle non
   tenable en l'état.
 
-- [ ] **Migrer de `package:flutter/material.dart` vers `material_ui`** (déprécié depuis Flutter 3.50, ~100 fichiers).
-  Reporté le 2026-12-17 : `deprecated_member_use` est ignoré dans `analysis_options.yaml` (à retirer avec la migration),
-  CI et release passées à Flutter 3.50.3. Analyse à 0 issue, tests verts en local ; pas encore vu passer sur GitHub Actions,
-  build de release non essayé.
+- [x] **Migrer de `package:flutter/material.dart` vers `material_ui`** (déprécié depuis Flutter 3.50). Fait le 2026-12-18 :
+  100 imports remplacés par `dart fix --code=migrate_design_widgets`, `material_ui` 1.14, `deprecated_member_use` de nouveau
+  actif, règle « domaine en Dart pur » étendue à `material_ui` / `cupertino_ui`. Pas de `MaterialUiCompatibilityBridge` :
+  aucun widget Material d'un paquet tiers n'est affiché. Analyse à 0 issue, tests verts. *Reste à valider par toi : rendu à
+  l'écran.* CI et release sont en Flutter 3.50.3 : pas encore vu passer sur GitHub Actions, build de release non essayé.
 
 ### Tests
 

@@ -2,7 +2,7 @@
 // premier résultat d'une recherche, l'ordre est insensible à la casse/accents,
 // et le panneau se referme seul quand il ne reste rien à ajouter.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/core/theme/app_icons.dart';

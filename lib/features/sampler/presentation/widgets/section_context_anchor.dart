@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Capture le [BuildContext] d'une section pour un usage externe (défilement,
 /// hit-test), sans [GlobalKey].

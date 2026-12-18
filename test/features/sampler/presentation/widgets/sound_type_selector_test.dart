@@ -1,6 +1,6 @@
 // Sélecteur de type : replié sur le type courant, déplié en trois cercles.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stage_cue/features/sampler/domain/entities/sound.dart';
 import 'package:stage_cue/features/sampler/presentation/widgets/sound_type_selector.dart';
