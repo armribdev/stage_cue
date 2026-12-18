@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 # Pré-installe ONNX Runtime pour le build desktop Linux / Windows de la CI.
 #
-# Pourquoi : le CMake de `flutter_onnxruntime` télécharge ONNX Runtime depuis
-# github.com/microsoft/onnxruntime/releases à chaque configuration. Ce dépôt
-# renvoie 404 depuis le 2026-11-17 (v0.5.0 et v0.6.0 n'ont donc aucun binaire de
-# bureau). Le plugin saute son téléchargement quand le dossier d'extraction
+# Pourquoi : github.com/microsoft/onnxruntime/releases renvoie 404 depuis le
+# 2026-11-17 (v0.5.0 et v0.6.0 n'ont donc aucun binaire de bureau). Depuis la
+# 1.10, le CMake de `flutter_onnxruntime` télécharge un miroir tiers
+# (masicai/onnxruntime-binaries, SHA-256 épinglé) ; la release s'en tient au
+# paquet officiel. Le plugin saute son téléchargement quand le dossier d'extraction
 # existe déjà avec `include/onnxruntime_cxx_api.h` : on le remplit ici depuis le
 # paquet NuGet officiel Microsoft.ML.OnnxRuntime (en-têtes + bibliothèques natives).
 #
 # À lancer à la racine du dépôt, après `flutter pub get` et avant `flutter build`.
 #   usage : tool/fetch_onnxruntime.sh linux|windows
 #
-# À retirer quand le plugin sait récupérer ONNX Runtime ailleurs que sur GitHub.
+# Retirable si l'on accepte de dépendre de ce miroir pour les releases.
 set -euo pipefail
 
 os="${1:?usage: $0 linux|windows}"
 
 # Version que le plugin attend (nom du dossier d'extraction, `ONNXRUNTIME_VERSION`
 # dans flutter_onnxruntime/<os>/CMakeLists.txt) : à tenir alignée si le plugin change.
-plugin_version="1.28.3"
-# Version réellement installée. NuGet n'a pas 1.28.3 ; 1.28.0 est la plus proche
-# (même API : le plugin appelle OrtGetApi avec la version de ses en-têtes).
+plugin_version="1.28.0"
+# Version réellement installée, la même tant que NuGet la publie.
 nuget_version="1.28.0"
 nupkg_sha256="769d1d3ea8ab6cd69f737c9dd4d4462aa4ad0ccfa106eaf506efc40d7bead5db"
 nupkg_url="https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${nuget_version}/microsoft.ml.onnxruntime.${nuget_version}.nupkg"

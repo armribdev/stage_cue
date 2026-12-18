@@ -207,8 +207,8 @@ jobs:
       - name: Codegen (Drift / build_runner)
         run: dart run build_runner build --delete-conflicting-outputs
 
-      # github.com/microsoft/onnxruntime renvoie 404 : le plugin ne peut plus
-      # télécharger ONNX Runtime lui-même (voir tool/fetch_onnxruntime.sh).
+      # Paquet officiel plutôt que le miroir tiers utilisé par le plugin
+      # (voir tool/fetch_onnxruntime.sh).
       - name: Install ONNX Runtime (NuGet)
         run: tool/fetch_onnxruntime.sh linux
 
@@ -251,8 +251,8 @@ jobs:
       - name: Codegen (Drift / build_runner)
         run: dart run build_runner build --delete-conflicting-outputs
 
-      # github.com/microsoft/onnxruntime renvoie 404 : le plugin ne peut plus
-      # télécharger ONNX Runtime lui-même (voir tool/fetch_onnxruntime.sh).
+      # Paquet officiel plutôt que le miroir tiers utilisé par le plugin
+      # (voir tool/fetch_onnxruntime.sh).
       - name: Install ONNX Runtime (NuGet)
         run: tool/fetch_onnxruntime.sh windows
         shell: bash

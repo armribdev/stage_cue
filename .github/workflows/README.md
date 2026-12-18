@@ -18,11 +18,11 @@ Le workflow [`release.yml`](release.yml) compile Stage Cue sur **Android, iOS, m
 
 ## ONNX Runtime (Linux et Windows)
 
-`flutter_onnxruntime` télécharge ONNX Runtime depuis `github.com/microsoft/onnxruntime`, dépôt qui renvoie 404 depuis mi-novembre 2026. Les jobs Linux et Windows lancent donc [`tool/fetch_onnxruntime.sh`](../../tool/fetch_onnxruntime.sh) avant `flutter build` : il installe le paquet NuGet officiel (SHA-256 vérifié) là où le plugin le cherche, ce qui lui fait sauter son téléchargement.
+`github.com/microsoft/onnxruntime` renvoie 404 depuis mi-novembre 2026 ; depuis sa version 1.10, `flutter_onnxruntime` télécharge ONNX Runtime depuis un miroir tiers (`masicai/onnxruntime-binaries`, SHA-256 épinglé). Pour s'en tenir au paquet officiel, les jobs Linux et Windows lancent [`tool/fetch_onnxruntime.sh`](../../tool/fetch_onnxruntime.sh) avant `flutter build` : il installe le paquet NuGet officiel (SHA-256 vérifié) là où le plugin le cherche, ce qui lui fait sauter son téléchargement.
 
 - Si une mise à jour de `flutter_onnxruntime` change la version attendue, le script s'arrête en l'indiquant : mettre à jour `plugin_version`, `nuget_version` et `nupkg_sha256` en tête du script.
-- Un build local propre (`flutter clean`) échoue pour la même raison : lancer `bash tool/fetch_onnxruntime.sh windows` (ou `linux`) après `flutter pub get`, avec `cmake` dans le PATH.
-- À retirer quand le plugin récupère ONNX Runtime ailleurs que sur GitHub.
+- Un build local n'en a pas besoin : le plugin télécharge lui-même depuis le miroir.
+- Retirable si l'on accepte de dépendre de ce miroir pour les releases.
 
 ## Artefacts produits
 

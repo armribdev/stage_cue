@@ -33,7 +33,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   100 imports remplacés par `dart fix --code=migrate_design_widgets`, `material_ui` 1.14, `deprecated_member_use` de nouveau
   actif, règle « domaine en Dart pur » étendue à `material_ui` / `cupertino_ui`. Pas de `MaterialUiCompatibilityBridge` :
   aucun widget Material d'un paquet tiers n'est affiché. Analyse à 0 issue, tests verts. *Reste à valider par toi : rendu à
-  l'écran.* CI et release sont en Flutter 3.50.3 : pas encore vu passer sur GitHub Actions, build de release non essayé.
+  l'écran.* CI et release sont en Flutter 3.50.3 : pas encore vu passer sur GitHub Actions.
+- [x] **Essayer le build de release Windows** après les montées de dépendances. Fait le 2026-12-18 :
+  `flutter build windows --release` passe en local. Corrigé au passage : `tool/fetch_onnxruntime.sh` attendait ONNX Runtime
+  1.28.3 alors que `flutter_onnxruntime` 1.10 demande 1.28.0, ce qui aurait arrêté les jobs Windows et Linux de
+  `release.yml` (script relancé avec succès pour les deux). *Pas essayé : lancement de l'exe, installeur Inno Setup, builds
+  Linux / Android / iOS / macOS, workflow sur GitHub Actions.*
 
 ### Tests
 
