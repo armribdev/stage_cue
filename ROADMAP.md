@@ -95,6 +95,16 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   *pas essayé sur appareil : relire les jetons Drive après mise à jour*), `flutter_onnxruntime` 1.10, drift 2.36 et
   `flutter pub upgrade` (`database.g.dart` régénéré). Analyse à 0 issue, tests verts. *Reste à valider par toi : analyse
   auto des tags à l'oreille/à l'écran.* Fait le 2026-12-15 : `google_sign_in` 7, `google_sign_in_all_platforms` 2, `googleapis` 14, `googleapis_auth` 2, `extension_google_sign_in_as_googleapis_auth` 3. `_MobileGoogleDriveAuthenticator` réécrit pour l'API 7 (singleton `initialize`, `authenticate` + `authorizationClient`, `clearAuthorizationToken` à la reconnexion silencieuse) ; côté Windows/Linux, `signInOffline` (déprécié) remplacé par `lightweightSignIn`. Analyse à 0 issue, tests verts, build Windows non lancé. *Reste à valider par toi : connexion et reconnexion silencieuse Drive sous Windows, puis sur Android/iOS. Android : `google_sign_in_android` 7 exige un `serverClientId` (client OAuth « Web ») quand il n'y a pas de `google-services.json`, ce qui est le cas : `_MobileGoogleDriveAuthenticator` le lit désormais dans `--dart-define=GOOGLE_SERVER_CLIENT_ID` (Android seulement, tests `core/sync` verts) ; reste à créer ce client et le SHA de signature dans la console Google Cloud, puis à essayer sur appareil. `googleapis` 14 → 19 essayé et impossible : `google_sign_in_all_platforms` 2.0.3 impose `googleapis ^14`, à retenter quand il sortira une version suivante.* `media_kit` est à jour.
+  Fait le 2026-12-18 : `flutter_soloud` 4.1.7 → 5.6. Adaptés : vumètre (flux `audioVisualizationEvents`, même échelle),
+  décodeur de `pcm_decoder.dart` lié en `@Native` au binaire du paquet, échec de démarrage de la sortie audio signalé
+  (log et toast : `play()` ne le lève plus). Les codecs Xiph sont désormais téléchargés au build, tag `v1.1.1` figé dans
+  `pubspec.yaml` (le hook ne contrôle pas leur empreinte). Mesuré contre la 4.1.7 : échantillons décodés identiques au bit
+  près, waveforms et niveau de sortie inchangés, donc aucune réanalyse. Les tests du décodeur natif ne sont plus sautés en CI.
+  Analyse à 0 issue, tests verts, build Windows release OK. *Reste à valider par toi : essai à l'oreille (bruitages superposés, boucle
+  d'ambiance, fondus, pause et reprise, pré-écoute au casque), vumètre à l'écran, débrancher la sortie audio en cours de
+  jeu. Pas essayé : builds iOS, macOS et Linux, CI.* Build Android release (APK et AAB) OK en local,
+  *pas essayé sur appareil*. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système),
+  arrêt et pause sans clic (`fadeOut`, `fade`). Restent en retard : `window_manager` 0.7, `sqlite3_flutter_libs` (fin de vie).
 
 - [x] **Réparer le build Android**, refusé par Flutter 3.50.3 (versions trop anciennes). Fait le 2026-12-18 : Gradle 9.1 → 9.5,
   AGP 8.11 → 9.3.1, Kotlin 2.2 → 2.4.20 (celles du modèle Flutter), `kotlinOptions` → `compilerOptions`, et `compileSdk = 37`

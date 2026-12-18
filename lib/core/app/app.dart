@@ -76,6 +76,8 @@ class _SoundboardAppState extends State<SoundboardApp>
 
   bool _isRetryingAudioEngine = false;
 
+  StreamSubscription<void>? _audioOutputFailures;
+
   /// Évite de journaliser deux fois la même mise en arrière-plan : Windows
   /// enchaîne `hidden` puis `paused`, et `resumed` revient aussi après un simple
   /// alt-tab (`inactive`) sans qu'il y ait eu d'arrière-plan.
@@ -85,6 +87,9 @@ class _SoundboardAppState extends State<SoundboardApp>
   void initState() {
     super.initState();
     _audioEngineError = widget.audioEngineInitError;
+    _audioOutputFailures = audioOutputStartFailures.listen(
+      (_) => _onAudioOutputStartFailed(),
+    );
     WidgetsBinding.instance.addObserver(this);
     if (_isWindowsDesktop) {
       HardwareKeyboard.instance.addHandler(_handleKeyEvent);
@@ -102,6 +107,20 @@ class _SoundboardAppState extends State<SoundboardApp>
         );
       }
     }
+  }
+
+  /// Affiché aussi en Mode Spectacle : sans ce message, un pad déclenché paraît
+  /// jouer alors que rien ne sort.
+  void _onAudioOutputStartFailed() {
+    AudioLoadLog.outputStartFailed();
+    if (!mounted) return;
+    AppSnackBar.show(
+      context,
+      'Aucun son ne sort : le périphérique audio ne démarre pas. '
+      'Vérifiez la sortie choisie dans le système.',
+      severity: AppToastSeverity.error,
+      duration: const Duration(seconds: 10),
+    );
   }
 
   Future<void> _retryAudioEngine() async {
@@ -258,6 +277,7 @@ class _SoundboardAppState extends State<SoundboardApp>
 
   @override
   void dispose() {
+    unawaited(_audioOutputFailures?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     if (_isWindowsDesktop) {
       HardwareKeyboard.instance.removeHandler(_handleKeyEvent);

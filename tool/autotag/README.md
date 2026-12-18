@@ -31,9 +31,10 @@ SHA-256 du pack de référence (spike du 2026-11-03) :
 désigne un dossier contenant `muq_audio_int8.onnx`, `ref_pcm.f32`,
 `ref_latent_int8.f32` (clip de référence et son latent Python) et, facultativement,
 `val_plan.json` (validation sur la bibliothèque, produit par `validate_ref.py`). Les
-tests qui appellent les bibliothèques natives (SoLoud, ONNX Runtime) ne tournent que
-si l'application a été construite (`flutter build windows --debug`) ; sinon ils sont
-sautés avec la raison — c'est le cas en CI.
+tests qui appellent ONNX Runtime ne tournent que si l'application a été construite
+(`flutter build windows --debug`) ; sinon ils sont sautés avec la raison — c'est le cas
+en CI. Ceux qui appellent SoLoud tournent partout : `flutter test` construit sa
+bibliothèque (hook de build de flutter_soloud 5).
 
 ## Publier le pack
 

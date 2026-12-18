@@ -18,7 +18,6 @@ import 'package:stage_cue/features/sampler/data/datasources/local_sound_datasour
 import 'package:stage_cue/features/sampler/data/repositories/library_repository.dart';
 
 import '../../../core/autotag/audio_stream_info_test.dart' show wavBytes;
-import '../../../core/autotag/native_libs.dart';
 
 class _MockDriveClient extends Mock implements DriveClient {}
 
@@ -56,7 +55,6 @@ class _FakeAuthenticator implements DriveAuthenticator {
 /// écrit, la passe s'arrête). L'écriture elle-même est couverte par
 /// `persistWaveformProbe` (`local_sound_datasource_test.dart`).
 void main() {
-  final skip = soloudNativeSkipReason();
   late db.AppDatabase database;
   late Directory cacheRoot;
   late LibraryRepository repository;
@@ -184,7 +182,7 @@ void main() {
     expect(row.waveformProbeGeneration, isNull);
     expect(row.gain, 1.0);
     expect(row.gainMeasureGeneration, isNull);
-  }, skip: skip);
+  });
 
   test('sans son à rattraper : rien à faire, pas d\'interruption', () async {
     await insertSound(

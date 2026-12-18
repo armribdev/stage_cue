@@ -67,6 +67,20 @@ class AudioLoadLog {
     );
   }
 
+  static DateTime? _outputStartFailedAt;
+
+  /// Le périphérique de sortie n'a pas démarré : des voix tournent, aucun son ne
+  /// sort. Même fenêtre de déduplication que [padTriggerFailed].
+  static void outputStartFailed() {
+    final now = DateTime.now();
+    final last = _outputStartFailedAt;
+    if (last != null && now.difference(last) < _triggerFailureWindow) return;
+    _outputStartFailedAt = now;
+    severe(
+      'La sortie audio n\'a pas pu démarrer : les sons lancés restent muets.',
+    );
+  }
+
   /// Doublon asynchrone du plugin flutter_soloud — déjà journalisé au chargement.
   static void benignSoLoudSideEffect(Object error, StackTrace stackTrace) {}
 

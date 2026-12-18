@@ -43,7 +43,7 @@ void main() {
       ? 'STAGE_CUE_MUQ_DIR non défini (modèle MuQ absent)'
       : lib == null
       ? 'ONNX Runtime introuvable : lancer `flutter build windows --debug` une fois'
-      : soloudNativeSkipReason();
+      : null;
 
   MuqAnalyzer? analyzer;
   setUpAll(() async {

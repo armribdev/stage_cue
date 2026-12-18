@@ -42,6 +42,8 @@ const int kWaveformOversample = 8;
 /// - gén. 3 : chemin passé au décodeur natif avec le préfixe `\\?\`
 ///   ([nativeFilePath]) ; re-tente les fichiers dont le chemin dépasse 259
 ///   caractères sous Windows, marqués en échec à tort sous la gén. 2.
+///   Inchangée avec flutter_soloud 5.6 : enveloppes identiques à la 4.1.7 sur
+///   les fixtures mp3, flac et ogg, et opus toujours refusé par ce lecteur.
 const int kWaveformProbeGeneration = 3;
 
 /// true si une (nouvelle) extraction est justifiée : jamais tentée ou enveloppe

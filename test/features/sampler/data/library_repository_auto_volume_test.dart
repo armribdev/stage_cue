@@ -20,7 +20,6 @@ import 'package:stage_cue/features/sampler/data/datasources/local_sound_datasour
 import 'package:stage_cue/features/sampler/data/repositories/library_repository.dart';
 
 import '../../../core/autotag/audio_stream_info_test.dart' show wavBytes;
-import '../../../core/autotag/native_libs.dart';
 
 class MockDriveClient extends Mock implements DriveClient {}
 
@@ -54,7 +53,6 @@ class _FakeAuthenticator implements DriveAuthenticator {
 /// que ce qui est déjà sur l'appareil, écrit le gain au fil de l'eau, s'arrête
 /// proprement.
 void main() {
-  final skip = soloudNativeSkipReason();
   late db.AppDatabase database;
   late Directory cacheRoot;
   late LibraryRepository repository;
@@ -162,7 +160,7 @@ void main() {
     expect(await gainOf(music), closeTo(math.pow(10, (-20 + 9.03) / 20), 0.03));
     expect(await gainOf(ambiance), lessThan(await gainOf(music)));
     expect(await gainOf(absent), 0.3);
-  }, skip: skip);
+  });
 
   test('relève un son doux au pic bas au-delà de 1.0, sans jamais dépasser le '
       'plafond de pic', () async {
@@ -197,7 +195,7 @@ void main() {
     expect(gain, closeTo(math.pow(10, 9 / 20), 0.15));
     // Après relèvement, le pic reste sous le plafond de −3 dBFS.
     expect(0.05 * gain, lessThanOrEqualTo(math.pow(10, -3 / 20)));
-  }, skip: skip);
+  });
 
   Future<int?> generationOf(int id) async => (await (database.select(
     database.sounds,
@@ -246,7 +244,7 @@ void main() {
       isNot(contains(id)),
       reason: 'le son mesuré n\'est plus proposé',
     );
-  }, skip: skip);
+  });
 
   test('annulée : s\'arrête sans rien écrire de plus', () async {
     final id = await insertSound('m.wav', gain: 0.8, present: true);
@@ -260,7 +258,7 @@ void main() {
     expect(result.cancelled, isTrue);
     expect(result.updated, 0);
     expect(await gainOf(id), 0.8);
-  }, skip: skip);
+  });
 
   test('un fichier illisible garde son gain et est compté', () async {
     final id = await insertSound('junk.wav', gain: 0.6, present: false);
@@ -276,5 +274,5 @@ void main() {
     // échoue (non mesurable) : dans les deux cas il est compté, jamais écrit.
     expect(result.unmeasurable + result.skipped, 1);
     expect(await gainOf(id), 0.6);
-  }, skip: skip);
+  });
 }

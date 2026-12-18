@@ -14,7 +14,6 @@ import 'package:stage_cue/features/sampler/data/datasources/local_library_dataso
 import 'package:stage_cue/features/sampler/data/datasources/local_sound_datasource.dart';
 
 import '../../../core/autotag/audio_stream_info_test.dart' show wavBytes;
-import '../../../core/autotag/native_libs.dart';
 
 /// Vérifie la déduplication par identité forte Drive (`driveFileId`) lors de
 /// l'indexation d'un dossier Drive — le correctif central contre les doublons.
@@ -710,7 +709,7 @@ void main() {
         final sound = await reload(id);
         expect(sound.gain, isNot(1.0));
         expect(sound.gainMeasureGeneration, isNotNull);
-      }, skip: soloudNativeSkipReason());
+      });
 
       test('measureGain: false : une passe en masse n\'écrit aucun gain '
           '(décision 0048)', () async {

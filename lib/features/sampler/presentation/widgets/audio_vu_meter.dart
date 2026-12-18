@@ -1,9 +1,30 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import '../../../../core/audio/audio_load_log.dart';
+
+/// Crête d'une fenêtre d'onde, canaux **sommés** trame par trame, entre 0 et 1.
+///
+/// C'est l'échelle de flutter_soloud 4 (un signal centré en stéréo y compte
+/// double). Le canal `merged` de la v5 fait la moyenne : l'utiliser ferait lire
+/// 6 dB de moins pour le même son.
+@visibleForTesting
+double outputPeak(List<Float32List> channels) {
+  if (channels.isEmpty) return 0;
+  var peak = 0.0;
+  for (var i = 0; i < channels.first.length; i++) {
+    var sum = 0.0;
+    for (final channel in channels) {
+      sum += channel[i];
+    }
+    if (sum.abs() > peak) peak = sum.abs();
+  }
+  return peak.isFinite ? peak.clamp(0.0, 1.0) : 0;
+}
 
 /// Vumètre du niveau de sortie master, alimenté par la visualisation SoLoud.
 ///
@@ -35,7 +56,15 @@ class AudioVuMeter extends StatefulWidget {
 class _AudioVuMeterState extends State<AudioVuMeter>
     with SingleTickerProviderStateMixin {
   Ticker? _ticker;
-  AudioData? _audioData;
+  StreamSubscription<AudioVisualizationData>? _visualization;
+
+  /// Plus haute crête reçue depuis la dernière frame, `null` si aucun paquet.
+  double? _pendingPeak;
+  double _lastPeak = 0;
+  Duration _lastPacketAt = Duration.zero;
+
+  /// Au-delà, le moteur n'émet plus (sortie arrêtée) : le niveau est nul.
+  static const _packetTimeout = Duration(milliseconds: 100);
 
   /// true si c'est ce widget qui a activé la visualisation — pour ne la couper
   /// qu'en la restaurant à son état d'origine.
@@ -58,38 +87,34 @@ class _AudioVuMeterState extends State<AudioVuMeter>
     if (!SoLoud.instance.isInitialized) return;
     try {
       if (!SoLoud.instance.getVisualizationEnabled()) {
-        SoLoud.instance.setVisualizationEnabled(true);
+        SoLoud.instance.setVisualizationEnabled(
+          true,
+          kind: VisualizationKind.wave,
+          channel: VisualizationChannel.all,
+        );
         _visualizationOwned = true;
       }
-      _audioData = AudioData(GetSamplesKind.wave);
+      _visualization = SoLoud.instance.audioVisualizationEvents.listen((data) {
+        _pendingPeak = math.max(_pendingPeak ?? 0, outputPeak(data.wave));
+      });
       _ticker = createTicker(_tick)..start();
     } catch (e) {
       AudioLoadLog.warn('[VU] initialisation impossible: $e');
-      _audioData?.dispose();
-      _audioData = null;
+      unawaited(_visualization?.cancel());
+      _visualization = null;
     }
   }
 
-  void _tick(Duration _) {
-    final data = _audioData;
-    if (data == null) return;
-
-    double peak = 0;
-    try {
-      data.updateSamples();
-      final samples = data.getAudioData();
-      // 256 floats d'onde dans [-1, 1] : la crête absolue donne le niveau.
-      final n = math.min(samples.length, 256);
-      for (var i = 0; i < n; i++) {
-        final a = samples[i].abs();
-        if (a > peak) peak = a;
-      }
-    } catch (e) {
-      // updateSamples peut lever si le moteur se ferme — on saute la frame.
-      return;
+  void _tick(Duration elapsed) {
+    final received = _pendingPeak;
+    if (received != null) {
+      _pendingPeak = null;
+      _lastPeak = received;
+      _lastPacketAt = elapsed;
+    } else if (elapsed - _lastPacketAt > _packetTimeout) {
+      _lastPeak = 0;
     }
-    if (peak.isNaN || peak.isInfinite) peak = 0;
-    peak = peak.clamp(0.0, 1.0);
+    final peak = _lastPeak;
 
     final previous = _levels.value;
 
@@ -110,7 +135,7 @@ class _AudioVuMeterState extends State<AudioVuMeter>
   @override
   void dispose() {
     _ticker?.dispose();
-    _audioData?.dispose();
+    unawaited(_visualization?.cancel());
     if (_visualizationOwned && SoLoud.instance.isInitialized) {
       try {
         SoLoud.instance.setVisualizationEnabled(false);

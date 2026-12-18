@@ -94,6 +94,14 @@ void main() {
   });
 
   group('échec de déclenchement', () {
+    test('sortie audio qui ne démarre pas : une seule ligne', () async {
+      for (var i = 0; i < 3; i++) {
+        AudioLoadLog.outputStartFailed();
+      }
+      final out = await flushed();
+      expect('La sortie audio n\'a pas pu démarrer'.allMatches(out).length, 1);
+    });
+
     test('warn avec pad, libellé et raison', () async {
       AudioLoadLog.padTriggerFailed(
         padId: 41,

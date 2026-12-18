@@ -7,7 +7,6 @@ import 'package:path/path.dart' as p;
 import 'package:stage_cue/core/audio/loudness_analyzer.dart';
 
 import '../autotag/audio_stream_info_test.dart' show wavBytes;
-import '../autotag/native_libs.dart';
 
 /// Sinusoïde de [seconds] secondes à [freq] Hz, amplitude [amp].
 Float32List sine(
@@ -229,7 +228,6 @@ void main() {
   });
 
   group('measureAutoVolume (décodeur natif)', () {
-    final skip = soloudNativeSkipReason();
     late Directory tmp;
     setUpAll(() => tmp = Directory.systemTemp.createTempSync('loudness_'));
     tearDownAll(() {
@@ -266,7 +264,6 @@ void main() {
           lessThan(gain),
         );
       },
-      skip: skip,
     );
 
     test('un clic de 60 ms est mesurable', () async {
@@ -275,14 +272,14 @@ void main() {
       expect(measure, isNotNull);
       expect(measure!.peak, closeTo(0.8, 0.02));
       expect(autoLoudnessGain(measure, LoudnessProfile.effect), lessThan(1.0));
-    }, skip: skip);
+    });
 
     test("un fichier de plus de 60 s n'est lu que par morceaux", () async {
       final file = wav('long.wav', sine(1000, 0.1, 8000, 75), 8000);
       final measure = await measureAutoVolume(file, LoudnessProfile.music);
       expect(measure, isNotNull);
       expect(measure!.wholeFile, isFalse);
-    }, skip: skip);
+    });
 
     test('un fichier silencieux ou illisible donne null', () async {
       final silent = wav('silent.wav', Float32List(44100 * 2), 44100);
@@ -290,6 +287,6 @@ void main() {
       final junk = File(p.join(tmp.path, 'junk.wav'))
         ..writeAsBytesSync(List.filled(64, 7));
       expect(await measureAutoVolume(junk, LoudnessProfile.music), isNull);
-    }, skip: skip);
+    });
   });
 }

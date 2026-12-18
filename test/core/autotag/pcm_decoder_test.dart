@@ -8,7 +8,6 @@ import 'package:stage_cue/core/autotag/audio_stream_info.dart';
 import 'package:stage_cue/core/autotag/pcm_decoder.dart';
 
 import 'audio_stream_info_test.dart' show wavBytes;
-import 'native_libs.dart';
 
 const _fixtures = 'test/fixtures/autotag';
 
@@ -27,7 +26,6 @@ double toneCorrelation(Float32List x, double freq, int rate) {
 }
 
 void main() {
-  final skip = soloudNativeSkipReason();
   late Directory tmp;
   setUpAll(() => tmp = Directory.systemTemp.createTempSync('pcm_decoder_'));
   tearDownAll(() {
@@ -62,7 +60,7 @@ void main() {
       for (var i = 0; i < rate; i++) {
         expect(out[i], (rate + i) / 32768.0, reason: 'trame $i');
       }
-    }, skip: skip);
+    });
 
     test('chemin de plus de 259 caractères (Windows)', () {
       // Un cache profond (dossiers Drive + titre long) dépasse MAX_PATH : Dart
@@ -87,7 +85,7 @@ void main() {
       for (var i = 0; i < rate; i += 97) {
         expect(out[i], left[i] / 32768.0, reason: 'trame $i');
       }
-    }, skip: skip ?? (Platform.isWindows ? null : 'limite propre à Windows'));
+    }, skip: Platform.isWindows ? null : 'limite propre à Windows');
 
     test('pistes mono : le seul canal', () {
       const rate = 16000;
@@ -103,7 +101,7 @@ void main() {
       for (var i = 0; i < rate; i += 97) {
         expect(out[i], left[i] / 32768.0, reason: 'trame $i');
       }
-    }, skip: skip);
+    });
 
     // Formats compressés : on compare au contenu (gauche = 440 Hz, droite =
     // 880 Hz) et à la fréquence native (la corrélation n'est maximale qu'à la
@@ -123,7 +121,7 @@ void main() {
         expect(out.length, c.$2);
         expect(toneCorrelation(out, 440, c.$2), greaterThan(0.99));
         expect(toneCorrelation(out, 880, c.$2), lessThan(0.05));
-      }, skip: skip);
+      });
     }
 
     for (final c in [('mono_32000.mp3', 32000), ('mono_16000.flac', 16000)]) {
@@ -135,7 +133,7 @@ void main() {
           endSeconds: 1.05,
         );
         expect(toneCorrelation(out, 440, c.$2), greaterThan(0.99));
-      }, skip: skip);
+      });
     }
 
     test('fichier non audio : AudioNotAnalyzable', () {
@@ -150,7 +148,7 @@ void main() {
         ),
         throwsA(isA<AudioNotAnalyzable>()),
       );
-    }, skip: skip);
+    });
   });
 
   group('decodeAnalysisClips', () {
@@ -178,7 +176,7 @@ void main() {
             lessThan(0.05),
           );
         }
-      }, skip: skip);
+      });
     }
 
     test('wav 44,1 kHz : ton conservé après rééchantillonnage', () async {
@@ -197,7 +195,7 @@ void main() {
           greaterThan(0.999),
         );
       }
-    }, skip: skip);
+    });
 
     test('morceau trop court : refusé avec une raison', () async {
       await expectLater(
@@ -221,7 +219,7 @@ void main() {
         decodeAnalysisClips(f, clipSeconds: 1),
         throwsA(isA<AudioNotAnalyzable>()),
       );
-    }, skip: skip);
+    });
   });
 
   group('clipStartSeconds', () {

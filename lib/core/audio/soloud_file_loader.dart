@@ -43,7 +43,9 @@ String nativeFilePath(String path) {
       : '$prefix$full';
 }
 
-/// Formats natifs de miniaudio (SoLoud) — AAC/M4A exclus.
+/// Formats décodés par les bibliothèques embarquées, donc partout. AAC/M4A
+/// restent exclus : flutter_soloud 5 les confie au décodeur du système, absent
+/// de certaines machines (Linux sans FFmpeg, Windows N).
 const Set<String> supportedAudioExtensions = {
   '.mp3',
   '.wav',

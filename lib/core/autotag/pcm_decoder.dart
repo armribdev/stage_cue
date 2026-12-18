@@ -102,31 +102,31 @@ Future<List<Float32List>> decodeAnalysisClips(
 
 // ── Lecture native ──────────────────────────────────────────────────────────
 
-typedef _ReadSamplesNative =
-    ffi.UnsignedInt Function(
-      ffi.Pointer<Utf8>,
-      ffi.Float,
-      ffi.Float,
-      ffi.UnsignedLong,
-      ffi.Bool,
-      ffi.Pointer<ffi.Float>,
-    );
-typedef _ReadSamples =
-    int Function(
-      ffi.Pointer<Utf8>,
-      double,
-      double,
-      int,
-      bool,
-      ffi.Pointer<ffi.Float>,
-    );
-
-ffi.DynamicLibrary _openSoLoudLibrary() =>
-    Platform.isLinux || Platform.isAndroid
-    ? ffi.DynamicLibrary.open('libflutter_soloud_plugin.so')
-    : Platform.isWindows
-    ? ffi.DynamicLibrary.open('flutter_soloud_plugin.dll')
-    : ffi.DynamicLibrary.process();
+/// Symbole natif de flutter_soloud, résolu par la VM dans la bibliothèque que le
+/// paquet construit lui-même (hook de build, v5). [assetId] est celui de ses
+/// propres liaisons : ne pas revenir à `DynamicLibrary.open`, qui pouvait
+/// charger une DLL périmée restée dans `build/`.
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Utf8>,
+    ffi.Float,
+    ffi.Float,
+    ffi.UnsignedLong,
+    ffi.Bool,
+    ffi.Pointer<ffi.Float>,
+  )
+>(
+  symbol: 'readSamplesFromFile',
+  assetId: 'package:flutter_soloud/src/bindings.cpp',
+)
+external int _readSamplesFromFile(
+  ffi.Pointer<Utf8> path,
+  double startSeconds,
+  double endSeconds,
+  int sampleCount,
+  bool average,
+  ffi.Pointer<ffi.Float> samples,
+);
 
 /// Lit [frames] trames PCM du canal **gauche** de [path], à partir de
 /// [startSeconds], à la **fréquence native** du fichier.
@@ -150,12 +150,10 @@ Float32List readLeftChannelWindow(
   required int frames,
   required double endSeconds,
 }) {
-  final read = _openSoLoudLibrary()
-      .lookupFunction<_ReadSamplesNative, _ReadSamples>('readSamplesFromFile');
   final cPath = nativeFilePath(path).toNativeUtf8();
   final samples = calloc<ffi.Float>(frames);
   try {
-    final error = read(
+    final error = _readSamplesFromFile(
       cPath,
       startSeconds.toDouble(),
       endSeconds,
