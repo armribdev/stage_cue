@@ -11,7 +11,7 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 ### Qualité & CI
 
 - [x] **Aligner la CI sur `just check`.** `ci.yml` lance désormais `flutter analyze`, comme `just check` (analyse à
-  0 issue en local). Pas encore vu passer sur GitHub Actions.
+  0 issue en local). Vu passer au vert sur GitHub Actions le 2026-12-18.
 - [x] **Traiter le `catch (_) {}` métier de `sampler_pad_editing.dart:216`.** Journalisé via `AppLog.warn`, toujours
   non bloquant. `main.dart:149` (repli sur le dossier de support) l'est aussi désormais. `log_sink.dart:311` (test seul)
   et `log_session.dart:37` (suppression du marqueur de sortie) restent muets : ils touchent à la journalisation elle-même.
@@ -33,12 +33,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   100 imports remplacés par `dart fix --code=migrate_design_widgets`, `material_ui` 1.14, `deprecated_member_use` de nouveau
   actif, règle « domaine en Dart pur » étendue à `material_ui` / `cupertino_ui`. Pas de `MaterialUiCompatibilityBridge` :
   aucun widget Material d'un paquet tiers n'est affiché. Analyse à 0 issue, tests verts. *Reste à valider par toi : rendu à
-  l'écran.* CI et release sont en Flutter 3.50.3 : pas encore vu passer sur GitHub Actions.
+  l'écran.* CI et release sont en Flutter 3.50.3 : CI verte le 2026-12-18, `release.yml` pas encore lancé avec cette version.
 - [x] **Essayer le build de release Windows** après les montées de dépendances. Fait le 2026-12-18 :
   `flutter build windows --release` passe en local. Corrigé au passage : `tool/fetch_onnxruntime.sh` attendait ONNX Runtime
   1.28.3 alors que `flutter_onnxruntime` 1.10 demande 1.28.0, ce qui aurait arrêté les jobs Windows et Linux de
   `release.yml` (script relancé avec succès pour les deux). *Pas essayé : lancement de l'exe, installeur Inno Setup, builds
-  Linux / Android / iOS / macOS, workflow sur GitHub Actions.*
+  Linux / Android / iOS / macOS, workflow `release.yml` sur GitHub Actions.*
 
 ### Tests
 
@@ -106,7 +106,7 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 ## En cours de validation
 
-- [ ] **Multipads enregistrés** (ADR 0051) : version locale (v52) et synchro Drive (v53) livrées et committées, non
+- [ ] **Multipads enregistrés** (ADR 0051) : version locale (v52) et synchro Drive (v53) livrées et
   poussées. *Reste à valider par toi : comportement à l'écran, synchro entre deux appareils.*
 - [ ] **Analyse automatique des tags** (ADR 0029–0031) : pipeline implémenté (2026-11-04). *Reste à faire de ton côté :
   voir `autotag-initiative` dans la mémoire du projet.*
