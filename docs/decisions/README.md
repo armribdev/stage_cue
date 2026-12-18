@@ -35,7 +35,7 @@ Fichier `NNNN-titre-court.md`, numéroté séquentiellement. Voir [template.md](
 | [0012](0012-retry-drive-limite-aux-appels-idempotents.md) | Réessai Drive réservé aux appels idempotents | acceptée |
 | [0013](0013-ouverture-db-isolate-principal.md) | Ouverture de la base sur l'isolate principal, pas en isolate de fond | acceptée |
 | [0014](0014-priorite-au-son-le-moins-joue-en-mode-live.md) | Mode live : priorité au son le moins joué de la session pour les multipads | acceptée |
-| [0015](0015-plein-ecran-windows-manuel.md) | Plein écran Windows (F11) : implémentation manuelle plutôt que `window_manager.setFullScreen` | acceptée |
+| [0015](0015-plein-ecran-windows-manuel.md) | Plein écran Windows (F11) : implémentation manuelle plutôt que `window_manager.setFullScreen` | remplacée par 0057 |
 | [0016](0016-cache-sans-plafond-garde-fou-disque.md) | Cache local sans plafond fixe, garde-fou par espace disque réel | acceptée |
 | [0017](0017-index-de-recherche-en-memoire.md) | Index de recherche en mémoire, servi périmé puis rafraîchi | acceptée |
 | [0018](0018-journalisation-wal-et-synchronous-normal.md) | Journalisation WAL et `synchronous = NORMAL` | acceptée |
@@ -78,5 +78,6 @@ Fichier `NNNN-titre-court.md`, numéroté séquentiellement. Voir [template.md](
 | [0054](0054-vues-d-une-scene-donnee-du-board-et-touches-en-base.md) | Les vues d'une scène sont une donnée du board (v55) ; les touches des pads vivent en base et voyagent avec le board | acceptée (amende 0050) |
 | [0055](0055-vue-libre-grille-a-cellules-et-reserve.md) | Vue « Libre » : grille à cellules (taille choisie) où chaque pad se pose où l'on veut, réserve des pads non posés, réduction refusée (v56) | acceptée (amende 0054) |
 | [0056](0056-schema-v56-base-des-migrations.md) | La v56 est la base des migrations : étapes v2→v55 et leurs tests supprimés (app pas encore sortie), base plus ancienne refusée | acceptée |
+| [0057](0057-plein-ecran-windows-natif.md) | Plein écran Windows : celui de `window_manager` 0.7, plus de montage Win32 maison ; socle natif embarqué sous Windows seulement | acceptée (remplace 0015) |
 
 Les entrées 0001 à 0006 consignent rétroactivement des décisions **antérieures**, confirmées par un audit du système de synchronisation (juillet 2026) ; les entrées 0007 à 0012 découlent des correctifs issus de ce même audit.

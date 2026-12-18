@@ -87,6 +87,17 @@ void main() {
     );
   });
 
+  test('window_manager n\'est importé que par AppWindow', () {
+    expectNone(
+      violations(
+        RegExp(r'''import\s+['"]package:(window_manager|nativeapi)'''),
+        allowed: const {'lib/core/app/app_window.dart'},
+      ),
+      'Son socle natif n\'est embarqué que sous Windows : passer par AppWindow '
+      '(décision 0057).',
+    );
+  });
+
   test('le domaine reste du Dart pur (aucun import Flutter)', () {
     expectNone(
       violations(

@@ -1,6 +1,6 @@
 # 0015 — Plein écran Windows (F11) : implémentation manuelle plutôt que `window_manager.setFullScreen`
 
-**Statut :** acceptée
+**Statut :** remplacée par [0057](0057-plein-ecran-windows-natif.md)
 **Date :** 2026-07-23
 
 ## Contexte

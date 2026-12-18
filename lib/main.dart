@@ -7,7 +7,6 @@ import 'package:media_kit/media_kit.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:window_manager/window_manager.dart';
 import 'core/app/app.dart';
 import 'core/app/app_services.dart';
 import 'core/audio/audio_load_log.dart';
@@ -33,10 +32,6 @@ void main() {
       // media_kit que là où la sortie cue est supportée.
       if (CueAudioService.isSupported) {
         MediaKit.ensureInitialized();
-      }
-
-      if (!kIsWeb && Platform.isWindows) {
-        await windowManager.ensureInitialized();
       }
 
       // En cas d'échec : on démarre quand même pour afficher l'écran de retry

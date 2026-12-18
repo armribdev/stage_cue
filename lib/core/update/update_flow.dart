@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:window_manager/window_manager.dart';
 
+import '../app/app_window.dart';
 import '../theme/app_dialog.dart';
 import '../utils/app_snackbar.dart';
 import 'app_update_info.dart';
@@ -107,7 +107,7 @@ Future<void> _runUpdateFlow(
 
     await Future<void>.delayed(_quitDelay);
     UpdateLog.quittingForInstall();
-    await (quitApp ?? windowManager.close)();
+    await (quitApp ?? AppWindow.close)();
   } catch (e) {
     // Déjà journalisé par l'installeur (`downloadFailed` / `installLaunchFailed`).
     notification.value = AppPersistentToast(

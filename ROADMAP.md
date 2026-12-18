@@ -76,7 +76,7 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 ### Dépendances
 
-- [ ] **Passer en revue les paquets directs en retard** (47 verrous anciens, 23 contraintes plus anciennes qu'une version
+- [x] **Passer en revue les paquets directs en retard** (47 verrous anciens, 23 contraintes plus anciennes qu'une version
   résoluble — `flutter pub outdated`) : `flutter_soloud`, `flutter_onnxruntime`, `media_kit`,
   `google_sign_in_all_platforms`. *Chaque montée audio demande un essai à l'oreille — reste à valider par toi.*
   Les transitifs peuvent suivre un `flutter pub upgrade` simple.
@@ -103,7 +103,14 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   Analyse à 0 issue, tests verts, build Windows release OK. *Reste à valider par toi : essai à l'oreille (bruitages superposés, boucle
   d'ambiance, fondus, pause et reprise, pré-écoute au casque), vumètre à l'écran, débrancher la sortie audio en cours de
   jeu ; aucun essai sur Android, iOS, macOS ni Linux.* CI et `release.yml` (cinq plateformes, sans tag) verts le 2026-12-18. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système),
-  arrêt et pause sans clic (`fadeOut`, `fade`). Restent en retard : `window_manager` 0.7, `sqlite3_flutter_libs` (fin de vie).
+  arrêt et pause sans clic (`fadeOut`, `fade`).
+  Fait le 2026-12-18 : `sqlite3_flutter_libs` retiré (fin de vie ; `sqlite3` 3.x embarque lui-même SQLite, toujours 3.53.4
+  dans le build Windows) et `window_manager` 0.5 → 0.7, réécrit sur un autre socle natif, embarqué sous Windows seulement.
+  Le plein écran maison est remplacé par celui du paquet ([0057](docs/decisions/0057-plein-ecran-windows-natif.md)) : il
+  s'ouvre désormais sur l'écran où se trouve la fenêtre. Analyse à 0 issue, tests verts, build Windows release OK ; bascules
+  vérifiées dans une app de test (un écran, échelle 100 %). *Reste à valider par toi, dans Stage Cue : F11 et retour,
+  relance en plein écran, Alt-Tab, « Quitter » depuis le menu, deuxième écran ou échelle autre que 100 %, et ouverture de
+  ta base.* Seul retard restant : `googleapis`, bloqué par `google_sign_in_all_platforms` (voir plus haut).
 
 - [x] **Réparer le build Android**, refusé par Flutter 3.50.3 (versions trop anciennes). Fait le 2026-12-18 : Gradle 9.1 → 9.5,
   AGP 8.11 → 9.3.1, Kotlin 2.2 → 2.4.20 (celles du modèle Flutter), `kotlinOptions` → `compilerOptions`, et `compileSdk = 37`
