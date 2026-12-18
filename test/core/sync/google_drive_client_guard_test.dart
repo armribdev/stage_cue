@@ -59,6 +59,10 @@ void main() {
       destinationPath: '${tmp.path}${Platform.pathSeparator}out.bin',
     ),
     'trashFile': () => client.trashFile('f1'),
+    'getFile': () => client.getFile('f1'),
+    'getFolderOwnerEmail': () => client.getFolderOwnerEmail('f1'),
+    'findFolderIdByName': () => client.findFolderIdByName('n'),
+    'findFolderOwnerByName': () => client.findFolderOwnerByName('n'),
   };
 
   final notRetried = <String, Future<Object?> Function()>{
@@ -90,5 +94,82 @@ void main() {
         );
       });
     }
+  });
+
+  group('lecture des métadonnées : réponses définitives et quota', () {
+    late int requests;
+
+    /// Client dont les réponses sont servies dans l'ordre, la dernière étant
+    /// répétée : un réessai de trop se voit au compteur.
+    GoogleDriveClient clientAnswering(List<(int, String)> answers) {
+      requests = 0;
+      final http.Client httpClient = MockClient((request) async {
+        final (status, body) =
+            answers[requests < answers.length ? requests : answers.length - 1];
+        requests++;
+        return http.Response(
+          body,
+          status,
+          headers: const {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      return GoogleDriveClient(drive.DriveApi(httpClient), httpClient);
+    }
+
+    String error(int code, String reason) =>
+        '{"error":{"code":$code,"message":"$reason",'
+        '"errors":[{"reason":"$reason","message":"$reason"}]}}';
+
+    const ownerBody = '{"owners":[{"emailAddress":"owner@example.com"}]}';
+
+    test('getFile : 404 rend null, sans réessai', () async {
+      final c = clientAnswering([(404, error(404, 'notFound'))]);
+      expect(await c.getFile('f1'), isNull);
+      expect(requests, 1);
+    });
+
+    test('getFile : 403 de droits traduit, sans réessai', () async {
+      final c = clientAnswering([
+        (403, error(403, 'insufficientFilePermissions')),
+      ]);
+      await expectLater(c.getFile('f1'), throwsA(isA<DriveRequestException>()));
+      expect(requests, 1);
+    });
+
+    test('getFile : 401 devient DriveAuthException, sans réessai', () async {
+      final c = clientAnswering([(401, error(401, 'authError'))]);
+      await expectLater(c.getFile('f1'), throwsA(isA<DriveAuthException>()));
+      expect(requests, 1);
+    });
+
+    for (final (status, reason) in [
+      (404, 'notFound'),
+      (403, 'insufficientFilePermissions'),
+    ]) {
+      test('getFolderOwnerEmail : $status rend null, sans réessai', () async {
+        final c = clientAnswering([(status, error(status, reason))]);
+        expect(await c.getFolderOwnerEmail('f1'), isNull);
+        expect(requests, 1);
+      });
+    }
+
+    test('getFolderOwnerEmail : un 403 de quota est rejoué, pas lu comme '
+        'un refus de droits', () async {
+      final c = clientAnswering([
+        (403, error(403, 'userRateLimitExceeded')),
+        (200, ownerBody),
+      ]);
+      expect(await c.getFolderOwnerEmail('f1'), 'owner@example.com');
+      expect(requests, 2);
+    });
+
+    test('findFolderOwnerByName : dossier trouvé puis propriétaire', () async {
+      final c = clientAnswering([
+        (200, '{"files":[{"id":"f1"}]}'),
+        (200, ownerBody),
+      ]);
+      expect(await c.findFolderOwnerByName('n'), 'owner@example.com');
+      expect(requests, 2);
+    });
   });
 }

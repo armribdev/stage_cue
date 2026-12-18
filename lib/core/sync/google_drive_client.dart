@@ -526,23 +526,22 @@ class GoogleDriveClient implements DriveClient {
   }
 
   @override
-  Future<DriveFile?> getFile(String fileId, {String? sharedDriveId}) async {
-    try {
-      final f =
-          await _api.files.get(
-                fileId,
-                $fields: _fileFields,
-                supportsAllDrives: true,
-              )
-              as drive.File;
-      return _toDriveFile(f);
-    } on drive.DetailedApiRequestError catch (e) {
-      if (_isAuthError(e)) throw _authRejected(e);
-      if (e.status == 404) return null;
-      rethrow;
-    } on AccessDeniedException catch (e) {
-      throw _authRejected(e);
-    }
+  Future<DriveFile?> getFile(String fileId, {String? sharedDriveId}) {
+    return _guardRetry(() async {
+      try {
+        final f =
+            await _api.files.get(
+                  fileId,
+                  $fields: _fileFields,
+                  supportsAllDrives: true,
+                )
+                as drive.File;
+        return _toDriveFile(f);
+      } on drive.DetailedApiRequestError catch (e) {
+        if (e.status == 404) return null;
+        rethrow;
+      }
+    });
   }
 
   @override
@@ -632,56 +631,35 @@ class GoogleDriveClient implements DriveClient {
   }
 
   /// E-mail du propriétaire du dossier (y compris dossier partagé).
-  Future<String?> getFolderOwnerEmail(String fileId) async {
-    try {
-      final file =
-          await _api.files.get(
-                fileId,
-                $fields: 'owners(emailAddress)',
-                supportsAllDrives: true,
-              )
-              as drive.File;
-      final owners = file.owners;
-      if (owners == null || owners.isEmpty) {
-        return null;
+  ///
+  /// Null si le dossier est introuvable ou si ses droits ne laissent pas lire
+  /// le propriétaire. Un 403 de quota n'est pas un refus de droits : il passe à
+  /// [_guardRetry], qui le rejoue.
+  Future<String?> getFolderOwnerEmail(String fileId) {
+    return _guardRetry(() async {
+      try {
+        final file =
+            await _api.files.get(
+                  fileId,
+                  $fields: 'owners(emailAddress)',
+                  supportsAllDrives: true,
+                )
+                as drive.File;
+        final owners = file.owners;
+        if (owners == null || owners.isEmpty) return null;
+        return owners.first.emailAddress;
+      } on drive.DetailedApiRequestError catch (e) {
+        if (e.status == 404) return null;
+        if (e.status == 403 && !_isRateLimited(e)) return null;
+        rethrow;
       }
-      return owners.first.emailAddress;
-    } on drive.DetailedApiRequestError catch (e) {
-      if (_isAuthError(e)) throw _authRejected(e);
-      if (e.status == 404 || e.status == 403) return null;
-      rethrow;
-    } on AccessDeniedException catch (e) {
-      throw _authRejected(e);
-    }
+    });
   }
 
   /// Recherche un dossier par nom (tous Drive accessibles) et renvoie l'e-mail propriétaire.
   Future<String?> findFolderOwnerByName(String folderName) async {
-    final folder = await _findFirstFolderByName(folderName);
-    if (folder == null) {
-      return null;
-    }
-
-    try {
-      final file =
-          await _api.files.get(
-                folder.id!,
-                $fields: 'owners(emailAddress)',
-                supportsAllDrives: true,
-              )
-              as drive.File;
-      final owners = file.owners;
-      if (owners == null || owners.isEmpty) {
-        return null;
-      }
-      return owners.first.emailAddress;
-    } on drive.DetailedApiRequestError catch (e) {
-      if (_isAuthError(e)) throw _authRejected(e);
-      if (e.status == 404 || e.status == 403) return null;
-      rethrow;
-    } on AccessDeniedException catch (e) {
-      throw _authRejected(e);
-    }
+    final folderId = await findFolderIdByName(folderName);
+    return folderId == null ? null : getFolderOwnerEmail(folderId);
   }
 
   /// Identifiant Drive d'un dossier trouvé par nom (premier résultat accessible).
@@ -718,27 +696,29 @@ class GoogleDriveClient implements DriveClient {
       return null;
     }
 
-    String? pageToken;
-    do {
-      final response = await _api.files.list(
-        q:
-            "name = '${_escape(trimmed)}' and "
-            "mimeType = '$driveFolderMimeType' and trashed = false",
-        corpora: 'allDrives',
-        includeItemsFromAllDrives: true,
-        supportsAllDrives: true,
-        $fields: 'nextPageToken, files(id)',
-        pageSize: 20,
-        pageToken: pageToken,
-      );
-      final files = response.files;
-      if (files != null && files.isNotEmpty) {
-        return files.first;
-      }
-      pageToken = response.nextPageToken;
-    } while (pageToken != null);
+    return _guardRetry(() async {
+      String? pageToken;
+      do {
+        final response = await _api.files.list(
+          q:
+              "name = '${_escape(trimmed)}' and "
+              "mimeType = '$driveFolderMimeType' and trashed = false",
+          corpora: 'allDrives',
+          includeItemsFromAllDrives: true,
+          supportsAllDrives: true,
+          $fields: 'nextPageToken, files(id)',
+          pageSize: 20,
+          pageToken: pageToken,
+        );
+        final files = response.files;
+        if (files != null && files.isNotEmpty) {
+          return files.first;
+        }
+        pageToken = response.nextPageToken;
+      } while (pageToken != null);
 
-    return null;
+      return null;
+    });
   }
 
   /// Idempotent : le `DelegatingClient` de googleapis_auth lève un `StateError`

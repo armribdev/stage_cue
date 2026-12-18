@@ -53,8 +53,10 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   ([0056](docs/decisions/0056-schema-v56-base-des-migrations.md)). `schema_test.dart` couvre base neuve, index et
   catalogue de tags. *Dès la première sortie : chaque changement de schéma ajoute étape + test de palier.*
 - [x] **`GoogleDriveClient`** : classification `_guardRetry` (idempotent) / `_guard` (sans réessai) de chaque appel —
-  couverte par `google_drive_client_guard_test.dart` (503 puis 200 : 10 appels rejoués, 4 jamais). `getFile` et
-  `getFolderOwnerEmail` n'ont aucune enveloppe (ni retry ni traduction d'erreur) : non couverts, à trancher.
+  couverte par `google_drive_client_guard_test.dart` (503 puis 200 : 14 appels rejoués, 4 jamais). Fait le
+  2026-12-18 : `getFile`, `getFolderOwnerEmail` et les recherches de dossier par nom, jusque-là sans enveloppe, passent par
+  `_guardRetry` ; un 403 de quota n'est plus lu comme « pas d'accès au propriétaire ». L'écran « Ajouter un son » n'attend
+  plus Drive pour afficher ses sons (propriétaires rafraîchis ensuite). Tests verts ; *pas essayé sur un compte réel.*
 - [x] **`LogRedactor`** : jetons et e-mails jamais écrits dans le journal fichier — couvert par `log_sink_test.dart` (message, erreur, stack trace).
 - [x] **Pack d'auto-tag** (`auto_tag_pack*.dart`) : contrôle SHA-256, `.part` puis renommage, échec sans perte du pack installé — couvert par `auto_tag_pack_installer_test.dart`.
 
