@@ -33,12 +33,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   100 imports remplacés par `dart fix --code=migrate_design_widgets`, `material_ui` 1.14, `deprecated_member_use` de nouveau
   actif, règle « domaine en Dart pur » étendue à `material_ui` / `cupertino_ui`. Pas de `MaterialUiCompatibilityBridge` :
   aucun widget Material d'un paquet tiers n'est affiché. Analyse à 0 issue, tests verts. *Reste à valider par toi : rendu à
-  l'écran.* CI et release sont en Flutter 3.50.3 : CI verte le 2026-12-18, `release.yml` pas encore lancé avec cette version.
+  l'écran.* CI et release sont en Flutter 3.50.3 : CI et `release.yml` (lancé sans tag) verts le 2026-12-18.
 - [x] **Essayer le build de release Windows** après les montées de dépendances. Fait le 2026-12-18 :
   `flutter build windows --release` passe en local. Corrigé au passage : `tool/fetch_onnxruntime.sh` attendait ONNX Runtime
   1.28.3 alors que `flutter_onnxruntime` 1.10 demande 1.28.0, ce qui aurait arrêté les jobs Windows et Linux de
-  `release.yml` (script relancé avec succès pour les deux). *Pas essayé : lancement de l'exe, installeur Inno Setup, builds
-  Linux / Android / iOS / macOS, workflow `release.yml` sur GitHub Actions.*
+  `release.yml` (script relancé avec succès pour les deux). `release.yml` vert le même jour sur GitHub Actions, sans tag : cinq plateformes
+  et installeur Inno Setup construits. *Pas essayé : lancement de l'exe et de l'installeur.*
 
 ### Tests
 
@@ -102,14 +102,13 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   près, waveforms et niveau de sortie inchangés, donc aucune réanalyse. Les tests du décodeur natif ne sont plus sautés en CI.
   Analyse à 0 issue, tests verts, build Windows release OK. *Reste à valider par toi : essai à l'oreille (bruitages superposés, boucle
   d'ambiance, fondus, pause et reprise, pré-écoute au casque), vumètre à l'écran, débrancher la sortie audio en cours de
-  jeu. Pas essayé : builds iOS, macOS et Linux, CI.* Build Android release (APK et AAB) OK en local,
-  *pas essayé sur appareil*. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système),
+  jeu ; aucun essai sur Android, iOS, macOS ni Linux.* CI et `release.yml` (cinq plateformes, sans tag) verts le 2026-12-18. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système),
   arrêt et pause sans clic (`fadeOut`, `fade`). Restent en retard : `window_manager` 0.7, `sqlite3_flutter_libs` (fin de vie).
 
 - [x] **Réparer le build Android**, refusé par Flutter 3.50.3 (versions trop anciennes). Fait le 2026-12-18 : Gradle 9.1 → 9.5,
   AGP 8.11 → 9.3.1, Kotlin 2.2 → 2.4.20 (celles du modèle Flutter), `kotlinOptions` → `compilerOptions`, et `compileSdk = 37`
-  exigé par `permission_handler_android` (`targetSdk` inchangé). APK et AAB release construits en local (JDK 25) ; *pas essayé
-  sur appareil ni sur GitHub Actions (JDK 17)*. À surveiller : `flutter_onnxruntime` et `google_sign_in_all_platforms_mobile`
+  exigé par `permission_handler_android` (`targetSdk` inchangé). APK et AAB release construits en local et sur GitHub Actions ;
+  *pas essayé sur appareil*. À surveiller : `flutter_onnxruntime` et `google_sign_in_all_platforms_mobile`
   appliquent encore l'ancien plugin Kotlin, qu'un futur Flutter refusera. L'APK contient trois architectures malgré
   `abiFilters` (`arm64-v8a` seul voulu).
 
