@@ -1,15 +1,39 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:stage_cue/core/database/database.dart' as db;
 import 'package:stage_cue/core/database/sounds.dart' show SoundType;
+import 'package:stage_cue/core/sync/audio_cache_manager.dart';
+import 'package:stage_cue/core/sync/drive_client.dart';
+import 'package:stage_cue/core/sync/google_drive_client.dart';
+import 'package:stage_cue/core/sync/library_sync_service.dart';
+import 'package:stage_cue/core/sync/snapshot_store.dart';
 import 'package:stage_cue/core/theme/app_icons.dart';
 import 'package:stage_cue/core/theme/app_theme.dart';
+import 'package:stage_cue/features/sampler/data/datasources/local_library_datasource.dart';
+import 'package:stage_cue/features/sampler/data/datasources/local_sound_datasource.dart';
+import 'package:stage_cue/features/sampler/data/repositories/library_repository.dart';
 import 'package:stage_cue/features/sampler/data/repositories/sound_repository.dart';
 import 'package:stage_cue/features/sampler/presentation/screens/sound_library_screen.dart';
 
 import '../../../../support/find_stroke_icon.dart';
+
+/// Session Drive dont la reconnexion reste en suspens jusqu'à [session].
+class _PendingAuthenticator implements DriveAuthenticator {
+  final session = Completer<DriveClient?>();
+
+  @override
+  Future<DriveClient?> connectSilently() => session.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 /// Écran « Ajouter un son » sur une vraie base Drift en mémoire : filtre par
 /// type, recherche, rang des sons déjà posés, et les deux façons d'ajouter.
@@ -51,7 +75,10 @@ void main() {
   }
 
   /// Ouvre l'écran par-dessus une page hôte, pour recevoir son résultat.
-  Future<void> openScreen(WidgetTester tester) async {
+  Future<void> openScreen(
+    WidgetTester tester, {
+    LibraryRepository? libraryRepository,
+  }) async {
     tester.view.physicalSize = const Size(900, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -70,6 +97,7 @@ void main() {
                           builder: (_) => SoundLibraryScreen(
                             database: database,
                             boardId: boardId,
+                            libraryRepository: libraryRepository,
                           ),
                         ),
                       );
@@ -336,5 +364,57 @@ void main() {
       await flush(tester);
       expect(await padsOfBoard(tester), hasLength(1));
     });
+  });
+
+  testWidgets('Drive injoignable : les sons s\'affichent sans attendre, le '
+      'propriétaire arrive ensuite', (tester) async {
+    final libraryId = await database
+        .into(database.libraries)
+        .insert(
+          db.LibrariesCompanion.insert(
+            name: 'Sons',
+            localRootPath: '/cache',
+            driveFolderId: const Value('folder'),
+            drivePath: const Value('Sons'),
+          ),
+        );
+    await database
+        .into(database.sounds)
+        .insert(
+          db.SoundsCompanion.insert(
+            title: 'Porte',
+            displayName: 'Porte',
+            filePath: '/cache/Porte.wav',
+            type: const Value(SoundType.soundEffect),
+            libraryId: Value(libraryId),
+            relativePath: const Value('Porte.wav'),
+          ),
+        );
+    final auth = _PendingAuthenticator();
+    final repository = LibraryRepository(
+      LocalLibraryDataSource(database),
+      auth,
+      LibrarySyncService(DriftSnapshotStore(database)),
+      AudioCacheManager(),
+      LocalSoundDataSource(database),
+    );
+    addTearDown(repository.dispose);
+
+    await openScreen(tester, libraryRepository: repository);
+    expect(row('Porte'), findsOneWidget);
+    expect(find.textContaining('owner@example.com'), findsNothing);
+
+    final httpClient = MockClient(
+      (_) async => http.Response(
+        '{"owners":[{"emailAddress":"owner@example.com"}]}',
+        200,
+        headers: const {'content-type': 'application/json; charset=utf-8'},
+      ),
+    );
+    auth.session.complete(
+      GoogleDriveClient(drive.DriveApi(httpClient), httpClient),
+    );
+    await flush(tester);
+    expect(find.textContaining('owner@example.com'), findsOneWidget);
   });
 }

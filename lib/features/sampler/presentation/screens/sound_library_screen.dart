@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/database/database.dart' as db;
+import '../../../../core/sync/sync_log.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/skeleton.dart';
 import '../../../../core/utils/app_snackbar.dart';
@@ -107,7 +108,7 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
     _searchController = TextEditingController();
     _initializeRepository();
     _loadTagCatalog();
-    _loadSounds();
+    unawaited(_loadSounds().then((_) => _refreshOwnerEmails()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_searchFocusNode.canRequestFocus) return;
       _searchFocusNode.requestFocus();
@@ -125,7 +126,6 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
     });
 
     try {
-      await widget.libraryRepository?.refreshLibraryOwnerEmails();
       final libraries =
           await widget.libraryRepository?.getLibraries() ?? const [];
       final allSounds = await _repository.getAllSounds();
@@ -154,6 +154,24 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
       if (mounted) {
         showCopyableSnackBar(context, 'Erreur lors du chargement: $e');
       }
+    }
+  }
+
+  /// Met à jour le propriétaire Drive des bibliothèques, affiché dans le chemin
+  /// des sons. Après le chargement et sans le retenir : l'appel réseau est
+  /// rejoué sur erreur transitoire, donc lent quand Drive est injoignable.
+  Future<void> _refreshOwnerEmails() async {
+    final repository = widget.libraryRepository;
+    if (repository == null || !mounted) return;
+    try {
+      await repository.refreshLibraryOwnerEmails();
+      final libraries = await repository.getLibraries();
+      if (!mounted) return;
+      setState(() {
+        _librariesById = {for (final lib in libraries) lib.id: lib};
+      });
+    } catch (e) {
+      SyncLog.warn('Refresh des propriétaires Drive abandonné : $e');
     }
   }
 
