@@ -42,6 +42,15 @@ class AudioPlayerService implements PreviewPlayback {
   final Set<SoundHandle> _handles = {};
   SoundHandle? _currentHandle;
   bool _paused = false;
+
+  /// Fondu d'arrêt, de pause et de reprise : assez long pour supprimer le clic
+  /// d'une coupure nette, trop court pour s'entendre comme un fondu. Jamais à
+  /// l'attaque d'un déclenchement.
+  static const _declickFade = Duration(milliseconds: 20);
+
+  /// Arrêts dont le fondu n'est pas terminé : la source ne doit pas être
+  /// libérée avant.
+  final Set<Future<void>> _fadingStops = {};
   final _stateController = StreamController<bool>.broadcast();
   StreamSubscription? _soundEventsSubscription;
 
@@ -177,7 +186,7 @@ class AudioPlayerService implements PreviewPlayback {
     );
     lastStartFailure = null;
     try {
-      await _stopAllHandles();
+      _stopAllHandles();
       final handle = _startVoice(
         volume: volume,
         position: position,
@@ -248,7 +257,7 @@ class AudioPlayerService implements PreviewPlayback {
   @override
   Future<void> pause() async {
     if (!_hasActiveHandle || _paused) return;
-    SoLoud.instance.setPause(_currentHandle!, true);
+    SoLoud.instance.setPause(_currentHandle!, true, fade: _declickFade);
     _paused = true;
     _stateController.add(false);
   }
@@ -256,33 +265,38 @@ class AudioPlayerService implements PreviewPlayback {
   @override
   Future<void> resume() async {
     if (!_hasActiveHandle || !_paused) return;
-    SoLoud.instance.setPause(_currentHandle!, false);
+    SoLoud.instance.setPause(_currentHandle!, false, fade: _declickFade);
     _paused = false;
     _stateController.add(true);
   }
 
   @override
   Future<void> stop() async {
-    await _stopAllHandles();
+    _stopAllHandles();
     _paused = false;
     _stateController.add(false);
   }
 
   /// Arrête toutes les voix actives sans émettre d'état (usage interne).
-  Future<void> _stopAllHandles() async {
-    if (_handles.isEmpty) {
-      _currentHandle = null;
-      return;
-    }
+  ///
+  /// N'attend pas la fin des fondus : un redéclenchement doit partir tout de
+  /// suite, et « Tout arrêter » couper toutes les voix en même temps.
+  void _stopAllHandles() {
     // Vider d'abord : le listener soundEvents ne ré-émettra pas d'arrêt.
     final handles = List<SoundHandle>.from(_handles);
     _handles.clear();
     _currentHandle = null;
     _paused = false;
     for (final handle in handles) {
-      if (SoLoud.instance.getIsValidVoiceHandle(handle)) {
-        await SoLoud.instance.stop(handle);
-      }
+      if (!SoLoud.instance.getIsValidVoiceHandle(handle)) continue;
+      late final Future<void> stopping;
+      stopping = SoLoud.instance
+          .stop(handle, fadeOut: _declickFade)
+          .catchError((Object e) {
+            AudioLoadLog.warn('Arrêt d\'une voix impossible : $e');
+          })
+          .whenComplete(() => _fadingStops.remove(stopping));
+      _fadingStops.add(stopping);
     }
   }
 
@@ -311,7 +325,7 @@ class AudioPlayerService implements PreviewPlayback {
     bool looping = false,
   }) async {
     try {
-      await _stopAllHandles();
+      _stopAllHandles();
       final handle = _startVoice(
         volume: volume,
         position: startOffset,
@@ -414,18 +428,29 @@ class AudioPlayerService implements PreviewPlayback {
   void dispose() {
     _soundEventsSubscription?.cancel();
     try {
-      for (final handle in _handles) {
-        if (SoLoud.instance.getIsValidVoiceHandle(handle)) {
-          SoLoud.instance.stop(handle);
-        }
+      _stopAllHandles();
+      if (_fadingStops.isEmpty) {
+        unawaited(SoLoud.instance.disposeSource(_source));
+      } else {
+        unawaited(_disposeSourceAfterFade(List.of(_fadingStops)));
       }
-      _handles.clear();
-      _currentHandle = null;
-      _paused = false;
-      SoLoud.instance.disposeSource(_source);
     } catch (e) {
       AudioLoadLog.warn('Erreur lors du dispose audio : $e');
     }
     _stateController.close();
   }
+
+  /// Libère la source une fois ses voix éteintes, dans la file des chargements :
+  /// un même fichier rechargé entre-temps partagerait l'identité de cette
+  /// source et serait détruit avec elle. Ne pas remplacer par
+  /// `disposeSource(fadeOut:)`, qui laisse passer ce rechargement.
+  Future<void> _disposeSourceAfterFade(List<Future<void>> stops) =>
+      enqueueSoLoudFileTask(() async {
+        try {
+          await Future.wait(stops);
+          await SoLoud.instance.disposeSource(_source);
+        } catch (e) {
+          AudioLoadLog.warn('Erreur lors du dispose audio : $e');
+        }
+      });
 }

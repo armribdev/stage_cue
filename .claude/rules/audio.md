@@ -7,6 +7,7 @@
 - Classifier le type **uniquement à l'insertion** via SoLoud (`getLength`) sur le fichier local ; sans fichier téléchargé → `type = null` (colonne nullable depuis v23) ; le type en base ne change jamais sauf via `updateSoundType`
 - Valider `soundHandle.isValid()` avant toute opération sur un handle (volume, stop)
 - Appeler `soloud.disposeSource(audioSource)` quand un son est supprimé — éviter les fuites
+- Arrêt, pause et reprise passent par un fondu de 20 ms (`AudioPlayerService._declickFade`), jamais à l'attaque. Ne pas attendre le fondu avant de redéclencher, ni utiliser `disposeSource(fadeOut:)` : la source se libère dans la file de chargement, sinon un même fichier rechargé pendant le fondu est détruit avec elle
 - Pré-écoute : toujours via `CueAudioService.createPreviewPlayer`. Avec un casque choisi, **aucun repli sur la salle** — un échec lève `CueUnavailableException`, à afficher (`consumeLastPreviewError`), jamais à avaler. `requireCue: true` pour toute écoute qui n'a de sens qu'au casque ([décision 0027](../../docs/decisions/0027-preecoute-casque-stricte.md))
 - Le volume master (et celui des voies musique / ambiance) et le gain du son sont indépendants — ne pas les confondre. Un son n'a **pas** de volume propre : son seul niveau est `Sound.gain`, réglé dans la fiche de la bibliothèque, et ni un pad ni la régie ne le surchargent ([décision 0045](../../docs/decisions/0045-gain-unique-par-son-sans-volume.md))
 - Les changements d'état audio arrivent via le stream `onPlayerStateChanged` — ne pas polluer

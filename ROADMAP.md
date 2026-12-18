@@ -102,8 +102,10 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   près, waveforms et niveau de sortie inchangés, donc aucune réanalyse. Les tests du décodeur natif ne sont plus sautés en CI.
   Analyse à 0 issue, tests verts, build Windows release OK. *Reste à valider par toi : essai à l'oreille (bruitages superposés, boucle
   d'ambiance, fondus, pause et reprise, pré-écoute au casque), vumètre à l'écran, débrancher la sortie audio en cours de
-  jeu ; aucun essai sur Android, iOS, macOS ni Linux.* CI et `release.yml` (cinq plateformes, sans tag) verts le 2026-12-18. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système),
-  arrêt et pause sans clic (`fadeOut`, `fade`).
+  jeu ; aucun essai sur Android, iOS, macOS ni Linux.* CI et `release.yml` (cinq plateformes, sans tag) verts le 2026-12-18. Possible ensuite, non fait : lecture des M4A/AAC (décodeur du système).
+  Arrêt, pause et reprise sans clic faits le 2026-12-19 (fondus de 20 ms dans la salle ; la pré-écoute au casque choisi,
+  via media_kit, est inchangée). *Reste à valider par toi, à l'oreille : « Tout arrêter », pause et reprise d'un aperçu,
+  redéclenchement d'une musique, changement de scène.*
   Fait le 2026-12-18 : `sqlite3_flutter_libs` retiré (fin de vie ; `sqlite3` 3.x embarque lui-même SQLite, toujours 3.53.4
   dans le build Windows) et `window_manager` 0.5 → 0.7, réécrit sur un autre socle natif, embarqué sous Windows seulement.
   Le plein écran maison est remplacé par celui du paquet ([0057](docs/decisions/0057-plein-ecran-windows-natif.md)) : il
