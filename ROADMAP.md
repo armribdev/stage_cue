@@ -96,6 +96,13 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   `flutter pub upgrade` (`database.g.dart` régénéré). Analyse à 0 issue, tests verts. *Reste à valider par toi : analyse
   auto des tags à l'oreille/à l'écran.* Fait le 2026-12-15 : `google_sign_in` 7, `google_sign_in_all_platforms` 2, `googleapis` 14, `googleapis_auth` 2, `extension_google_sign_in_as_googleapis_auth` 3. `_MobileGoogleDriveAuthenticator` réécrit pour l'API 7 (singleton `initialize`, `authenticate` + `authorizationClient`, `clearAuthorizationToken` à la reconnexion silencieuse) ; côté Windows/Linux, `signInOffline` (déprécié) remplacé par `lightweightSignIn`. Analyse à 0 issue, tests verts, build Windows non lancé. *Reste à valider par toi : connexion et reconnexion silencieuse Drive sous Windows, puis sur Android/iOS. Android : `google_sign_in_android` 7 exige un `serverClientId` (client OAuth « Web ») quand il n'y a pas de `google-services.json`, ce qui est le cas : `_MobileGoogleDriveAuthenticator` le lit désormais dans `--dart-define=GOOGLE_SERVER_CLIENT_ID` (Android seulement, tests `core/sync` verts) ; reste à créer ce client et le SHA de signature dans la console Google Cloud, puis à essayer sur appareil. `googleapis` 14 → 19 essayé et impossible : `google_sign_in_all_platforms` 2.0.3 impose `googleapis ^14`, à retenter quand il sortira une version suivante.* `media_kit` est à jour.
 
+- [x] **Réparer le build Android**, refusé par Flutter 3.50.3 (versions trop anciennes). Fait le 2026-12-18 : Gradle 9.1 → 9.5,
+  AGP 8.11 → 9.3.1, Kotlin 2.2 → 2.4.20 (celles du modèle Flutter), `kotlinOptions` → `compilerOptions`, et `compileSdk = 37`
+  exigé par `permission_handler_android` (`targetSdk` inchangé). APK et AAB release construits en local (JDK 25) ; *pas essayé
+  sur appareil ni sur GitHub Actions (JDK 17)*. À surveiller : `flutter_onnxruntime` et `google_sign_in_all_platforms_mobile`
+  appliquent encore l'ancien plugin Kotlin, qu'un futur Flutter refusera. L'APK contient trois architectures malgré
+  `abiFilters` (`arm64-v8a` seul voulu).
+
 - [x] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés.** Oui, aucun
   n'est à retirer : `google_sign_in` sert l'authentificateur mobile/macOS (`google_drive_client.dart`),
   `google_sign_in_all_platforms` celui de Windows/Linux (`google_drive_desktop_auth.dart`).
