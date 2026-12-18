@@ -3,7 +3,6 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import '../logging/app_log.dart';
 import 'sounds.dart';
 
@@ -248,11 +247,6 @@ OnUpgrade _withUpgradeLogging(OnUpgrade upgrade) {
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     _openWatch = Stopwatch()..start();
-    // Initialiser les bibliothèques natives SQLite sur Android/iOS
-    if (Platform.isAndroid || Platform.isIOS) {
-      await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
-    }
-
     final file = await resolveDatabaseFile();
     // Ouverture sur l'isolate principal (et non `createInBackground`) : au cold
     // start Windows, le spawn de l'isolate de fond se bloque avant que la 1re

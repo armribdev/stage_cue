@@ -22,7 +22,7 @@ L'application est pensée pour une latence faible, une manipulation rapide, et u
 
 - **Flutter / Dart**
 - **Audio** : `flutter_soloud` (moteur principal), `media_kit` (routage cue Windows uniquement)
-- **Base locale** : `drift` + `sqlite3_flutter_libs`
+- **Base locale** : `drift` (SQLite embarqué par le paquet `sqlite3`)
 - **Synchronisation** : Google Drive (`googleapis`, `google_sign_in`)
 - **Fichiers** : `file_picker`, `path_provider`
 - **Permissions** : `permission_handler`
