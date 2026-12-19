@@ -46,7 +46,11 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   Mesure du 2026-12-14 : **59,0 %** des lignes (262 fichiers de `lib/`, hors générés) — `core` 68 %, `sampler/data` 66 %,
   `domain` 74 %, `presentation` 54 %. Limite : seuls les fichiers chargés par un test sont comptés.
   Comblé depuis : `sampler_pad_downloads` (`sampler_pad_downloads_test.dart`, chemins hors ligne / Mode Spectacle / formats
-  non supportés ; le téléchargement réussi, qui passe par l'audio natif, n'est pas couvert). Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
+  non supportés ; le téléchargement réussi, qui passe par l'audio natif, n'est pas couvert), puis les voies musique et
+  ambiance avec de faux lecteurs (`test/support/voice_harness.dart` ; `music_controller` 78 %, `music_fades` 92 %,
+  `ambiance_controller` 72 %, mesurés le 2026-12-19 sur les tests de `presentation/`). Corrigé au passage : un
+  lancement par fondu comptait pour zéro lecture, et l'entrée en fondu laissait le pad remplacé « en pause » (*pas
+  essayé à l'oreille*). Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
   `google_drive_desktop_auth` (19 %), `google_drive_client` (45 %), `audio_player_service` (4 %), `ambiance_controller` (22 %),
   `sampler_pad_downloads` (2 %) ; l'écran Réglages (`settings/*`) et `pad_details_screen` sont à 0 %.
 - [x] **Migrations Drift** : app pas sortie, donc étapes v2→v55 et `migration_test.dart` supprimés, la v56 est la base

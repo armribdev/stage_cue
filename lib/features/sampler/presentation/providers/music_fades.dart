@@ -76,6 +76,7 @@ extension MusicFades on MusicController {
       );
       next._currentPlayerIndex = soundIndex;
       next.isPlaying = true;
+      _markFadeStart(next, soundIndex);
 
       // Équi-puissance : les deux voix se croisent à loudness constante, sans
       // creux au milieu (contrairement à un croisement cubique).
@@ -165,6 +166,7 @@ extension MusicFades on MusicController {
       );
       next._currentPlayerIndex = soundIndex;
       next.isPlaying = true;
+      _markFadeStart(next, soundIndex);
       await nextPlayer.fadeEnvelope(
         targetVolume,
         duration,
@@ -174,6 +176,8 @@ extension MusicFades on MusicController {
 
       if (previous != null && previous.pad.id != next.pad.id) {
         await previous.currentPlayer?.stop();
+        // Comme `_switchToMusic` : la pause du pad remplacé est abandonnée.
+        previous.clearPausedPlayback();
         previous.isPlaying = false;
         previous._currentPlayerIndex = null;
       }
@@ -183,6 +187,17 @@ extension MusicFades on MusicController {
     } finally {
       if (_musicAdvanceLockCount > 0) _musicAdvanceLockCount--;
     }
+  }
+
+  /// Un démarrage en fondu est une lecture réelle, au même titre que
+  /// [MusicController._playMusicPad] : journal et compteurs de lecture.
+  void _markFadeStart(PadItem padItem, int soundIndex) {
+    padItem.clearPausedPlayback();
+    AudioLoadLog.musicStarted(
+      padLabel: padItem.displayName,
+      padId: padItem.pad.id,
+    );
+    _o._markPlayedAt(padItem, soundIndex);
   }
 
   Future<PadItem?> _prepareNextQueuedMusic(int nextId) async {
