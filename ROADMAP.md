@@ -54,9 +54,12 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   vrai moteur et fichiers muets ; sauté sans périphérique audio, donc sans doute en CI). Réglages et détail d'un pad couverts le 2026-12-19
   (`settings_screen_test.dart`, `pad_details_screen_test.dart`) : `pad_details_screen` 83 %, écran Réglages 45 % (ces
   deux fichiers seuls) ; non couverts : ajout et indexation d'un dossier (sélecteurs natifs, Drive), section d'analyse
-  automatique. Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
-  `google_drive_desktop_auth` (19 %), `google_drive_client` (45 %), `ambiance_controller` (22 %),
-  `sampler_pad_downloads` (2 %).
+  automatique. Comblé le 2026-12-19 (suite complète, 68,8 % au total contre 66,8 % avant) : `google_drive_client`
+  77 → 97 %, `google_drive_desktop_auth` 19 → 84 %, `start_offset_editor` 47 → 88 % (lecteur factice via
+  `CueAudioService.debugPreviewFactory`, donc joués sans carte son). Corrigé au passage : un téléchargement Drive
+  interrompu laissait son `.part` sur le disque. Plus gros trous restants : `drive_folder_picker` (1 %),
+  `core/database/sounds.dart` (0 %), `sound_picker_actions` (19 %), écrans de maintenance et dialogue de préparation
+  d'une scène (0 %).
 - [x] **Migrations Drift** : app pas sortie, donc étapes v2→v55 et `migration_test.dart` supprimés, la v56 est la base
   ([0056](docs/decisions/0056-schema-v56-base-des-migrations.md)). `schema_test.dart` couvre base neuve, index et
   catalogue de tags. *Dès la première sortie : chaque changement de schéma ajoute étape + test de palier.*

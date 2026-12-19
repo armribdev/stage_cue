@@ -64,6 +64,11 @@ class CueAudioService {
   @visibleForTesting
   static bool? debugOverrideSupported;
 
+  /// Tests : remplace le lecteur flutter_soloud des pré-écoutes sans casque,
+  /// pour les exercer sans moteur ni carte son. `null` = lecteur réel.
+  @visibleForTesting
+  static Future<PreviewPlayback> Function(String filePath)? debugPreviewFactory;
+
   /// Sortie séparée disponible uniquement sur Windows.
   static bool get isSupported =>
       debugOverrideSupported ?? (!kIsWeb && Platform.isWindows);
@@ -239,6 +244,8 @@ class CueAudioService {
           'Paramètres.',
         );
       }
+      final factory = debugPreviewFactory;
+      if (factory != null) return factory(filePath);
       return ephemeral
           ? AudioPlayerService.createEphemeral(filePath)
           : AudioPlayerService.create(filePath);
