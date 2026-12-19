@@ -50,8 +50,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   ambiance avec de faux lecteurs (`test/support/voice_harness.dart` ; `music_controller` 78 %, `music_fades` 92 %,
   `ambiance_controller` 72 %, mesurés le 2026-12-19 sur les tests de `presentation/`). Corrigé au passage : un
   lancement par fondu comptait pour zéro lecture, et l'entrée en fondu laissait le pad remplacé « en pause » (*pas
-  essayé à l'oreille*). Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
-  `google_drive_desktop_auth` (19 %), `google_drive_client` (45 %), `audio_player_service` (4 %), `ambiance_controller` (22 %),
+  essayé à l'oreille*). `audio_player_service` 86 % (141/163 lignes, 2026-12-19, `audio_player_service_test.dart`,
+  vrai moteur et fichiers muets ; sauté sans périphérique audio, donc sans doute en CI). Reste à décider quoi combler. Plus gros trous : `start_offset_editor`, `music_controller` (27 %),
+  `google_drive_desktop_auth` (19 %), `google_drive_client` (45 %), `ambiance_controller` (22 %),
   `sampler_pad_downloads` (2 %) ; l'écran Réglages (`settings/*`) et `pad_details_screen` sont à 0 %.
 - [x] **Migrations Drift** : app pas sortie, donc étapes v2→v55 et `migration_test.dart` supprimés, la v56 est la base
   ([0056](docs/decisions/0056-schema-v56-base-des-migrations.md)). `schema_test.dart` couvre base neuve, index et
