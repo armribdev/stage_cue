@@ -590,7 +590,11 @@ class GoogleDriveClient implements DriveClient {
         // propagerait à la place de l'erreur réseau d'origine, et le `rethrow`
         // ci-dessous ne serait même pas atteint.
         try {
+          // Après un flux en erreur, `close` relève cette même erreur : sans
+          // ce `catch`, la suppression du `.part` serait sautée.
           await sink.close();
+        } catch (_) {}
+        try {
           if (await tmp.exists()) await tmp.delete();
         } catch (cleanupError) {
           SyncLog.cleanupFailed(
