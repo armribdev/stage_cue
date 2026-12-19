@@ -122,8 +122,9 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
   AGP 8.11 → 9.3.1, Kotlin 2.2 → 2.4.20 (celles du modèle Flutter), `kotlinOptions` → `compilerOptions`, et `compileSdk = 37`
   exigé par `permission_handler_android` (`targetSdk` inchangé). APK et AAB release construits en local et sur GitHub Actions ;
   *pas essayé sur appareil*. À surveiller : `flutter_onnxruntime` et `google_sign_in_all_platforms_mobile`
-  appliquent encore l'ancien plugin Kotlin, qu'un futur Flutter refusera. L'APK contient trois architectures malgré
-  `abiFilters` (`arm64-v8a` seul voulu).
+  appliquent encore l'ancien plugin Kotlin, qu'un futur Flutter refusera. APK et AAB ne contiennent plus que `arm64-v8a`
+  (2026-12-19) : le plugin Gradle de Flutter écrasait `abiFilters`, désactivé par `disable-abi-filtering=true` dans
+  `android/gradle.properties`. APK 111 → 54 Mo, builds release locaux ; *pas vu en CI, pas essayé sur appareil.*
 
 - [x] **Vérifier si `google_sign_in` ET `google_sign_in_all_platforms` sont encore tous deux utilisés.** Oui, aucun
   n'est à retirer : `google_sign_in` sert l'authentificateur mobile/macOS (`google_drive_client.dart`),
