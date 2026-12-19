@@ -141,7 +141,7 @@ dépendance présentation → data, aucun `Icons.*` / `showDialog` direct restan
 
 - [x] **Supprimer `$buildDir/`** (reste d'un build CMake de juillet, déjà gitignoré).
 - [x] **Déplacer ou supprimer `tasks.json`** à la racine : tâche `adb connect` avec IP en dur, jamais lue par VS Code
-  (attendu : `.vscode/tasks.json`, format `{ "version", "tasks": [] }`). *Fait : déplacé en `.vscode/tasks.json` (non versionné, IP en dur).*
+  (attendu : `.vscode/tasks.json`, format `{ "version", "tasks": [] }`). *Fait : supprimé.*
 
 ## En cours de validation
 
